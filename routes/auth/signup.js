@@ -35,7 +35,7 @@ router.post('/', async (req, res) => {
     return res.sendStatus(400);
   }
 
-  const password = saltAndHashPassword(req.body.password);
+  const password = await saltAndHashPassword(req.body.password);
   await createUser(username, password, email);
   sendVerificationEmail(username);
   // console.log(`/api/auth: SIGNUP: User ${username} successfully signed up.`);
