@@ -1,4 +1,5 @@
 import CategoryManager from '../../../shared/category-manager.js';
+import addKeyboardShortcuts from '../common/add-keyboard-shortcuts.js';
 import Player from '../../../shared/Player.js';
 import Team from '../../../shared/Team.js';
 import { QUESTION_TYPE_ENUM } from '../../../shared/constants.js';
@@ -68,35 +69,7 @@ document.getElementById('type-to-answer').addEventListener('click', function () 
   socket.sendToServer({ type: 'toggle-type-to-answer', typeToAnswer: this.checked });
 });
 
-document.addEventListener('keydown', (event) => {
-  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) { return; }
-
-  switch (event.key?.toLowerCase()) {
-    case ' ':
-      if (!document.getElementById('reveal').disabled) {
-        document.getElementById('reveal').click();
-      } else {
-        document.getElementById('buzz').click();
-      }
-      // Prevent spacebar from scrolling the page
-      if (event.target === document.body) { event.preventDefault(); }
-      break;
-
-    case 'e': return document.getElementById('toggle-settings').click();
-    case 'k': return document.getElementsByClassName('card-header-clickable')[0]?.click();
-    case 'n': return document.getElementById('next').click();
-    case 'p': return document.getElementById('pause').click();
-    case 's': return document.getElementById('next').click();
-    // the newest history card is first in the DOM
-    case 't': return document.querySelector('.star-tossup, .star-bonus')?.click();
-    case 'y': return navigator.clipboard.writeText((room.currentQuestionType === QUESTION_TYPE_ENUM.BONUS ? room.bonus : room.tossup)._id ?? '');
-    case '0': return document.getElementById(`checkbox-${room.pointsPerPart.length}`)?.click();
-    case '1': return document.getElementById('checkbox-1')?.click();
-    case '2': return document.getElementById('checkbox-2')?.click();
-    case '3': return document.getElementById('checkbox-3')?.click();
-    case '4': return document.getElementById('checkbox-4')?.click();
-  }
-});
+addKeyboardShortcuts({ room, getQuestionIdFn: () => (room.currentQuestionType === QUESTION_TYPE_ENUM.BONUS ? room.bonus : room.tossup)._id });
 
 tossupBonusStorage.restore('mode', (savedMode) => {
   socket.sendToServer({ type: 'set-mode', ...savedMode });

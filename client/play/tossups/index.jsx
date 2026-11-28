@@ -1,3 +1,4 @@
+import addKeyboardShortcuts from '../common/add-keyboard-shortcuts.js';
 import CategoryManager from '../../../shared/category-manager.js';
 import Player from '../../../shared/Player.js';
 import { getDropdownValues } from '../../scripts/utilities/dropdown-checklist.js';
@@ -69,25 +70,7 @@ document.getElementById('type-to-answer').addEventListener('click', function () 
   socket.sendToServer({ type: 'toggle-type-to-answer', typeToAnswer: this.checked });
 });
 
-document.addEventListener('keydown', (event) => {
-  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
-
-  switch (event.key?.toLowerCase()) {
-    case ' ':
-      document.getElementById('buzz').click();
-      // Prevent spacebar from scrolling the page
-      if (event.target === document.body) { event.preventDefault(); }
-      break;
-
-    case 'e': return document.getElementById('toggle-settings').click();
-    case 'k': return document.getElementsByClassName('card-header-clickable')[0].click();
-    case 'n': return document.getElementById('next').click();
-    case 'p': return document.getElementById('pause').click();
-    case 's': return document.getElementById('next').click();
-    case 't': return document.getElementsByClassName('star-tossup')[0].click();
-    case 'y': return navigator.clipboard.writeText(room.tossup._id ?? '');
-  }
-});
+addKeyboardShortcuts({ room, getQuestionIdFn: () => room.tossup._id });
 
 tossupStorage.restore('mode', (savedMode) => {
   socket.sendToServer({ type: 'set-mode', ...savedMode });

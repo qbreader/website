@@ -2,17 +2,19 @@ import MultiplayerTossupBonusClient from './MultiplayerTossupBonusClient.js';
 import { MULTIPLAYER_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/multiplayer-room.js';
 import { ROOM_MESSAGE_TYPE } from '../../../shared/protocol/room.js';
 import { showAlert } from './alert.js';
+import addKeyboardShortcuts from '../common/add-keyboard-shortcuts.js';
 
 import CategoryManager from '../../../shared/category-manager.js';
 import { getDropdownValues } from '../../scripts/utilities/dropdown-checklist.js';
 import CategoryModal from '../../scripts/components/CategoryModal.jsx';
 import DifficultyDropdown from '../../scripts/components/DifficultyDropdown.jsx';
-import { MODE_ENUM } from '../../../shared/constants.js';
+import { MODE_ENUM, QUESTION_TYPE_ENUM } from '../../../shared/constants.js';
 import getRandomName from '../../../shared/get-random-name.js';
 
 const room = {
   bonus: {},
   categoryManager: new CategoryManager(),
+  currentQuestionType: QUESTION_TYPE_ENUM.TOSSUP,
   difficulties: [],
   mode: MODE_ENUM.RANDOM,
   muteList: [],
@@ -141,29 +143,11 @@ document.addEventListener('keydown', (event) => {
     document.getElementById('chat-input').blur();
     socket.send(JSON.stringify({ type: MULTIPLAYER_ROOM_MESSAGE_TYPE.CHAT, message: '' }));
   }
+});
 
-  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
-
-  switch (event.key?.toLowerCase()) {
-    case ' ':
-      if (!document.getElementById('reveal').disabled) {
-        document.getElementById('reveal').click();
-      } else {
-        document.getElementById('buzz').click();
-      }
-      // Prevent spacebar from scrolling the page
-      if (event.target === document.body) { event.preventDefault(); }
-      break;
-
-    case 'e': return document.getElementById('toggle-settings').click();
-    case 'k': return document.getElementsByClassName('card-header-clickable')[0].click();
-    case 'p': return document.getElementById('pause').click();
-    case 't': return document.getElementsByClassName('star-tossup')[0].click();
-    case 'y': return navigator.clipboard.writeText(room.tossup._id ?? '');
-
-    case 'n':
-    case 's': return document.getElementById('next').click();
-  }
+addKeyboardShortcuts({
+  room,
+  getQuestionIdFn: () => (room.currentQuestionType === QUESTION_TYPE_ENUM.BONUS ? room.bonus : room.tossup)._id
 });
 
 document.addEventListener('keypress', function (event) {
