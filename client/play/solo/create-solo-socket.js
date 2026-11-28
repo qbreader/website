@@ -3,7 +3,7 @@ import Team from '../../../shared/Team.js';
 
 export const USER_ID = 'user';
 
-export default function setUpSoloRoom ({ room, ClientClass, clientArgs = [], storage }) {
+export default function createSoloSocket ({ room, ClientClass, clientArgs = [], storage }) {
   room.players[USER_ID] = new Player(USER_ID);
   // the team id must equal the user id, this is the same system that multiplayer uses
   room.players[USER_ID].teamId = USER_ID;
