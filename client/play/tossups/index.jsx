@@ -5,9 +5,8 @@ import aiBots from './ai-mode/ai-bots.js';
 import AIBot from './ai-mode/AIBot.js';
 import SoloTossupRoom from '../solo/SoloTossupRoom.js';
 import SoloTossupClient from '../solo/SoloTossupClient.js';
-import createSoloSocket, { USER_ID } from '../solo/create-solo-socket.js';
+import createSoloSocket from '../solo/create-solo-socket.js';
 import { tossupStorage } from '../solo/solo-storage.js';
-import { TOSSUP_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/tossup-room.js';
 
 const room = new SoloTossupRoom('', new CategoryManager());
 const aiBot = new AIBot(room);
@@ -20,41 +19,6 @@ document.getElementById('choose-ai').addEventListener('change', function () {
   const prefix = 'ai-choice-';
   const choice = this.querySelector('input:checked').id.slice(prefix.length);
   aiBot.setAIBot(aiBots[choice][0]);
-});
-
-document.getElementById('local-packet-input').addEventListener('change', function (event) {
-  const file = this.files[0];
-  if (!file) { return; }
-  const reader = new window.FileReader();
-  reader.onload = function (e) {
-    try {
-      const packet = JSON.parse(e.target.result);
-      socket.sendToServer({ type: 'upload-local-packet', packet, filename: file.name });
-    } catch (error) {
-      window.alert('Invalid packet format');
-    }
-  };
-  reader.readAsText(file);
-});
-
-document.getElementById('toggle-ai-mode').addEventListener('click', function () {
-  this.blur();
-  socket.sendToServer({ type: 'toggle-ai-mode', aiMode: this.checked });
-});
-
-document.getElementById('toggle-correct').addEventListener('click', function () {
-  this.blur();
-  socket.sendToServer({ type: TOSSUP_ROOM_MESSAGE_TYPE.TOGGLE_CORRECT, correct: this.textContent === 'I was right', targetUserId: USER_ID });
-});
-
-document.getElementById('toggle-randomize-order').addEventListener('click', function () {
-  this.blur();
-  socket.sendToServer({ type: 'toggle-randomize-order', randomizeOrder: this.checked });
-});
-
-document.getElementById('type-to-answer').addEventListener('click', function () {
-  this.blur();
-  socket.sendToServer({ type: 'toggle-type-to-answer', typeToAnswer: this.checked });
 });
 
 addKeyboardShortcuts({ room, getQuestionIdFn: () => room.tossup._id });

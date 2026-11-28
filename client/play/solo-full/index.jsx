@@ -1,55 +1,15 @@
 import CategoryManager from '../../../shared/category-manager.js';
 import addKeyboardShortcuts from '../common/add-keyboard-shortcuts.js';
 import { QUESTION_TYPE_ENUM } from '../../../shared/constants.js';
-import { TOSSUP_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/tossup-room.js';
 import renderQueryControls from '../common/render-query-controls.jsx';
 import SoloTossupBonusRoom from '../solo/SoloTossupBonusRoom.js';
 import SoloTossupBonusClient from '../solo/SoloTossupBonusClient.js';
-import createSoloSocket, { USER_ID } from '../solo/create-solo-socket.js';
+import createSoloSocket from '../solo/create-solo-socket.js';
 import { tossupBonusStorage } from '../solo/solo-storage.js';
 
 const room = new SoloTossupBonusRoom('', new CategoryManager());
 
 const socket = createSoloSocket({ room, ClientClass: SoloTossupBonusClient, storage: tossupBonusStorage });
-
-document.getElementById('local-packet-input').addEventListener('change', function (event) {
-  const file = this.files[0];
-  if (!file) { return; }
-  const reader = new window.FileReader();
-  reader.onload = function (e) {
-    try {
-      const packet = JSON.parse(e.target.result);
-      if (!Array.isArray(packet.tossups) || !Array.isArray(packet.bonuses)) {
-        window.alert('The packet must contain both tossups and bonuses');
-        return;
-      }
-      socket.sendToServer({ type: 'upload-local-packet', packet, filename: file.name });
-    } catch (error) {
-      window.alert('Invalid packet format');
-    }
-  };
-  reader.readAsText(file);
-});
-
-document.getElementById('toggle-correct').addEventListener('click', function () {
-  this.blur();
-  socket.sendToServer({ type: TOSSUP_ROOM_MESSAGE_TYPE.TOGGLE_CORRECT, correct: this.textContent === 'I was right', targetUserId: USER_ID });
-});
-
-document.getElementById('toggle-randomize-order').addEventListener('click', function () {
-  this.blur();
-  socket.sendToServer({ type: 'toggle-randomize-order', randomizeOrder: this.checked });
-});
-
-document.getElementById('toggle-read-bonuses-like-tossups').addEventListener('click', function () {
-  this.blur();
-  socket.sendToServer({ type: 'toggle-read-bonuses-like-tossups', readBonusLikeATossup: this.checked });
-});
-
-document.getElementById('type-to-answer').addEventListener('click', function () {
-  this.blur();
-  socket.sendToServer({ type: 'toggle-type-to-answer', typeToAnswer: this.checked });
-});
 
 addKeyboardShortcuts({ room, getQuestionIdFn: () => (room.currentQuestionType === QUESTION_TYPE_ENUM.BONUS ? room.bonus : room.tossup)._id });
 

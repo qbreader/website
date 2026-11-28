@@ -10,36 +10,6 @@ const room = new SoloBonusRoom('', new CategoryManager());
 
 const socket = createSoloSocket({ room, ClientClass: SoloBonusClient, storage: bonusStorage });
 
-document.getElementById('local-packet-input').addEventListener('change', function (event) {
-  const file = this.files[0];
-  if (!file) { return; }
-  const reader = new window.FileReader();
-  reader.onload = function (e) {
-    try {
-      const packet = JSON.parse(e.target.result);
-      socket.sendToServer({ type: 'upload-local-packet', packet, filename: file.name });
-    } catch (error) {
-      window.alert('Invalid packet format');
-    }
-  };
-  reader.readAsText(file);
-});
-
-document.getElementById('toggle-randomize-order').addEventListener('click', function () {
-  this.blur();
-  socket.sendToServer({ type: 'toggle-randomize-order', randomizeOrder: this.checked });
-});
-
-document.getElementById('toggle-read-bonuses-like-tossups').addEventListener('click', function () {
-  this.blur();
-  socket.sendToServer({ type: 'toggle-read-bonuses-like-tossups', readBonusLikeATossup: this.checked });
-});
-
-document.getElementById('type-to-answer').addEventListener('click', function () {
-  this.blur();
-  socket.sendToServer({ type: 'toggle-type-to-answer', typeToAnswer: this.checked });
-});
-
 addKeyboardShortcuts({ room, getQuestionIdFn: () => room.bonus._id });
 
 bonusStorage.restore('mode', (savedMode) => {
