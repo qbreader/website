@@ -1,5 +1,6 @@
 import api from '../../scripts/api/index.js';
 import TossupRoom from '../../../shared/rooms/TossupRoom.js';
+import { SOLO_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/solo-room.js';
 
 let starredTossupIds = null;
 async function getStarredTossup () {
@@ -48,8 +49,8 @@ export default class SoloTossupRoom extends TossupRoom {
 
   async message ({ userId, username }, message) {
     switch (message.type) {
-      case 'toggle-ai-mode': return this.toggleAiMode({ userId, username }, message);
-      case 'toggle-type-to-answer': return this.toggleTypeToAnswer({ userId, username }, message);
+      case SOLO_ROOM_MESSAGE_TYPE.TOGGLE_AI_MODE: return this.toggleAiMode({ userId, username }, message);
+      case SOLO_ROOM_MESSAGE_TYPE.TOGGLE_TYPE_TO_ANSWER: return this.toggleTypeToAnswer({ userId, username }, message);
       default: super.message({ userId, username }, message);
     }
   }
@@ -73,11 +74,11 @@ export default class SoloTossupRoom extends TossupRoom {
 
   toggleAiMode ({ userId, username }, { aiMode }) {
     this.settings.aiMode = aiMode;
-    this.emitMessage({ type: 'toggle-ai-mode', aiMode, userId, username });
+    this.emitMessage({ type: SOLO_ROOM_MESSAGE_TYPE.TOGGLE_AI_MODE, aiMode, userId, username });
   }
 
   toggleTypeToAnswer ({ userId, username }, { typeToAnswer }) {
     this.settings.typeToAnswer = typeToAnswer;
-    this.emitMessage({ type: 'toggle-type-to-answer', typeToAnswer, userId, username });
+    this.emitMessage({ type: SOLO_ROOM_MESSAGE_TYPE.TOGGLE_TYPE_TO_ANSWER, typeToAnswer, userId, username });
   }
 }

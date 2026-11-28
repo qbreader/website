@@ -8,6 +8,11 @@ import DifficultyDropdown from '../../scripts/components/DifficultyDropdown.jsx'
 import SoloTossupBonusRoom from '../solo/SoloTossupBonusRoom.js';
 import SoloTossupBonusClient from '../solo/SoloTossupBonusClient.js';
 import { tossupBonusStorage } from '../solo/solo-storage.js';
+import { BONUS_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/bonus-room.js';
+import { QUESTION_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/question-room.js';
+import { TOSSUP_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/tossup-room.js';
+import { TOSSUP_BONUS_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/tossup-bonus-room.js';
+import { SOLO_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/solo-room.js';
 
 const USER_ID = 'user';
 // the team id must equal the user id, this is the same system that multiplayer uses
@@ -59,7 +64,7 @@ document.addEventListener('keydown', (event) => {
 });
 
 tossupBonusStorage.restore('mode', (savedMode) => {
-  socket.sendToServer({ type: 'set-mode', ...savedMode });
+  socket.sendToServer({ ...savedMode, type: QUESTION_ROOM_MESSAGE_TYPE.SET_MODE });
 });
 
 let startingDifficulties = [];
@@ -67,25 +72,25 @@ tossupBonusStorage.restore('query', (savedQuery) => {
   room.categoryManager.import(savedQuery);
   room.query = savedQuery;
   // need to set min year first to avoid conflicts between saved max year and default min year
-  socket.sendToServer({ type: 'set-min-year', ...savedQuery, doNotFetch: true });
-  socket.sendToServer({ type: 'set-max-year', ...savedQuery, doNotFetch: true });
-  socket.sendToServer({ type: 'set-packet-numbers', ...savedQuery, doNotFetch: true });
-  socket.sendToServer({ type: 'set-set-name', ...savedQuery, doNotFetch: true });
-  socket.sendToServer({ type: 'toggle-standard-only', ...savedQuery, doNotFetch: true });
-  socket.sendToServer({ type: 'toggle-powermark-only', ...savedQuery });
-  socket.sendToServer({ type: 'toggle-three-part-bonuses', ...savedQuery });
+  socket.sendToServer({ ...savedQuery, type: QUESTION_ROOM_MESSAGE_TYPE.SET_MIN_YEAR, doNotFetch: true });
+  socket.sendToServer({ ...savedQuery, type: QUESTION_ROOM_MESSAGE_TYPE.SET_MAX_YEAR, doNotFetch: true });
+  socket.sendToServer({ ...savedQuery, type: QUESTION_ROOM_MESSAGE_TYPE.SET_PACKET_NUMBERS, doNotFetch: true });
+  socket.sendToServer({ ...savedQuery, type: QUESTION_ROOM_MESSAGE_TYPE.SET_SET_NAME, doNotFetch: true });
+  socket.sendToServer({ ...savedQuery, type: QUESTION_ROOM_MESSAGE_TYPE.TOGGLE_STANDARD_ONLY, doNotFetch: true });
+  socket.sendToServer({ ...savedQuery, type: TOSSUP_ROOM_MESSAGE_TYPE.TOGGLE_POWERMARK_ONLY });
+  socket.sendToServer({ ...savedQuery, type: BONUS_ROOM_MESSAGE_TYPE.TOGGLE_THREE_PART_BONUSES });
   startingDifficulties = savedQuery.difficulties;
 });
 
 tossupBonusStorage.restore('settings', (savedSettings) => {
-  socket.sendToServer({ type: 'toggle-randomize-order', ...savedSettings });
-  socket.sendToServer({ type: 'set-reading-speed', ...savedSettings });
-  socket.sendToServer({ type: 'toggle-enable-bonuses', ...savedSettings });
-  socket.sendToServer({ type: 'toggle-read-bonuses-like-tossups', ...savedSettings });
-  socket.sendToServer({ type: 'toggle-rebuzz', ...savedSettings });
-  socket.sendToServer({ type: 'toggle-stop-on-power', ...savedSettings });
-  socket.sendToServer({ type: 'toggle-timer', ...savedSettings });
-  socket.sendToServer({ type: 'toggle-type-to-answer', ...savedSettings });
+  socket.sendToServer({ ...savedSettings, type: QUESTION_ROOM_MESSAGE_TYPE.TOGGLE_RANDOMIZE_ORDER });
+  socket.sendToServer({ ...savedSettings, type: QUESTION_ROOM_MESSAGE_TYPE.SET_READING_SPEED });
+  socket.sendToServer({ ...savedSettings, type: TOSSUP_BONUS_ROOM_MESSAGE_TYPE.TOGGLE_ENABLE_BONUSES });
+  socket.sendToServer({ ...savedSettings, type: BONUS_ROOM_MESSAGE_TYPE.TOGGLE_READ_BONUSES_LIKE_TOSSUPS });
+  socket.sendToServer({ ...savedSettings, type: TOSSUP_ROOM_MESSAGE_TYPE.TOGGLE_REBUZZ });
+  socket.sendToServer({ ...savedSettings, type: TOSSUP_ROOM_MESSAGE_TYPE.TOGGLE_STOP_ON_POWER });
+  socket.sendToServer({ ...savedSettings, type: QUESTION_ROOM_MESSAGE_TYPE.TOGGLE_TIMER });
+  socket.sendToServer({ ...savedSettings, type: SOLO_ROOM_MESSAGE_TYPE.TOGGLE_TYPE_TO_ANSWER });
 });
 
 ReactDOM.createRoot(document.getElementById('category-modal-root')).render(

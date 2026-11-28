@@ -3,6 +3,7 @@ import QuestionClient from './QuestionClient.js';
 import audio from '../audio.js';
 import { MODE_ENUM } from '../../../shared/constants.js';
 import { TOSSUP_CLIENT_MESSAGE_TYPE, TOSSUP_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/tossup-room.js';
+import { SOLO_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/solo-room.js';
 
 /**
  * @template {typeof QuestionClient} TBase
@@ -144,7 +145,7 @@ function attachEventListeners (room, socket, userId) {
   // only singleplayer pages have AI mode and this button; multiplayer toggles correctness from its event log
   document.getElementById('toggle-ai-mode')?.addEventListener('click', function () {
     this.blur();
-    socket.sendToServer({ type: 'toggle-ai-mode', aiMode: this.checked });
+    socket.sendToServer({ type: SOLO_ROOM_MESSAGE_TYPE.TOGGLE_AI_MODE, aiMode: this.checked });
   });
 
   document.getElementById('toggle-correct')?.addEventListener('click', function () {

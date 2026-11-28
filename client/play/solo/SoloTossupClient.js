@@ -3,6 +3,7 @@ import formatCelerity from '../../scripts/utilities/format-celerity.js';
 import questionStats from '../../scripts/auth/question-stats.js';
 import upsertPlayerItem from '../common/upsert-player-item.js';
 import TossupClient from '../common/TossupClient.js';
+import { SOLO_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/solo-room.js';
 
 export default class SoloTossupClient extends TossupClient {
   constructor (room, userId, socket, aiBot) {
@@ -13,8 +14,8 @@ export default class SoloTossupClient extends TossupClient {
   onmessage (message) {
     const data = JSON.parse(message);
     switch (data.type) {
-      case 'toggle-ai-mode': return this.toggleAiMode(data);
-      case 'toggle-type-to-answer': return this.toggleTypeToAnswer(data);
+      case SOLO_ROOM_MESSAGE_TYPE.TOGGLE_AI_MODE: return this.toggleAiMode(data);
+      case SOLO_ROOM_MESSAGE_TYPE.TOGGLE_TYPE_TO_ANSWER: return this.toggleTypeToAnswer(data);
       default: return super.onmessage(message);
     }
   }

@@ -7,6 +7,7 @@ import reportQuestion from '../../scripts/api/report-question.js';
 import { addSliderEventListeners, setYear } from '../year-slider.js';
 import { QUESTION_CLIENT_MESSAGE_TYPE, QUESTION_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/question-room.js';
 import Client from './Client.js';
+import { SOLO_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/solo-room.js';
 
 const SET_LIST = await getSetList();
 document.getElementById('set-list').innerHTML = SET_LIST.map(setName => `<option>${setName}</option>`).join('');
@@ -299,7 +300,7 @@ function attachEventListeners (room, socket) {
 
   document.getElementById('type-to-answer')?.addEventListener('click', function () {
     this.blur();
-    socket.sendToServer({ type: 'toggle-type-to-answer', typeToAnswer: this.checked });
+    socket.sendToServer({ type: SOLO_ROOM_MESSAGE_TYPE.TOGGLE_TYPE_TO_ANSWER, typeToAnswer: this.checked });
   });
 
   document.getElementById('toggle-settings').addEventListener('click', function () {
