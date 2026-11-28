@@ -1,34 +1,3 @@
-import { QUESTION_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/question-room.js';
-import { BONUS_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/bonus-room.js';
-import { TOSSUP_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/tossup-room.js';
-import { TOSSUP_BONUS_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/tossup-bonus-room.js';
-
-/** Messages from the room that change `room.query` */
-const QUERY_MESSAGE_TYPES = new Set([
-  QUESTION_ROOM_MESSAGE_TYPE.SET_CATEGORIES,
-  QUESTION_ROOM_MESSAGE_TYPE.SET_DIFFICULTIES,
-  QUESTION_ROOM_MESSAGE_TYPE.SET_MAX_YEAR,
-  QUESTION_ROOM_MESSAGE_TYPE.SET_MIN_YEAR,
-  QUESTION_ROOM_MESSAGE_TYPE.SET_PACKET_NUMBERS,
-  QUESTION_ROOM_MESSAGE_TYPE.SET_SET_NAME,
-  QUESTION_ROOM_MESSAGE_TYPE.TOGGLE_STANDARD_ONLY,
-  BONUS_ROOM_MESSAGE_TYPE.TOGGLE_THREE_PART_BONUSES,
-  TOSSUP_ROOM_MESSAGE_TYPE.TOGGLE_POWERMARK_ONLY
-]);
-
-/** Messages from the room that change `room.settings` */
-const SETTINGS_MESSAGE_TYPES = new Set([
-  QUESTION_ROOM_MESSAGE_TYPE.SET_READING_SPEED,
-  QUESTION_ROOM_MESSAGE_TYPE.SET_STRICTNESS,
-  QUESTION_ROOM_MESSAGE_TYPE.TOGGLE_TIMER,
-  BONUS_ROOM_MESSAGE_TYPE.TOGGLE_READ_BONUSES_LIKE_TOSSUPS,
-  TOSSUP_ROOM_MESSAGE_TYPE.TOGGLE_REBUZZ,
-  TOSSUP_ROOM_MESSAGE_TYPE.TOGGLE_STOP_ON_POWER,
-  TOSSUP_BONUS_ROOM_MESSAGE_TYPE.TOGGLE_ENABLE_BONUSES,
-  'toggle-ai-mode',
-  'toggle-type-to-answer'
-]);
-
 /**
  * Saves and restores a singleplayer page's mode, query and settings in localStorage.
  * Changing a version discards what users have saved under the old one.
@@ -36,11 +5,28 @@ const SETTINGS_MESSAGE_TYPES = new Set([
  * @param {{mode: string, query: string, settings: string}} versions
  */
 function createSoloStorage (prefix, versions) {
+  // what each saved object looked like when it was last seen
+  const last = {};
+
   function save (name, value) {
     window.localStorage.setItem(`${prefix}-${name}`, JSON.stringify({ ...value, version: versions[name] }));
   }
 
+  function snapshot (room) {
+    return { mode: { mode: room.mode }, query: room.query, settings: room.settings };
+  }
+
   return Object.freeze({
+    /**
+     * Records the room's current state, so that only later changes are saved. Call this before restoring.
+     * @param {import('../../../shared/rooms/QuestionRoom.js').default} room
+     */
+    watch (room) {
+      for (const [name, value] of Object.entries(snapshot(room))) {
+        last[name] = JSON.stringify(value);
+      }
+    },
+
     /**
      * @param {'mode' | 'query' | 'settings'} name
      * @param {(saved: object) => void} callback - called with the saved object if it is current
@@ -59,15 +45,16 @@ function createSoloStorage (prefix, versions) {
     },
 
     /**
-     * Saves whatever the room's message says has changed.
-     * @param {string} message - a message emitted by the room
+     * Saves whatever has changed in the room since it was last seen.
      * @param {import('../../../shared/rooms/QuestionRoom.js').default} room
      */
-    update (message, room) {
-      const { type, mode } = JSON.parse(message);
-      if (type === QUESTION_ROOM_MESSAGE_TYPE.SET_MODE) { save('mode', { mode }); }
-      if (QUERY_MESSAGE_TYPES.has(type)) { save('query', room.query); }
-      if (SETTINGS_MESSAGE_TYPES.has(type)) { save('settings', room.settings); }
+    update (room) {
+      for (const [name, value] of Object.entries(snapshot(room))) {
+        const serialized = JSON.stringify(value);
+        if (serialized === last[name]) { continue; }
+        last[name] = serialized;
+        save(name, value);
+      }
     }
   });
 }

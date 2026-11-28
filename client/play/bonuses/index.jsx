@@ -19,9 +19,10 @@ const socket = { sendToServer: (message) => room.message({ userId: USER_ID, user
 const client = new SoloBonusClient(room, USER_ID, socket);
 socket.send = (message) => {
   client.onmessage(message);
-  bonusStorage.update(message, room);
+  bonusStorage.update(room);
 };
 room.sockets[TEAM_ID] = socket;
+bonusStorage.watch(room);
 
 document.getElementById('local-packet-input').addEventListener('change', function (event) {
   const file = this.files[0];
@@ -101,6 +102,7 @@ bonusStorage.restore('query', (savedQuery) => {
 });
 
 bonusStorage.restore('settings', (savedSettings) => {
+  socket.sendToServer({ type: 'toggle-randomize-order', ...savedSettings });
   socket.sendToServer({ type: 'set-strictness', ...savedSettings });
   socket.sendToServer({ type: 'toggle-timer', ...savedSettings });
   socket.sendToServer({ type: 'toggle-type-to-answer', ...savedSettings });

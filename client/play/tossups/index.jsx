@@ -22,9 +22,10 @@ const socket = { sendToServer: (message) => room.message({ userId: USER_ID, user
 const client = new SoloTossupClient(room, USER_ID, socket, aiBot);
 socket.send = (message) => {
   client.onmessage(message);
-  tossupStorage.update(message, room);
+  tossupStorage.update(room);
 };
 room.sockets[USER_ID] = socket;
+tossupStorage.watch(room);
 
 document.getElementById('choose-ai').addEventListener('change', function () {
   const prefix = 'ai-choice-';
@@ -106,6 +107,7 @@ tossupStorage.restore('query', (savedQuery) => {
 });
 
 tossupStorage.restore('settings', (savedSettings) => {
+  socket.sendToServer({ type: 'toggle-randomize-order', ...savedSettings });
   socket.sendToServer({ type: 'set-strictness', ...savedSettings });
   socket.sendToServer({ type: 'set-reading-speed', ...savedSettings });
   socket.sendToServer({ type: 'toggle-ai-mode', ...savedSettings });

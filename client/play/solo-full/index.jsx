@@ -23,9 +23,10 @@ const socket = { sendToServer: (message) => room.message({ userId: USER_ID, user
 const client = new SoloTossupBonusClient(room, USER_ID, socket);
 socket.send = (message) => {
   client.onmessage(message);
-  tossupBonusStorage.update(message, room);
+  tossupBonusStorage.update(room);
 };
 room.sockets[USER_ID] = socket;
+tossupBonusStorage.watch(room);
 
 document.getElementById('local-packet-input').addEventListener('change', function (event) {
   const file = this.files[0];
@@ -121,6 +122,7 @@ tossupBonusStorage.restore('query', (savedQuery) => {
 });
 
 tossupBonusStorage.restore('settings', (savedSettings) => {
+  socket.sendToServer({ type: 'toggle-randomize-order', ...savedSettings });
   socket.sendToServer({ type: 'set-reading-speed', ...savedSettings });
   socket.sendToServer({ type: 'toggle-enable-bonuses', ...savedSettings });
   socket.sendToServer({ type: 'toggle-read-bonuses-like-tossups', ...savedSettings });
