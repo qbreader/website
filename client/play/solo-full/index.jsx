@@ -2,7 +2,6 @@ import CategoryManager from '../../../shared/category-manager.js';
 import Player from '../../../shared/Player.js';
 import Team from '../../../shared/Team.js';
 import { QUESTION_TYPE_ENUM } from '../../../shared/constants.js';
-import { TOSSUP_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/tossup-room.js';
 import { getDropdownValues } from '../../scripts/utilities/dropdown-checklist.js';
 import CategoryModal from '../../scripts/components/CategoryModal.jsx';
 import DifficultyDropdown from '../../scripts/components/DifficultyDropdown.jsx';
@@ -28,45 +27,6 @@ socket.send = (message) => {
 room.sockets[USER_ID] = socket;
 // record the starting state, so that only later changes are saved
 tossupBonusStorage.update(room);
-
-document.getElementById('local-packet-input').addEventListener('change', function (event) {
-  const file = this.files[0];
-  if (!file) { return; }
-  const reader = new window.FileReader();
-  reader.onload = function (e) {
-    try {
-      const packet = JSON.parse(e.target.result);
-      if (!Array.isArray(packet.tossups) || !Array.isArray(packet.bonuses)) {
-        window.alert('The packet must contain both tossups and bonuses');
-        return;
-      }
-      socket.sendToServer({ type: 'upload-local-packet', packet, filename: file.name });
-    } catch (error) {
-      window.alert('Invalid packet format');
-    }
-  };
-  reader.readAsText(file);
-});
-
-document.getElementById('toggle-correct').addEventListener('click', function () {
-  this.blur();
-  socket.sendToServer({ type: TOSSUP_ROOM_MESSAGE_TYPE.TOGGLE_CORRECT, correct: this.textContent === 'I was right', targetUserId: USER_ID });
-});
-
-document.getElementById('toggle-randomize-order').addEventListener('click', function () {
-  this.blur();
-  socket.sendToServer({ type: 'toggle-randomize-order', randomizeOrder: this.checked });
-});
-
-document.getElementById('toggle-read-bonuses-like-tossups').addEventListener('click', function () {
-  this.blur();
-  socket.sendToServer({ type: 'toggle-read-bonuses-like-tossups', readBonusLikeATossup: this.checked });
-});
-
-document.getElementById('type-to-answer').addEventListener('click', function () {
-  this.blur();
-  socket.sendToServer({ type: 'toggle-type-to-answer', typeToAnswer: this.checked });
-});
 
 document.addEventListener('keydown', (event) => {
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) { return; }

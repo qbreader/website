@@ -153,6 +153,12 @@ function attachEventListeners (room, socket) {
     this.blur();
     socket.sendToServer({ type: BONUS_ROOM_MESSAGE_TYPE.TOGGLE_THREE_PART_BONUSES, threePartBonuses: this.checked });
   });
+
+  // the multiplayer page doesn't have this switch
+  document.getElementById('toggle-read-bonuses-like-tossups')?.addEventListener('click', function () {
+    this.blur();
+    socket.sendToServer({ type: BONUS_ROOM_MESSAGE_TYPE.TOGGLE_READ_BONUSES_LIKE_TOSSUPS, readBonusLikeATossup: this.checked });
+  });
 }
 
 const BonusClient = BonusClientMixin(QuestionClient);
