@@ -23,11 +23,12 @@ function createSoloStorage (prefix, versions) {
 
     /** Saves whatever has changed since the last call. The first call only records the state. */
     update (room) {
-      const state = { mode: { mode: room.mode }, query: room.query, settings: room.settings };
-      for (const [name, value] of Object.entries(state)) {
+      for (const [name, version] of Object.entries(versions)) {
+        // query and settings are objects on the room; mode is a plain string, so wrap it
+        const value = name === 'mode' ? { mode: room.mode } : room[name];
         const serialized = JSON.stringify(value);
         if (name in last && serialized !== last[name]) {
-          window.localStorage.setItem(`${prefix}-${name}`, JSON.stringify({ ...value, version: versions[name] }));
+          window.localStorage.setItem(`${prefix}-${name}`, JSON.stringify({ ...value, version }));
         }
         last[name] = serialized;
       }
