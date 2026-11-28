@@ -1,39 +1,30 @@
 import api from '../../scripts/api/index.js';
 
-const PACKET_FETCHERS = { tossups: api.getPacketTossups, bonuses: api.getPacketBonuses };
+const FETCHERS = {
+  tossups: { starredIdsUrl: '/auth/stars/tossup-ids', getQuestion: api.getTossup, getPacket: api.getPacketTossups },
+  bonuses: { starredIdsUrl: '/auth/stars/bonus-ids', getQuestion: api.getBonus, getPacket: api.getPacketBonuses }
+};
 
-/**
- * @param {string} idsUrl - returns the ids of the user's starred questions
- * @param {(_id: string) => Promise<object>} getQuestion
- * @returns {() => Promise<object | null>} gets the user's starred questions one at a time in a random order,
- * resolving to null when there are none left or they can't be fetched
- */
-function createStarredQuestionGetter (idsUrl, getQuestion) {
-  let ids = null;
-  return async function () {
-    if (ids === null) {
-      const response = await fetch(idsUrl);
-      if (!response.ok) { return null; }
-      ids = await response.json();
-      // random shuffle
-      ids.sort(() => Math.random() - 0.5);
-    }
+// the shuffled ids of the starred questions not yet read, by question type
+const starredIds = {};
 
-    if (ids.length === 0) { return null; }
-    return await getQuestion(ids.pop());
-  };
+/** Gets starred questions one at a time in a random order, or null if there are none left or they can't be fetched. */
+export async function getStarredQuestion (questionType) {
+  const { starredIdsUrl, getQuestion } = FETCHERS[questionType];
+
+  if (!starredIds[questionType]) {
+    const response = await fetch(starredIdsUrl);
+    if (!response.ok) { return null; }
+    // random shuffle
+    starredIds[questionType] = (await response.json()).sort(() => Math.random() - 0.5);
+  }
+
+  if (starredIds[questionType].length === 0) { return null; }
+  return await getQuestion(starredIds[questionType].pop());
 }
 
-export const getStarredTossup = createStarredQuestionGetter('/auth/stars/tossup-ids', api.getTossup);
-export const getStarredBonus = createStarredQuestionGetter('/auth/stars/bonus-ids', api.getBonus);
-
-/**
- * @param {('tossups' | 'bonuses')[]} questionTypes - the question types the room plays
- * @returns {(args: {setName: string, packetNumber?: number}) => Promise<object>} gets a packet's questions of those types
- */
-export function createPacketGetter (questionTypes) {
-  return async function ({ setName, packetNumber }) {
-    const questions = await Promise.all(questionTypes.map(type => setName ? PACKET_FETCHERS[type](setName, packetNumber ?? 1) : []));
-    return Object.fromEntries(questionTypes.map((type, i) => [type, questions[i]]));
-  };
+/** Gets a packet's questions of the given types, as an object keyed by question type. */
+export async function getPacketQuestions (questionTypes, { setName, packetNumber }) {
+  const questions = await Promise.all(questionTypes.map(type => setName ? FETCHERS[type].getPacket(setName, packetNumber ?? 1) : []));
+  return Object.fromEntries(questionTypes.map((type, i) => [type, questions[i]]));
 }

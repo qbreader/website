@@ -1,13 +1,13 @@
 import api from '../../scripts/api/index.js';
 import TossupRoom from '../../../shared/rooms/TossupRoom.js';
-import { createPacketGetter, getStarredTossup } from './question-fetchers.js';
+import { getPacketQuestions, getStarredQuestion } from './question-fetchers.js';
 
 export default class SoloTossupRoom extends TossupRoom {
   checkAnswer = api.checkAnswer;
-  getPacket = createPacketGetter(['tossups']);
+  getPacket = (args) => getPacketQuestions(['tossups'], args);
   getPacketCount = api.getNumPackets;
   getRandomTossups = async (args) => await api.getRandomTossup({ ...args });
-  getStarredTossup = getStarredTossup;
+  getStarredTossup = () => getStarredQuestion('tossups');
 
   constructor (name, categoryManager) {
     super(name, categoryManager, ['tossups']);

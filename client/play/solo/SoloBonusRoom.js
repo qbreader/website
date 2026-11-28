@@ -1,13 +1,13 @@
 import BonusRoom from '../../../shared/rooms/BonusRoom.js';
 import api from '../../scripts/api/index.js';
-import { createPacketGetter, getStarredBonus } from './question-fetchers.js';
+import { getPacketQuestions, getStarredQuestion } from './question-fetchers.js';
 
 export default class SoloBonusRoom extends BonusRoom {
   checkAnswer = api.checkAnswer;
-  getPacket = createPacketGetter(['bonuses']);
+  getPacket = (args) => getPacketQuestions(['bonuses'], args);
   getPacketCount = api.getNumPackets;
   getRandomBonuses = api.getRandomBonus;
-  getStarredBonus = getStarredBonus;
+  getStarredBonus = () => getStarredQuestion('bonuses');
 
   constructor (name, categoryManager) {
     super(name, categoryManager, ['bonuses']);

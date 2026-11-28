@@ -2,16 +2,16 @@ import api from '../../scripts/api/index.js';
 import TossupBonusRoom from '../../../shared/rooms/TossupBonusRoom.js';
 import { QUESTION_TYPE_ENUM } from '../../../shared/constants.js';
 import { TOSSUP_BONUS_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/tossup-bonus-room.js';
-import { createPacketGetter, getStarredBonus, getStarredTossup } from './question-fetchers.js';
+import { getPacketQuestions, getStarredQuestion } from './question-fetchers.js';
 
 export default class SoloTossupBonusRoom extends TossupBonusRoom {
   checkAnswer = api.checkAnswer;
-  getPacket = createPacketGetter(['tossups', 'bonuses']);
+  getPacket = (args) => getPacketQuestions(['tossups', 'bonuses'], args);
   getPacketCount = api.getNumPackets;
   getRandomBonuses = api.getRandomBonus;
   getRandomTossups = api.getRandomTossup;
-  getStarredBonus = getStarredBonus;
-  getStarredTossup = getStarredTossup;
+  getStarredBonus = () => getStarredQuestion('bonuses');
+  getStarredTossup = () => getStarredQuestion('tossups');
 
   constructor (name, categoryManager) {
     super(name, categoryManager, ['tossups', 'bonuses']);
