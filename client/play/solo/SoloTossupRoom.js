@@ -1,6 +1,6 @@
 import api from '../../scripts/api/index.js';
 import TossupRoom from '../../../shared/rooms/TossupRoom.js';
-import { getStarredQuestion } from './question-fetchers.js';
+import { getStarredQuestion } from './get-starred-question.js';
 
 export default class SoloTossupRoom extends TossupRoom {
   checkAnswer = api.checkAnswer;
