@@ -77,9 +77,10 @@ export const BonusRoomMixin = (QuestionRoomClass) => class extends QuestionRoomC
       this.teams[teamId].updateStats(this.pointsPerPart.reduce((a, b) => a + b, 0));
     }
 
-    const stats = this.teams[teamId].bonusStats;
+    const team = this.teams[teamId];
+    const stats = team.bonusStats;
     const starred = this.mode === MODE_ENUM.STARRED ? true : (this.mode === MODE_ENUM.LOCAL ? false : null);
-    this.emitMessage({ type: BONUS_CLIENT_MESSAGE_TYPE.END_CURRENT_BONUS, bonus: this.bonus, lastPartRevealed, pointsPerPart, starred, stats, teamId });
+    this.emitMessage({ type: BONUS_CLIENT_MESSAGE_TYPE.END_CURRENT_BONUS, bonus: this.bonus, lastPartRevealed, pointsPerPart, starred, stats, team, teamId });
     return true;
   }
 

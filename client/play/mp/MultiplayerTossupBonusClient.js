@@ -110,15 +110,10 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
     document.getElementById('room-history').prepend(li);
   }
 
-  clearStats ({ userId }) {
-    const player = this.room.players[userId];
-    for (const field of ['celerity', 'negs', 'points', 'powers', 'tens', 'tuh', 'zeroes']) {
-      player[field] = 0;
-    }
-    const team = this.room.teams[player.teamId];
-    if (team) { team.bonusStats = { 0: 0, 10: 0, 20: 0, 30: 0 }; }
-    upsertPlayerItem(player, { callerId: this.USER_ID, distractionFreeMode: this.distractionFreeMode, ownerId: this.room.ownerId, socket: this.socket, isPublic: this.room.public, team });
-    this.sortPlayerListGroup();
+  clearStats ({ userId, player, team }) {
+    this.room.players[userId] = player;
+    this.room.teams[player.teamId] = team;
+    this.renderPlayer(userId);
   }
 
   confirmBan ({ targetId, targetUsername }) {
@@ -181,10 +176,8 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
       const teamId = players[userId].teamId;
       this.room.players[userId] = players[userId];
       this.room.teams[teamId] = teams[teamId];
-      upsertPlayerItem(this.room.players[userId], { callerId: this.USER_ID, distractionFreeMode: this.distractionFreeMode, ownerId: this.room.ownerId, socket: this.socket, isPublic: this.room.public, team: this.room.teams[teamId] });
+      this.renderPlayer(userId);
     }
-    // needs to be wrapped in setTimeout to avoid sorting before the player items have been rendered
-    setTimeout(() => this.sortPlayerListGroup(), 0);
 
     document.getElementById('packet-length-info').textContent = mode === MODE_ENUM.SET_NAME ? packetLength : '-';
 
@@ -286,13 +279,12 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
     }
   }
 
-  endCurrentBonus ({ bonus, lastPartRevealed, pointsPerPart, starred, teamId }) {
+  endCurrentBonus ({ bonus, lastPartRevealed, pointsPerPart, starred, team, teamId }) {
     super.endCurrentBonus({ bonus, starred });
     if (lastPartRevealed) {
-      const points = pointsPerPart.reduce((a, b) => a + b, 0);
-      this.room.teams[teamId].bonusStats[points]++;
-      upsertPlayerItem(this.room.players[teamId], { callerId: this.USER_ID, distractionFreeMode: this.distractionFreeMode, ownerId: this.room.ownerId, socket: this.socket, isPublic: this.room.public, team: this.room.teams[teamId] });
-      this.sortPlayerListGroup();
+      this.room.teams[teamId] = team;
+      // a team's id is its player's id
+      this.renderPlayer(teamId);
 
       if (this.TEAM_ID === teamId) {
         questionStats.recordBonus({ _id: bonus._id, pointsPerPart, multiplayer: true });
@@ -322,7 +314,7 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
     super.giveBonusAnswer({ currentPartNumber, directive, directedPrompt, userId });
   }
 
-  async giveTossupAnswer ({ celerity, tossup, perQuestionCelerity, directive, directedPrompt, givenAnswer, score, userId, username }) {
+  async giveTossupAnswer ({ player, tuhByUserId, tossup, perQuestionCelerity, directive, directedPrompt, givenAnswer, score, userId, username }) {
     this.logGiveAnswer({ directive, givenAnswer, questionType: QUESTION_TYPE_ENUM.TOSSUP, userId, username });
     if (directive === 'prompt' && directedPrompt) {
       this.logEventConditionally(username, `was prompted with "${directedPrompt}"`);
@@ -339,32 +331,22 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
 
     if (directive === 'accept') {
       document.getElementById('buzz').disabled = true;
-      Array.from(document.getElementsByClassName('tuh')).forEach(element => {
-        element.textContent = parseInt(element.innerHTML) + 1;
-      });
-      this.room.bonusEligibleTeamId = this.room.players[userId].teamId;
     }
 
     if (directive === 'reject') {
       document.getElementById('buzz').disabled = !document.getElementById('toggle-rebuzz').checked && userId === this.USER_ID;
     }
 
-    if (score === 20) {
-      this.room.players[userId].superpowers++;
-    } else if (score === 15) {
-      this.room.players[userId].powers++;
-    } else if (score === 10) {
-      this.room.players[userId].tens++;
-    } else if (score < 0) {
-      this.room.players[userId].negs++;
+    this.room.players[userId] = player;
+    this.renderPlayer(userId);
+    // other players' tossups heard also go up once a tossup is over
+    for (const [id, tuh] of Object.entries(tuhByUserId)) {
+      // the room also remembers players who left without any activity, who aren't listed here
+      const other = this.room.players[id];
+      if (!other || other.tuh === tuh) { continue; }
+      other.tuh = tuh;
+      this.renderPlayer(id);
     }
-
-    this.room.players[userId].points += score;
-    this.room.players[userId].tuh++;
-    this.room.players[userId].celerity.correct.average = celerity;
-
-    upsertPlayerItem(this.room.players[userId], { callerId: this.USER_ID, distractionFreeMode: this.distractionFreeMode, ownerId: this.room.ownerId, socket: this.socket, isPublic: this.room.public, team: this.room.teams[this.room.players[userId].teamId] });
-    this.sortPlayerListGroup();
 
     if (userId === this.USER_ID) {
       questionStats.recordTossup({
@@ -382,21 +364,12 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
     showAlert(message, () => { window.location.href = '/multiplayer'; });
   }
 
-  join ({ isNew, team, user, userId, username }) {
+  join ({ team, user, userId, username }) {
     this.logEventConditionally(username, 'joined the game');
     if (userId === this.USER_ID) { return; }
     this.room.players[userId] = user;
     this.room.teams[user.teamId] = team;
-
-    if (isNew) {
-      upsertPlayerItem(user, { callerId: this.USER_ID, distractionFreeMode: this.distractionFreeMode, ownerId: this.room.ownerId, socket: this.socket, isPublic: this.room.public, team: this.room.teams[user.teamId] });
-      this.sortPlayerListGroup();
-    } else {
-      document.getElementById(`list-group-${userId}`).classList.remove('offline');
-      document.getElementById('points-' + userId).classList.add('bg-success');
-      document.getElementById('points-' + userId).classList.remove('bg-secondary');
-      document.getElementById('username-' + userId).textContent = username;
-    }
+    this.renderPlayer(userId);
   }
 
   leave ({ userId, username, remove }) {
@@ -406,9 +379,7 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
       document.getElementById(`list-group-${userId}`)?.remove();
     } else {
       this.room.players[userId].online = false;
-      document.getElementById(`list-group-${userId}`).classList.add('offline');
-      document.getElementById(`points-${userId}`).classList.remove('bg-success');
-      document.getElementById(`points-${userId}`).classList.add('bg-secondary');
+      this.renderPlayer(userId);
     }
   }
 
@@ -541,9 +512,7 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
       this.logEventConditionally(this.room.players[newOwner].username, 'became the room owner');
     } else this.logEventConditionally(newOwner, 'became the room owner');
 
-    Object.entries(this.room.players).forEach(([playerId, player]) => {
-      upsertPlayerItem(player, { callerId: this.USER_ID, distractionFreeMode: this.distractionFreeMode, ownerId: this.room.ownerId, socket: this.socket, isPublic: this.room.public, team: this.room.teams[player.teamId] });
-    });
+    Object.keys(this.room.players).forEach(playerId => this.renderPlayer(playerId));
 
     document.getElementById('toggle-controlled').disabled = this.room.public || (this.room.ownerId !== this.USER_ID);
   }
@@ -551,6 +520,13 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
   pause ({ paused, username }) {
     this.logEventConditionally(username, `${paused ? '' : 'un'}paused the game`);
     super.pause({ paused });
+  }
+
+  /** Draws a player's entry in the player list from the room state. */
+  renderPlayer (userId) {
+    const player = this.room.players[userId];
+    upsertPlayerItem(player, { callerId: this.USER_ID, distractionFreeMode: this.distractionFreeMode, ownerId: this.room.ownerId, socket: this.socket, isPublic: this.room.public, team: this.room.teams[player.teamId] });
+    this.sortPlayerListGroup();
   }
 
   revealAnswer ({ answer, question }) {
@@ -635,16 +611,14 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
 
   setUsername ({ oldUsername, newUsername, userId }) {
     this.logEventConditionally(oldUsername, `changed their username to ${newUsername}`);
-    document.getElementById('username-' + userId).textContent = newUsername;
     this.room.players[userId].username = newUsername;
-    this.sortPlayerListGroup();
 
     if (userId === this.USER_ID) {
       this.room.username = newUsername;
       window.localStorage.setItem('multiplayer-username', this.room.username);
       document.getElementById('username').value = this.room.username;
     }
-    upsertPlayerItem(this.room.players[userId], { callerId: this.USER_ID, distractionFreeMode: this.distractionFreeMode, ownerId: this.room.ownerId, socket: this.socket, isPublic: this.room.public, team: this.room.teams[this.room.players[userId].teamId] });
+    this.renderPlayer(userId);
   }
 
   showChatWarning ({ message }) {
@@ -716,7 +690,7 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
   toggleCorrect ({ correct, targetUserId, player }) {
     this.logEventConditionally(`The room owner ${correct ? 'accepted' : 'rejected'} the answer of ${this.room.players[targetUserId].username}`);
     this.room.players[targetUserId] = player;
-    upsertPlayerItem(this.room.players[targetUserId], { callerId: this.USER_ID, distractionFreeMode: this.distractionFreeMode, ownerId: this.room.ownerId, socket: this.socket, isPublic: this.room.public, team: this.room.teams[this.room.players[targetUserId].teamId] });
+    this.renderPlayer(targetUserId);
   }
 
   toggleEnableBonuses ({ enableBonuses, username }) {
@@ -783,9 +757,7 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
       }
       this.toggleTimer({ timer: true });
     }
-    Object.entries(this.room.players).forEach(([playerId, player]) => {
-      upsertPlayerItem(player, { callerId: this.USER_ID, distractionFreeMode: this.distractionFreeMode, ownerId: this.room.ownerId, socket: this.socket, isPublic: this.room.public, team: this.room.teams[player.teamId] });
-    });
+    Object.keys(this.room.players).forEach(playerId => this.renderPlayer(playerId));
   }
 
   toggleStopOnPower ({ stopOnPower, username }) {
