@@ -38,11 +38,8 @@ export const BonusClientMixin = (ClientClass) => class extends ClientClass {
   giveBonusAnswer ({ currentPartNumber, directive, directedPrompt, userId }) {
     super.giveAnswer({ directive, directedPrompt, userId });
 
-    if (directive === 'accept') {
-      document.getElementById(`checkbox-${currentPartNumber + 1}`).checked = true;
-    }
-
     if (directive !== 'prompt') {
+      document.getElementById(`checkbox-${currentPartNumber + 1}`).checked = directive === 'accept';
       document.getElementById('reveal').disabled = false;
     }
   }
