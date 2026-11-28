@@ -3,11 +3,9 @@ import { MULTIPLAYER_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/multipla
 import { ROOM_MESSAGE_TYPE } from '../../../shared/protocol/room.js';
 import { showAlert } from './alert.js';
 import addKeyboardShortcuts from '../common/add-keyboard-shortcuts.js';
+import renderQueryControls from '../common/render-query-controls.jsx';
 
 import CategoryManager from '../../../shared/category-manager.js';
-import { getDropdownValues } from '../../scripts/utilities/dropdown-checklist.js';
-import CategoryModal from '../../scripts/components/CategoryModal.jsx';
-import DifficultyDropdown from '../../scripts/components/DifficultyDropdown.jsx';
 import { MODE_ENUM, QUESTION_TYPE_ENUM } from '../../../shared/constants.js';
 import getRandomName from '../../../shared/get-random-name.js';
 
@@ -30,8 +28,6 @@ const room = {
   tossup: {},
   username: window.localStorage.getItem('multiplayer-username') || getRandomName()
 };
-
-let oldCategories = JSON.stringify(room.categoryManager.export());
 
 const ROOM_NAME = decodeURIComponent(window.location.pathname.split('/').at(-1));
 const USER_ID = window.localStorage.getItem('USER_ID') || 'unknown';
@@ -161,21 +157,4 @@ document.addEventListener('keypress', function (event) {
 
 document.getElementById('username').value = room.username;
 
-ReactDOM.createRoot(document.getElementById('category-modal-root')).render(
-  <CategoryModal
-    categoryManager={room.categoryManager}
-    onClose={() => {
-      if (oldCategories !== JSON.stringify(room.categoryManager.export())) {
-        socket.send(JSON.stringify({ type: 'set-categories', ...room.categoryManager.export() }));
-      }
-      oldCategories = JSON.stringify(room.categoryManager.export());
-    }}
-  />
-);
-
-ReactDOM.createRoot(document.getElementById('difficulty-dropdown-root')).render(
-  <DifficultyDropdown
-    startingDifficulties={room.difficulties}
-    onChange={() => socket.send(JSON.stringify({ type: 'set-difficulties', difficulties: getDropdownValues('difficulties') }))}
-  />
-);
+renderQueryControls({ room, socket, startingDifficulties: room.difficulties });

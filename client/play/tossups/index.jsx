@@ -1,9 +1,7 @@
 import addKeyboardShortcuts from '../common/add-keyboard-shortcuts.js';
 import CategoryManager from '../../../shared/category-manager.js';
 import Player from '../../../shared/Player.js';
-import { getDropdownValues } from '../../scripts/utilities/dropdown-checklist.js';
-import CategoryModal from '../../scripts/components/CategoryModal.jsx';
-import DifficultyDropdown from '../../scripts/components/DifficultyDropdown.jsx';
+import renderQueryControls from '../common/render-query-controls.jsx';
 import aiBots from './ai-mode/ai-bots.js';
 import AIBot from './ai-mode/AIBot.js';
 import SoloTossupRoom from '../solo/SoloTossupRoom.js';
@@ -101,16 +99,4 @@ tossupStorage.restore('settings', (savedSettings) => {
   socket.sendToServer({ type: 'toggle-type-to-answer', ...savedSettings });
 });
 
-ReactDOM.createRoot(document.getElementById('category-modal-root')).render(
-  <CategoryModal
-    categoryManager={room.categoryManager}
-    onClose={() => socket.sendToServer({ type: 'set-categories', ...room.categoryManager.export() })}
-  />
-);
-
-ReactDOM.createRoot(document.getElementById('difficulty-dropdown-root')).render(
-  <DifficultyDropdown
-    startingDifficulties={startingDifficulties ?? []}
-    onChange={() => socket.sendToServer({ type: 'set-difficulties', difficulties: getDropdownValues('difficulties') })}
-  />
-);
+renderQueryControls({ room, socket, startingDifficulties });
