@@ -74,9 +74,8 @@ export default class QuestionClient extends Client {
     this.room.categoryManager.loadCategoryModal();
   }
 
-  setDifficulties () {
-    throw new Error('Not implemented');
-  }
+  // the difficulty dropdown already shows the player's own choice, so there is nothing to update here
+  setDifficulties () {}
 
   setMode ({ mode }) {
     document.getElementById('set-mode').value = mode;

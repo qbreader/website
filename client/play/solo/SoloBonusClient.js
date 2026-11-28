@@ -2,10 +2,6 @@ import { MODE_ENUM } from '../../../shared/constants.js';
 import questionStats from '../../scripts/auth/question-stats.js';
 import BonusClient from '../common/BonusClient.js';
 
-const modeVersion = '2025-01-14';
-const queryVersion = '2025-05-07';
-const settingsVersion = '2024-11-02';
-
 export default class SoloBonusClient extends BonusClient {
   onmessage (message) {
     const data = JSON.parse(message);
@@ -37,25 +33,6 @@ export default class SoloBonusClient extends BonusClient {
     });
   }
 
-  setCategories ({ alternateSubcategories, categories, subcategories, percentView, categoryPercents }) {
-    super.setCategories();
-    window.localStorage.setItem('singleplayer-bonus-query', JSON.stringify({ ...this.room.query, version: queryVersion }));
-  }
-
-  setDifficulties ({ difficulties }) {
-    window.localStorage.setItem('singleplayer-bonus-query', JSON.stringify({ ...this.room.query, version: queryVersion }));
-  }
-
-  setMaxYear ({ maxYear }) {
-    super.setMaxYear({ maxYear });
-    window.localStorage.setItem('singleplayer-bonus-query', JSON.stringify({ ...this.room.query, version: queryVersion }));
-  }
-
-  setMinYear ({ minYear }) {
-    super.setMinYear({ minYear });
-    window.localStorage.setItem('singleplayer-bonus-query', JSON.stringify({ ...this.room.query, version: queryVersion }));
-  }
-
   setMode ({ mode }) {
     switch (mode) {
       case MODE_ENUM.SET_NAME:
@@ -80,22 +57,6 @@ export default class SoloBonusClient extends BonusClient {
         break;
     }
     super.setMode({ mode });
-    window.localStorage.setItem('singleplayer-bonus-mode', JSON.stringify({ mode, version: modeVersion }));
-  }
-
-  setPacketNumbers ({ packetNumbers }) {
-    super.setPacketNumbers({ packetNumbers });
-    window.localStorage.setItem('singleplayer-bonus-query', JSON.stringify({ ...this.room.query, version: queryVersion }));
-  }
-
-  async setSetName ({ setName, setLength }) {
-    super.setSetName({ setName, setLength });
-    window.localStorage.setItem('singleplayer-bonus-query', JSON.stringify({ ...this.room.query, version: queryVersion }));
-  }
-
-  setStrictness ({ strictness }) {
-    super.setStrictness({ strictness });
-    window.localStorage.setItem('singleplayer-bonus-settings', JSON.stringify({ ...this.room.settings, version: settingsVersion }));
   }
 
   startNextBonus ({ bonus, packetLength }) {
@@ -103,34 +64,8 @@ export default class SoloBonusClient extends BonusClient {
     document.getElementById('next').disabled = false;
   }
 
-  toggleStandardOnly ({ standardOnly }) {
-    super.toggleStandardOnly({ standardOnly });
-    window.localStorage.setItem('singleplayer-bonus-query', JSON.stringify({ ...this.room.query, version: queryVersion }));
-  }
-
-  toggleThreePartBonuses ({ threePartBonuses }) {
-    super.toggleThreePartBonuses({ threePartBonuses });
-    window.localStorage.setItem('singleplayer-bonus-query', JSON.stringify({ ...this.room.query, version: queryVersion }));
-  }
-
-  toggleTimer ({ timer }) {
-    super.toggleTimer({ timer });
-    window.localStorage.setItem('singleplayer-bonus-settings', JSON.stringify({ ...this.room.settings, version: settingsVersion }));
-  }
-
-  toggleReadBonusesLikeTossups ({ readBonusLikeATossup }) {
-    super.toggleReadBonusesLikeTossups({ readBonusLikeATossup });
-    window.localStorage.setItem('singleplayer-bonus-settings', JSON.stringify({ ...this.room.settings, version: settingsVersion }));
-  }
-
-  setReadingSpeed ({ readingSpeed }) {
-    super.setReadingSpeed({ readingSpeed });
-    window.localStorage.setItem('singleplayer-bonus-settings', JSON.stringify({ ...this.room.settings, version: settingsVersion }));
-  }
-
   toggleTypeToAnswer ({ typeToAnswer }) {
     document.getElementById('type-to-answer').checked = typeToAnswer;
-    window.localStorage.setItem('singleplayer-bonus-settings', JSON.stringify({ ...this.room.settings, version: settingsVersion }));
   }
 
   /**

@@ -4,16 +4,6 @@ import formatCelerity from '../../scripts/utilities/format-celerity.js';
 import questionStats from '../../scripts/auth/question-stats.js';
 import TossupBonusClient from '../common/TossupBonusClient.js';
 
-export const storage = Object.freeze({
-  mode: { key: 'singleplayer-mode', version: '2026-10-18' },
-  query: { key: 'singleplayer-query', version: '2026-10-18' },
-  settings: { key: 'singleplayer-settings', version: '2026-10-18' }
-});
-
-function save ({ key, version }, value) {
-  window.localStorage.setItem(key, JSON.stringify({ ...value, version }));
-}
-
 export default class SoloTossupBonusClient extends TossupBonusClient {
   constructor (room, userId, socket) {
     super(room, userId, socket);
@@ -111,25 +101,6 @@ export default class SoloTossupBonusClient extends TossupBonusClient {
     document.getElementById('toggle-correct').textContent = previous.isCorrect ? 'I was wrong' : 'I was right';
   }
 
-  setCategories () {
-    super.setCategories();
-    this.saveQuery();
-  }
-
-  setDifficulties () {
-    this.saveQuery();
-  }
-
-  setMaxYear ({ maxYear }) {
-    super.setMaxYear({ maxYear });
-    this.saveQuery();
-  }
-
-  setMinYear ({ minYear }) {
-    super.setMinYear({ minYear });
-    this.saveQuery();
-  }
-
   setMode ({ mode }) {
     switch (mode) {
       case MODE_ENUM.SET_NAME:
@@ -152,22 +123,6 @@ export default class SoloTossupBonusClient extends TossupBonusClient {
         break;
     }
     super.setMode({ mode });
-    save(storage.mode, { mode });
-  }
-
-  setPacketNumbers ({ packetNumbers }) {
-    super.setPacketNumbers({ packetNumbers });
-    this.saveQuery();
-  }
-
-  setReadingSpeed ({ readingSpeed }) {
-    super.setReadingSpeed({ readingSpeed });
-    this.saveSettings();
-  }
-
-  setSetName ({ setName, setLength }) {
-    super.setSetName({ setName, setLength });
-    this.saveQuery();
   }
 
   startNextBonus ({ bonus, packetLength }) {
@@ -193,50 +148,13 @@ export default class SoloTossupBonusClient extends TossupBonusClient {
     document.getElementById('toggle-correct').textContent = correct ? 'I was wrong' : 'I was right';
   }
 
-  toggleEnableBonuses ({ enableBonuses }) {
-    super.toggleEnableBonuses({ enableBonuses });
-    this.saveSettings();
-  }
-
-  togglePowermarkOnly ({ powermarkOnly }) {
-    super.togglePowermarkOnly({ powermarkOnly });
-    this.saveQuery();
-  }
-
   toggleReadBonusesLikeTossups ({ readBonusLikeATossup }) {
     // the reading speed slider is always visible here, so skip the parent's show/hide of it
     document.getElementById('toggle-read-bonuses-like-tossups').checked = readBonusLikeATossup;
-    this.saveSettings();
-  }
-
-  toggleRebuzz ({ rebuzz }) {
-    super.toggleRebuzz({ rebuzz });
-    this.saveSettings();
-  }
-
-  toggleStandardOnly ({ standardOnly }) {
-    super.toggleStandardOnly({ standardOnly });
-    this.saveQuery();
-  }
-
-  toggleStopOnPower ({ stopOnPower }) {
-    super.toggleStopOnPower({ stopOnPower });
-    this.saveSettings();
-  }
-
-  toggleThreePartBonuses ({ threePartBonuses }) {
-    super.toggleThreePartBonuses({ threePartBonuses });
-    this.saveQuery();
-  }
-
-  toggleTimer ({ timer }) {
-    super.toggleTimer({ timer });
-    this.saveSettings();
   }
 
   toggleTypeToAnswer ({ typeToAnswer }) {
     document.getElementById('type-to-answer').checked = typeToAnswer;
-    this.saveSettings();
   }
 
   /**
@@ -273,13 +191,5 @@ export default class SoloTossupBonusClient extends TossupBonusClient {
   resetAnswerInput () {
     document.getElementById('answer-input').value = '';
     document.getElementById('answer-input-group').classList.add('d-none');
-  }
-
-  saveQuery () {
-    save(storage.query, this.room.query);
-  }
-
-  saveSettings () {
-    save(storage.settings, this.room.settings);
   }
 }

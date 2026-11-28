@@ -6,10 +6,7 @@ import Player from '../../../shared/Player.js';
 import Team from '../../../shared/Team.js';
 import SoloBonusRoom from '../solo/SoloBonusRoom.js';
 import SoloBonusClient from '../solo/SoloBonusClient.js';
-
-const modeVersion = '2025-01-14';
-const queryVersion = '2025-05-07';
-const settingsVersion = '2026-05-10';
+import { bonusStorage } from '../solo/solo-storage.js';
 
 const USER_ID = 'user';
 const TEAM_ID = 'team';
@@ -20,7 +17,10 @@ room.teams[TEAM_ID] = new Team(TEAM_ID);
 
 const socket = { sendToServer: (message) => room.message({ userId: USER_ID, username: room.players[USER_ID]?.username }, message) };
 const client = new SoloBonusClient(room, USER_ID, socket);
-socket.send = (message) => client.onmessage(message);
+socket.send = (message) => {
+  client.onmessage(message);
+  bonusStorage.update(message, room);
+};
 room.sockets[TEAM_ID] = socket;
 
 document.getElementById('local-packet-input').addEventListener('change', function (event) {
@@ -82,51 +82,33 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
-if (window.localStorage.getItem('singleplayer-bonus-mode')) {
-  try {
-    const savedQuery = JSON.parse(window.localStorage.getItem('singleplayer-bonus-mode'));
-    if (savedQuery.version !== modeVersion) { throw new Error(); }
-    socket.sendToServer({ type: 'set-mode', ...savedQuery });
-  } catch {
-    window.localStorage.removeItem('singleplayer-bonus-mode');
-  }
-}
+bonusStorage.restore('mode', (savedMode) => {
+  socket.sendToServer({ type: 'set-mode', ...savedMode });
+});
 
 let startingDifficulties = [];
-if (window.localStorage.getItem('singleplayer-bonus-query')) {
-  try {
-    const savedQuery = JSON.parse(window.localStorage.getItem('singleplayer-bonus-query'));
-    if (savedQuery.version !== queryVersion) { throw new Error(); }
-    room.categoryManager.import(savedQuery);
-    room.query = savedQuery;
-    // need to set min year first to avoid conflicts between saved max year and default min year
-    socket.sendToServer({ type: 'set-min-year', ...savedQuery, doNotFetch: true });
-    socket.sendToServer({ type: 'set-max-year', ...savedQuery, doNotFetch: true });
-    socket.sendToServer({ type: 'set-packet-numbers', ...savedQuery, doNotFetch: true });
-    socket.sendToServer({ type: 'set-set-name', ...savedQuery, doNotFetch: true });
-    socket.sendToServer({ type: 'toggle-standard-only', ...savedQuery, doNotFetch: true });
-    socket.sendToServer({ type: 'toggle-three-part-bonuses', ...savedQuery });
-    startingDifficulties = savedQuery.difficulties;
-  } catch {
-    window.localStorage.removeItem('singleplayer-bonus-query');
-  }
-}
+bonusStorage.restore('query', (savedQuery) => {
+  room.categoryManager.import(savedQuery);
+  room.query = savedQuery;
+  // need to set min year first to avoid conflicts between saved max year and default min year
+  socket.sendToServer({ type: 'set-min-year', ...savedQuery, doNotFetch: true });
+  socket.sendToServer({ type: 'set-max-year', ...savedQuery, doNotFetch: true });
+  socket.sendToServer({ type: 'set-packet-numbers', ...savedQuery, doNotFetch: true });
+  socket.sendToServer({ type: 'set-set-name', ...savedQuery, doNotFetch: true });
+  socket.sendToServer({ type: 'toggle-standard-only', ...savedQuery, doNotFetch: true });
+  socket.sendToServer({ type: 'toggle-three-part-bonuses', ...savedQuery });
+  startingDifficulties = savedQuery.difficulties;
+});
 
-if (window.localStorage.getItem('singleplayer-bonus-settings')) {
-  try {
-    const savedSettings = JSON.parse(window.localStorage.getItem('singleplayer-bonus-settings'));
-    if (savedSettings.version !== settingsVersion) { throw new Error(); }
-    socket.sendToServer({ type: 'set-strictness', ...savedSettings });
-    socket.sendToServer({ type: 'toggle-timer', ...savedSettings });
-    socket.sendToServer({ type: 'toggle-type-to-answer', ...savedSettings });
-    socket.sendToServer({ type: 'toggle-read-bonuses-like-tossups', readBonusLikeATossup: savedSettings.readBonusLikeATossup });
-    if (savedSettings.readingSpeed !== undefined) {
-      socket.sendToServer({ type: 'set-reading-speed', readingSpeed: savedSettings.readingSpeed });
-    }
-  } catch {
-    window.localStorage.removeItem('singleplayer-bonus-settings');
+bonusStorage.restore('settings', (savedSettings) => {
+  socket.sendToServer({ type: 'set-strictness', ...savedSettings });
+  socket.sendToServer({ type: 'toggle-timer', ...savedSettings });
+  socket.sendToServer({ type: 'toggle-type-to-answer', ...savedSettings });
+  socket.sendToServer({ type: 'toggle-read-bonuses-like-tossups', readBonusLikeATossup: savedSettings.readBonusLikeATossup });
+  if (savedSettings.readingSpeed !== undefined) {
+    socket.sendToServer({ type: 'set-reading-speed', readingSpeed: savedSettings.readingSpeed });
   }
-}
+});
 
 ReactDOM.createRoot(document.getElementById('category-modal-root')).render(
   <CategoryModal

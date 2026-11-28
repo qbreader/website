@@ -7,11 +7,9 @@ import aiBots from './ai-mode/ai-bots.js';
 import AIBot from './ai-mode/AIBot.js';
 import SoloTossupRoom from '../solo/SoloTossupRoom.js';
 import SoloTossupClient from '../solo/SoloTossupClient.js';
+import { tossupStorage } from '../solo/solo-storage.js';
 import { TOSSUP_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/tossup-room.js';
 
-const modeVersion = '2025-01-14';
-const queryVersion = '2025-05-07';
-const settingsVersion = '2024-10-16';
 const USER_ID = 'user';
 
 const room = new SoloTossupRoom('', new CategoryManager());
@@ -22,7 +20,10 @@ aiBot.active = false;
 
 const socket = { sendToServer: (message) => room.message({ userId: USER_ID, username: room.players[USER_ID]?.username }, message) };
 const client = new SoloTossupClient(room, USER_ID, socket, aiBot);
-socket.send = (message) => client.onmessage(message);
+socket.send = (message) => {
+  client.onmessage(message);
+  tossupStorage.update(message, room);
+};
 room.sockets[USER_ID] = socket;
 
 document.getElementById('choose-ai').addEventListener('change', function () {
@@ -86,51 +87,33 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
-if (window.localStorage.getItem('singleplayer-tossup-mode')) {
-  try {
-    const savedQuery = JSON.parse(window.localStorage.getItem('singleplayer-tossup-mode'));
-    if (savedQuery.version !== modeVersion) { throw new Error(); }
-    socket.sendToServer({ type: 'set-mode', ...savedQuery });
-  } catch {
-    window.localStorage.removeItem('singleplayer-tossup-mode');
-  }
-}
+tossupStorage.restore('mode', (savedMode) => {
+  socket.sendToServer({ type: 'set-mode', ...savedMode });
+});
 
 let startingDifficulties = [];
-if (window.localStorage.getItem('singleplayer-tossup-query')) {
-  try {
-    const savedQuery = JSON.parse(window.localStorage.getItem('singleplayer-tossup-query'));
-    if (savedQuery.version !== queryVersion) { throw new Error(); }
-    room.categoryManager.import(savedQuery);
-    room.query = savedQuery;
-    // need to set min year first to avoid conflicts between saved max year and default min year
-    socket.sendToServer({ type: 'set-min-year', ...savedQuery, doNotFetch: true });
-    socket.sendToServer({ type: 'set-max-year', ...savedQuery, doNotFetch: true });
-    socket.sendToServer({ type: 'set-packet-numbers', ...savedQuery, doNotFetch: true });
-    socket.sendToServer({ type: 'set-set-name', ...savedQuery, doNotFetch: true });
-    socket.sendToServer({ type: 'toggle-standard-only', ...savedQuery, doNotFetch: true });
-    socket.sendToServer({ type: 'toggle-powermark-only', ...savedQuery });
-    startingDifficulties = savedQuery.difficulties;
-  } catch {
-    window.localStorage.removeItem('singleplayer-tossup-query');
-  }
-}
+tossupStorage.restore('query', (savedQuery) => {
+  room.categoryManager.import(savedQuery);
+  room.query = savedQuery;
+  // need to set min year first to avoid conflicts between saved max year and default min year
+  socket.sendToServer({ type: 'set-min-year', ...savedQuery, doNotFetch: true });
+  socket.sendToServer({ type: 'set-max-year', ...savedQuery, doNotFetch: true });
+  socket.sendToServer({ type: 'set-packet-numbers', ...savedQuery, doNotFetch: true });
+  socket.sendToServer({ type: 'set-set-name', ...savedQuery, doNotFetch: true });
+  socket.sendToServer({ type: 'toggle-standard-only', ...savedQuery, doNotFetch: true });
+  socket.sendToServer({ type: 'toggle-powermark-only', ...savedQuery });
+  startingDifficulties = savedQuery.difficulties;
+});
 
-if (window.localStorage.getItem('singleplayer-tossup-settings')) {
-  try {
-    const savedSettings = JSON.parse(window.localStorage.getItem('singleplayer-tossup-settings'));
-    if (savedSettings.version !== settingsVersion) { throw new Error(); }
-    socket.sendToServer({ type: 'set-strictness', ...savedSettings });
-    socket.sendToServer({ type: 'set-reading-speed', ...savedSettings });
-    socket.sendToServer({ type: 'toggle-ai-mode', ...savedSettings });
-    socket.sendToServer({ type: 'toggle-rebuzz', ...savedSettings });
-    socket.sendToServer({ type: 'toggle-stop-on-power', ...savedSettings });
-    socket.sendToServer({ type: 'toggle-timer', ...savedSettings });
-    socket.sendToServer({ type: 'toggle-type-to-answer', ...savedSettings });
-  } catch {
-    window.localStorage.removeItem('singleplayer-tossup-settings');
-  }
-}
+tossupStorage.restore('settings', (savedSettings) => {
+  socket.sendToServer({ type: 'set-strictness', ...savedSettings });
+  socket.sendToServer({ type: 'set-reading-speed', ...savedSettings });
+  socket.sendToServer({ type: 'toggle-ai-mode', ...savedSettings });
+  socket.sendToServer({ type: 'toggle-rebuzz', ...savedSettings });
+  socket.sendToServer({ type: 'toggle-stop-on-power', ...savedSettings });
+  socket.sendToServer({ type: 'toggle-timer', ...savedSettings });
+  socket.sendToServer({ type: 'toggle-type-to-answer', ...savedSettings });
+});
 
 ReactDOM.createRoot(document.getElementById('category-modal-root')).render(
   <CategoryModal
