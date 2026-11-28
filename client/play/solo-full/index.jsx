@@ -1,5 +1,5 @@
 import CategoryManager from '../../../shared/category-manager.js';
-import addKeyboardShortcuts from '../solo/add-keyboard-shortcuts.js';
+import addKeyboardShortcuts from '../common/add-keyboard-shortcuts.js';
 import Player from '../../../shared/Player.js';
 import Team from '../../../shared/Team.js';
 import { QUESTION_TYPE_ENUM } from '../../../shared/constants.js';

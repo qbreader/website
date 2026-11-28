@@ -7,7 +7,11 @@ export default function addKeyboardShortcuts ({ room, getQuestionIdFn }) {
   document.addEventListener('keydown', (event) => {
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) { return; }
 
-    switch (event.key?.toLowerCase()) {
+    const key = event.key?.toLowerCase();
+    // number keys toggle bonus parts, which only singleplayer rooms with bonuses keep score of
+    if (!room.pointsPerPart && ['0', '1', '2', '3', '4'].includes(key)) { return; }
+
+    switch (key) {
       case ' ': {
         const reveal = document.getElementById('reveal');
         click(reveal && !reveal.disabled ? 'reveal' : 'buzz');
@@ -24,7 +28,7 @@ export default function addKeyboardShortcuts ({ room, getQuestionIdFn }) {
       // the newest history card is first in the DOM
       case 't': return document.querySelector('.star-tossup, .star-bonus')?.click();
       case 'y': return navigator.clipboard.writeText(getQuestionIdFn() ?? '');
-      case '0': return click(`checkbox-${room.pointsPerPart?.length}`);
+      case '0': return click(`checkbox-${room.pointsPerPart.length}`);
       case '1': return click('checkbox-1');
       case '2': return click('checkbox-2');
       case '3': return click('checkbox-3');

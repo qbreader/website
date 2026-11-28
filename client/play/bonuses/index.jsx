@@ -3,7 +3,7 @@ import CategoryModal from '../../scripts/components/CategoryModal.jsx';
 import DifficultyDropdown from '../../scripts/components/DifficultyDropdown.jsx';
 import CategoryManager from '../../../shared/category-manager.js';
 import Player from '../../../shared/Player.js';
-import addKeyboardShortcuts from '../solo/add-keyboard-shortcuts.js';
+import addKeyboardShortcuts from '../common/add-keyboard-shortcuts.js';
 import Team from '../../../shared/Team.js';
 import SoloBonusRoom from '../solo/SoloBonusRoom.js';
 import SoloBonusClient from '../solo/SoloBonusClient.js';

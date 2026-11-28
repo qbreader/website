@@ -1,4 +1,4 @@
-import addKeyboardShortcuts from '../solo/add-keyboard-shortcuts.js';
+import addKeyboardShortcuts from '../common/add-keyboard-shortcuts.js';
 import CategoryManager from '../../../shared/category-manager.js';
 import Player from '../../../shared/Player.js';
 import { getDropdownValues } from '../../scripts/utilities/dropdown-checklist.js';

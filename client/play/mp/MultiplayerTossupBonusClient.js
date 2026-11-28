@@ -270,6 +270,7 @@ export const MultiplayerClientMixin = (ClientClass) => class extends ClientClass
   }
 
   connectionAcknowledgedQuestion ({ currentQuestionType, question }) {
+    this.room.currentQuestionType = currentQuestionType;
     document.getElementById('set-name-info').textContent = this.question?.set?.name ?? '';
     document.getElementById('packet-number-info').textContent = this.question?.packet?.number ?? '-';
     document.getElementById('question-number-info').textContent = this.question?.number ?? '-';
@@ -675,11 +676,14 @@ export const MultiplayerClientMixin = (ClientClass) => class extends ClientClass
   startNextBonus ({ bonus, packetLength, username }) {
     this.logEventConditionally(username, 'started the next bonus');
     super.startNextBonus({ bonus, packetLength });
+    this.room.currentQuestionType = QUESTION_TYPE_ENUM.BONUS;
+    this.room.bonus = bonus;
   }
 
   startNextTossup ({ tossup, packetLength, username }) {
     this.logEventConditionally(username, 'started the next tossup');
     super.startNextTossup({ tossup, packetLength });
+    this.room.currentQuestionType = QUESTION_TYPE_ENUM.TOSSUP;
   }
 
   toggleControlled ({ controlled, username }) {
