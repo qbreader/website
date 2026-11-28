@@ -1,7 +1,6 @@
 import BonusRoom from '../../../shared/rooms/BonusRoom.js';
 import api from '../../scripts/api/index.js';
-import createPacketGetter from './create-packet-getter.js';
-import { getStarredBonus } from './get-starred-question.js';
+import { createPacketGetter, getStarredBonus } from './question-fetchers.js';
 
 export default class SoloBonusRoom extends BonusRoom {
   checkAnswer = api.checkAnswer;

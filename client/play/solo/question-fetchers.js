@@ -1,5 +1,7 @@
 import api from '../../scripts/api/index.js';
 
+const PACKET_FETCHERS = { tossups: api.getPacketTossups, bonuses: api.getPacketBonuses };
+
 /**
  * @param {string} idsUrl - returns the ids of the user's starred questions
  * @param {(_id: string) => Promise<object>} getQuestion
@@ -24,3 +26,14 @@ function createStarredQuestionGetter (idsUrl, getQuestion) {
 
 export const getStarredTossup = createStarredQuestionGetter('/auth/stars/tossup-ids', api.getTossup);
 export const getStarredBonus = createStarredQuestionGetter('/auth/stars/bonus-ids', api.getBonus);
+
+/**
+ * @param {('tossups' | 'bonuses')[]} questionTypes - the question types the room plays
+ * @returns {(args: {setName: string, packetNumber?: number}) => Promise<object>} gets a packet's questions of those types
+ */
+export function createPacketGetter (questionTypes) {
+  return async function ({ setName, packetNumber }) {
+    const questions = await Promise.all(questionTypes.map(type => setName ? PACKET_FETCHERS[type](setName, packetNumber ?? 1) : []));
+    return Object.fromEntries(questionTypes.map((type, i) => [type, questions[i]]));
+  };
+}

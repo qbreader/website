@@ -2,8 +2,7 @@ import api from '../../scripts/api/index.js';
 import TossupBonusRoom from '../../../shared/rooms/TossupBonusRoom.js';
 import { QUESTION_TYPE_ENUM } from '../../../shared/constants.js';
 import { TOSSUP_BONUS_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/tossup-bonus-room.js';
-import createPacketGetter from './create-packet-getter.js';
-import { getStarredBonus, getStarredTossup } from './get-starred-question.js';
+import { createPacketGetter, getStarredBonus, getStarredTossup } from './question-fetchers.js';
 
 export default class SoloTossupBonusRoom extends TossupBonusRoom {
   checkAnswer = api.checkAnswer;
