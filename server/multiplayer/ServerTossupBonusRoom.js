@@ -50,7 +50,7 @@ export default class ServerTossupBonusRoom extends ServerMultiplayerRoomMixin(To
       this.tossupProgress === TOSSUP_PROGRESS_ENUM.READING &&
       this.wordIndex < 3
     ) { return false; }
-    super.next({ userId, username });
+    return super.next({ userId, username });
   }
 
   toggleCorrect ({ userId, username }, { targetUserId }) {

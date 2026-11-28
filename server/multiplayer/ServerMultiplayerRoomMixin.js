@@ -77,8 +77,14 @@ const ServerMultiplayerRoomMixin = (RoomClass) => class extends RoomClass {
       case MULTIPLAYER_ROOM_MESSAGE_TYPE.TOGGLE_PUBLIC: return this.togglePublic({ userId, username }, message);
       case MULTIPLAYER_ROOM_MESSAGE_TYPE.VOTEKICK_INIT: return this.votekickInit({ userId, username }, message);
       case MULTIPLAYER_ROOM_MESSAGE_TYPE.VOTEKICK_VOTE: return this.votekickVote({ userId, username }, message);
-      default: super.message({ userId, username }, message);
+      // returned so that errors reach the caller instead of going unhandled
+      default: return super.message({ userId, username }, message);
     }
+  }
+
+  // rooms don't wait for queries to be adjusted, so errors have to be handled here
+  adjustQuery (settings, values, doNotFetch) {
+    return super.adjustQuery(settings, values, doNotFetch).catch(error => this.logError(error));
   }
 
   allowed (userId) {
@@ -151,7 +157,8 @@ const ServerMultiplayerRoomMixin = (RoomClass) => class extends RoomClass {
         console.log(`Error parsing message: ${message}`);
         return;
       }
-      this.message({ userId, username: this.players[userId]?.username }, message);
+      this.message({ userId, username: this.players[userId]?.username }, message)
+        .catch(error => this.logError(error));
     });
 
     socket.on('close', this.closeConnection.bind(this, { userId, username }));
@@ -270,7 +277,7 @@ const ServerMultiplayerRoomMixin = (RoomClass) => class extends RoomClass {
     } else if (this.currentQuestionType === QUESTION_TYPE_ENUM.BONUS) {
       const allowed = this.endCurrentBonus({ userId, username });
       if (allowed) {
-        this.startNextTossup({ userId, username });
+        this.startNextTossup({ userId, username }).catch(error => this.logError(error));
       }
     }
 
@@ -298,6 +305,10 @@ const ServerMultiplayerRoomMixin = (RoomClass) => class extends RoomClass {
     this.emitMessage({ type: MULTIPLAYER_ROOM_MESSAGE_TYPE.GIVE_ANSWER_LIVE_UPDATE, givenAnswer, username, userId });
   }
 
+  logError (error) {
+    console.error(`Error in room ${this.name}:`, error);
+  }
+
   removeAllPlayers () {
     for (const userId of Object.keys(this.players)) {
       this.players[userId].online = false;
@@ -320,7 +331,8 @@ const ServerMultiplayerRoomMixin = (RoomClass) => class extends RoomClass {
 
   setMode ({ userId, username }, { mode }) {
     if (this.isPermanent || !this.allowed(userId)) { return; }
-    if (this.mode !== MODE_ENUM.SET_NAME && this.mode !== MODE_ENUM.RANDOM) { return; }
+    // starred questions and local packets are only available in singleplayer
+    if (mode !== MODE_ENUM.SET_NAME && mode !== MODE_ENUM.RANDOM) { return; }
     super.setMode({ userId, username }, { mode });
     this.adjustQuery(['setName'], [this.query.setName]);
   }
@@ -339,7 +351,7 @@ const ServerMultiplayerRoomMixin = (RoomClass) => class extends RoomClass {
     if (!this.allowed(userId)) { return; }
     if (!this.packetList) { return; }
     if (!this.packetList.includes(setName)) { return; }
-    super.setSetName({ userId, username }, { doNotFetch: false, setName });
+    return super.setSetName({ userId, username }, { doNotFetch: false, setName });
   }
 
   setStrictness ({ userId, username }, { strictness }) {
