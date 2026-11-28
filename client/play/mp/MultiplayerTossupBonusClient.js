@@ -7,6 +7,8 @@ import { setYear } from '../year-slider.js';
 import { showAlert } from './alert.js';
 import { MULTIPLAYER_CLIENT_MESSAGE_TYPE, MULTIPLAYER_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/multiplayer-room.js';
 import { TOSSUP_CLIENT_MESSAGE_TYPE, TOSSUP_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/tossup-room.js';
+import { QUESTION_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/question-room.js';
+import { ROOM_MESSAGE_TYPE } from '../../../shared/protocol/room.js';
 
 /**
  * @template {typeof TossupBonusClient} TBase
@@ -804,10 +806,96 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
   }
 };
 
+function closeChatInput () {
+  document.getElementById('chat-input').value = '';
+  document.getElementById('chat-input-group').classList.add('d-none');
+  document.getElementById('chat-input').blur();
+}
+
+// listeners for the switches whose value is sent to the room as it is
+function attachToggleListener (socket, id, type, field) {
+  document.getElementById(id).addEventListener('click', function () {
+    this.blur();
+    socket.sendToServer({ type, [field]: this.checked });
+  });
+}
+
+function attachOfflinePlayersListener (room) {
+  const styleSheet = document.createElement('style');
+  styleSheet.textContent = room.showingOffline ? '' : '.offline { display: none; }';
+  document.head.appendChild(styleSheet);
+  document.getElementById('toggle-offline-players').addEventListener('click', function () {
+    room.showingOffline = this.checked;
+    this.blur();
+    styleSheet.textContent = room.showingOffline ? '' : '.offline { display: none; }';
+  });
+}
+
+function attachChatListeners (socket) {
+  document.getElementById('chat').addEventListener('click', function () {
+    this.blur();
+    document.getElementById('chat-input-group').classList.remove('d-none');
+    document.getElementById('chat-input').focus();
+    socket.sendToServer({ type: MULTIPLAYER_ROOM_MESSAGE_TYPE.CHAT_LIVE_UPDATE, message: '' });
+  });
+
+  document.getElementById('chat-form').addEventListener('submit', function (event) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const message = document.getElementById('chat-input').value;
+    closeChatInput();
+
+    socket.sendToServer({ type: MULTIPLAYER_ROOM_MESSAGE_TYPE.CHAT, message });
+  });
+
+  document.getElementById('chat-input').addEventListener('input', function () {
+    socket.sendToServer({ type: MULTIPLAYER_ROOM_MESSAGE_TYPE.CHAT_LIVE_UPDATE, message: this.value });
+  });
+
+  document.addEventListener('keydown', (event) => {
+    // press escape to close chat
+    if (event.key === 'Escape' && document.activeElement.id === 'chat-input') {
+      closeChatInput();
+      socket.sendToServer({ type: MULTIPLAYER_ROOM_MESSAGE_TYPE.CHAT, message: '' });
+    }
+  });
+
+  document.addEventListener('keypress', function (event) {
+    // needs to be keypress
+    // keydown immediately hides the input group
+    // keyup shows the input group again after submission
+    if (event.key === 'Enter' && event.target === document.body) {
+      document.getElementById('chat').click();
+    }
+  });
+}
+
 function attachEventListeners (room, socket, client) {
   document.getElementById('buzz').addEventListener('click', function () {
     this.blur();
     socket.sendToServer({ type: MULTIPLAYER_ROOM_MESSAGE_TYPE.GIVE_ANSWER_LIVE_UPDATE, givenAnswer: '' });
+  });
+
+  document.getElementById('answer-input').addEventListener('input', function () {
+    socket.sendToServer({ type: MULTIPLAYER_ROOM_MESSAGE_TYPE.GIVE_ANSWER_LIVE_UPDATE, givenAnswer: this.value });
+  });
+
+  attachChatListeners(socket);
+  attachOfflinePlayersListener(room);
+
+  attachToggleListener(socket, 'toggle-controlled', MULTIPLAYER_ROOM_MESSAGE_TYPE.TOGGLE_CONTROLLED, 'controlled');
+  attachToggleListener(socket, 'toggle-lock', MULTIPLAYER_ROOM_MESSAGE_TYPE.TOGGLE_LOCK, 'lock');
+  attachToggleListener(socket, 'toggle-login-required', MULTIPLAYER_ROOM_MESSAGE_TYPE.TOGGLE_LOGIN_REQUIRED, 'loginRequired');
+  attachToggleListener(socket, 'toggle-public', MULTIPLAYER_ROOM_MESSAGE_TYPE.TOGGLE_PUBLIC, 'public');
+  // singleplayer pages don't have this switch
+  attachToggleListener(socket, 'toggle-skip', QUESTION_ROOM_MESSAGE_TYPE.TOGGLE_SKIP, 'skip');
+
+  document.getElementById('username').value = room.username;
+  document.getElementById('username').addEventListener('change', function () {
+    socket.sendToServer({ type: ROOM_MESSAGE_TYPE.SET_USERNAME, userId: client.USER_ID, username: this.value });
+    room.username = this.value;
+    window.localStorage.setItem('multiplayer-username', room.username);
   });
 
   document.getElementById('toggle-distraction-free-mode').addEventListener('change', (event) => {

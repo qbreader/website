@@ -1,8 +1,5 @@
 import MultiplayerTossupBonusClient from './MultiplayerTossupBonusClient.js';
-import { MULTIPLAYER_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/multiplayer-room.js';
-import { ROOM_MESSAGE_TYPE } from '../../../shared/protocol/room.js';
-import { QUESTION_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/question-room.js';
-import { showAlert } from './alert.js';
+import createMultiplayerSocket from './create-multiplayer-socket.js';
 import addKeyboardShortcuts from '../common/add-keyboard-shortcuts.js';
 import renderQueryControls from '../common/render-query-controls.jsx';
 
@@ -33,129 +30,12 @@ const room = {
 const ROOM_NAME = decodeURIComponent(window.location.pathname.split('/').at(-1));
 const USER_ID = window.localStorage.getItem('USER_ID') || 'unknown';
 
-const socket = new window.WebSocket(
-  window.location.href.replace('http', 'ws').split('?')[0] + '?' +
-    new URLSearchParams({
-      ...Object.fromEntries(new URLSearchParams(window.location.search)),
-      roomName: ROOM_NAME,
-      userId: USER_ID,
-      username: room.username
-    }).toString()
-);
+const socket = createMultiplayerSocket({ room, roomName: ROOM_NAME, userId: USER_ID, ClientClass: MultiplayerTossupBonusClient });
 window.history.pushState({}, '', './' + encodeURIComponent(ROOM_NAME));
-
-// Ping server every 30 seconds to prevent socket disconnection
-const PING_INTERVAL_ID = setInterval(
-  () => socket.send(JSON.stringify({ type: MULTIPLAYER_ROOM_MESSAGE_TYPE.PING })),
-  30000
-);
-
-socket.sendToServer = (data) => socket.send(JSON.stringify(data));
-
-socket.onclose = function (event) {
-  const { code } = event;
-  if (code !== 3000) { showAlert('Disconnected from server'); }
-  clearInterval(PING_INTERVAL_ID);
-};
-
-const client = new MultiplayerTossupBonusClient(room, USER_ID, socket);
-socket.onmessage = (message) => client.onmessage(message);
-
-document.getElementById('answer-input').addEventListener('input', function () {
-  socket.send(JSON.stringify({ type: MULTIPLAYER_ROOM_MESSAGE_TYPE.GIVE_ANSWER_LIVE_UPDATE, givenAnswer: this.value }));
-});
-
-document.getElementById('chat').addEventListener('click', function () {
-  this.blur();
-  document.getElementById('chat-input-group').classList.remove('d-none');
-  document.getElementById('chat-input').focus();
-  socket.send(JSON.stringify({ type: MULTIPLAYER_ROOM_MESSAGE_TYPE.CHAT_LIVE_UPDATE, message: '' }));
-});
-
-document.getElementById('chat-form').addEventListener('submit', function (event) {
-  event.preventDefault();
-  event.stopPropagation();
-
-  const message = document.getElementById('chat-input').value;
-  document.getElementById('chat-input').value = '';
-  document.getElementById('chat-input-group').classList.add('d-none');
-  document.getElementById('chat-input').blur();
-
-  socket.send(JSON.stringify({ type: MULTIPLAYER_ROOM_MESSAGE_TYPE.CHAT, message }));
-});
-
-document.getElementById('chat-input').addEventListener('input', function () {
-  socket.send(JSON.stringify({ type: MULTIPLAYER_ROOM_MESSAGE_TYPE.CHAT_LIVE_UPDATE, message: this.value }));
-});
-
-const styleSheet = document.createElement('style');
-styleSheet.textContent = room.showingOffline ? '' : '.offline { display: none; }';
-document.head.appendChild(styleSheet);
-document.getElementById('toggle-offline-players').addEventListener('click', function () {
-  room.showingOffline = this.checked;
-  this.blur();
-  if (room.showingOffline) {
-    styleSheet.textContent = '';
-  } else {
-    styleSheet.textContent = '.offline { display: none; }';
-  }
-});
-
-document.getElementById('toggle-controlled').addEventListener('click', function () {
-  this.blur();
-  socket.send(JSON.stringify({ type: MULTIPLAYER_ROOM_MESSAGE_TYPE.TOGGLE_CONTROLLED, controlled: this.checked }));
-});
-
-document.getElementById('toggle-lock').addEventListener('click', function () {
-  this.blur();
-  socket.send(JSON.stringify({ type: MULTIPLAYER_ROOM_MESSAGE_TYPE.TOGGLE_LOCK, lock: this.checked }));
-});
-
-document.getElementById('toggle-login-required').addEventListener('click', function () {
-  this.blur();
-  socket.send(JSON.stringify({ type: MULTIPLAYER_ROOM_MESSAGE_TYPE.TOGGLE_LOGIN_REQUIRED, loginRequired: this.checked }));
-});
-
-document.getElementById('toggle-skip').addEventListener('click', function () {
-  this.blur();
-  socket.send(JSON.stringify({ type: QUESTION_ROOM_MESSAGE_TYPE.TOGGLE_SKIP, skip: this.checked }));
-});
-
-document.getElementById('toggle-public').addEventListener('click', function () {
-  this.blur();
-  socket.send(JSON.stringify({ type: MULTIPLAYER_ROOM_MESSAGE_TYPE.TOGGLE_PUBLIC, public: this.checked }));
-});
-
-document.getElementById('username').addEventListener('change', function () {
-  socket.send(JSON.stringify({ type: ROOM_MESSAGE_TYPE.SET_USERNAME, userId: USER_ID, username: this.value }));
-  room.username = this.value;
-  window.localStorage.setItem('multiplayer-username', room.username);
-});
-
-document.addEventListener('keydown', (event) => {
-  // press escape to close chat
-  if (event.key === 'Escape' && document.activeElement.id === 'chat-input') {
-    document.getElementById('chat-input').value = '';
-    document.getElementById('chat-input-group').classList.add('d-none');
-    document.getElementById('chat-input').blur();
-    socket.send(JSON.stringify({ type: MULTIPLAYER_ROOM_MESSAGE_TYPE.CHAT, message: '' }));
-  }
-});
 
 addKeyboardShortcuts({
   room,
   getQuestionIdFn: () => (room.currentQuestionType === QUESTION_TYPE_ENUM.BONUS ? room.bonus : room.tossup)._id
 });
-
-document.addEventListener('keypress', function (event) {
-  // needs to be keypress
-  // keydown immediately hides the input group
-  // keyup shows the input group again after submission
-  if (event.key === 'Enter' && event.target === document.body) {
-    document.getElementById('chat').click();
-  }
-});
-
-document.getElementById('username').value = room.username;
 
 renderQueryControls({ room, socket, startingDifficulties: room.difficulties });
