@@ -6,7 +6,7 @@ import { packets, sets } from './collections.js';
  * @returns {Integer} the cost to play the packet, in cents (USD). A packet with no cost of its own is free,
  * and a set-wide payment replaces the packet's cost unless it has no amount.
  */
-export function getPacketCost (packet, set) {
+function getPacketCost (packet, set) {
   if (!packet?.costInCents) { return 0; }
 
   const setCostInCents = set?.payment?.perSet ? set.payment.costInCents : undefined;

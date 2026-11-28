@@ -26,7 +26,7 @@ export function getBuzzTime (buzz, duration) {
  * @param {number} time
  * @returns {number}
  */
-export function getClueAt (starts, time) {
+function getClueAt (starts, time) {
   return Math.max(0, starts.findLastIndex(start => start <= time));
 }
 
