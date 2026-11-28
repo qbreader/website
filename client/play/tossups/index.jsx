@@ -25,7 +25,8 @@ socket.send = (message) => {
   tossupStorage.update(room);
 };
 room.sockets[USER_ID] = socket;
-tossupStorage.watch(room);
+// record the starting state, so that only later changes are saved
+tossupStorage.update(room);
 
 document.getElementById('choose-ai').addEventListener('change', function () {
   const prefix = 'ai-choice-';

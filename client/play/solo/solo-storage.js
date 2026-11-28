@@ -6,22 +6,7 @@ function createSoloStorage (prefix, versions) {
   // the JSON of each object when it was last seen
   const last = {};
 
-  function save (name, value) {
-    window.localStorage.setItem(`${prefix}-${name}`, JSON.stringify({ ...value, version: versions[name] }));
-  }
-
-  function snapshot (room) {
-    return { mode: { mode: room.mode }, query: room.query, settings: room.settings };
-  }
-
   return Object.freeze({
-    /** Call before restoring, so that only later changes are saved. */
-    watch (room) {
-      for (const [name, value] of Object.entries(snapshot(room))) {
-        last[name] = JSON.stringify(value);
-      }
-    },
-
     /** Calls back with the saved object, if there is a current one. */
     restore (name, callback) {
       const key = `${prefix}-${name}`;
@@ -36,13 +21,15 @@ function createSoloStorage (prefix, versions) {
       }
     },
 
-    /** Saves whatever has changed since it was last seen. */
+    /** Saves whatever has changed since the last call. The first call only records the state. */
     update (room) {
-      for (const [name, value] of Object.entries(snapshot(room))) {
+      const state = { mode: { mode: room.mode }, query: room.query, settings: room.settings };
+      for (const [name, value] of Object.entries(state)) {
         const serialized = JSON.stringify(value);
-        if (serialized === last[name]) { continue; }
+        if (name in last && serialized !== last[name]) {
+          window.localStorage.setItem(`${prefix}-${name}`, JSON.stringify({ ...value, version: versions[name] }));
+        }
         last[name] = serialized;
-        save(name, value);
       }
     }
   });

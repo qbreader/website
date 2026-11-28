@@ -26,7 +26,8 @@ socket.send = (message) => {
   tossupBonusStorage.update(room);
 };
 room.sockets[USER_ID] = socket;
-tossupBonusStorage.watch(room);
+// record the starting state, so that only later changes are saved
+tossupBonusStorage.update(room);
 
 document.getElementById('local-packet-input').addEventListener('change', function (event) {
   const file = this.files[0];
