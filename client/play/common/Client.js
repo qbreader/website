@@ -1,4 +1,4 @@
-import { CLIENT_MESSAGE_TYPE, ROOM_MESSAGE_TYPE } from '../../shared/protocol/room.js';
+import { CLIENT_MESSAGE_TYPE, ROOM_MESSAGE_TYPE } from '../../../shared/protocol/room.js';
 
 export default class Client {
   constructor (room, userId, socket) {

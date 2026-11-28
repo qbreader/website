@@ -1,7 +1,7 @@
-import api from '../scripts/api/index.js';
-import TossupBonusRoom from '../../shared/rooms/TossupBonusRoom.js';
-import { QUESTION_TYPE_ENUM } from '../../shared/constants.js';
-import { TOSSUP_BONUS_ROOM_MESSAGE_TYPE } from '../../shared/protocol/tossup-bonus-room.js';
+import api from '../../scripts/api/index.js';
+import TossupBonusRoom from '../../../shared/rooms/TossupBonusRoom.js';
+import { QUESTION_TYPE_ENUM } from '../../../shared/constants.js';
+import { TOSSUP_BONUS_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/tossup-bonus-room.js';
 
 async function fetchShuffledIds (url) {
   const ids = await fetch(url)

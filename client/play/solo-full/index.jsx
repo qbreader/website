@@ -6,8 +6,8 @@ import { TOSSUP_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/tossup-room.j
 import { getDropdownValues } from '../../scripts/utilities/dropdown-checklist.js';
 import CategoryModal from '../../scripts/components/CategoryModal.jsx';
 import DifficultyDropdown from '../../scripts/components/DifficultyDropdown.jsx';
-import SoloTossupBonusRoom from '../../rooms/SoloTossupBonusRoom.js';
-import SoloTossupBonusClient, { storage } from '../../clients/SoloTossupBonusClient.js';
+import SoloTossupBonusRoom from '../solo/SoloTossupBonusRoom.js';
+import SoloTossupBonusClient, { storage } from '../solo/SoloTossupBonusClient.js';
 
 const USER_ID = 'user';
 // the team id must equal the user id, this is the same system that multiplayer uses
