@@ -156,14 +156,18 @@ export default class QuestionRoom extends Room {
     do {
       switch (this.mode) {
         case MODE_ENUM.SET_NAME:
+          // switching to this mode doesn't fetch a packet, so the first one may not be loaded yet
+          if (this.query.packetNumbers.length > 0 && this.supportedQuestionTypes.every(s => !this.packet[s]?.length)) {
+            this.packet = await this.getPacket({ setName: this.query.setName, packetNumber: this.query.packetNumbers[0] });
+          }
           if (this.questionIndex[questionType] === this.packet[questionType].length) {
             // the packet is shared by all question types, so every type restarts at the top of the next packet
-            for (const s of this.supportedQuestionTypes) { this.questionIndex[s] = 0; }
             this.query.packetNumbers.shift();
             const packetNumber = this.query.packetNumbers[0];
             if (packetNumber === undefined) {
               return this.emitMessage({ type: QUESTION_CLIENT_MESSAGE_TYPE.END_OF_SET });
             }
+            this.resetQuestionIndex();
             this.packet = await this.getPacket({ setName: this.query.setName, packetNumber });
           }
           question = this.packet[questionType][this.questionIndex[questionType]];
@@ -239,6 +243,11 @@ export default class QuestionRoom extends Room {
    */
   async getStarredTossup () { throw new Error('Not implemented'); }
 
+  /** Starts reading from the top of a packet. */
+  resetQuestionIndex () {
+    for (const s of this.supportedQuestionTypes) { this.questionIndex[s] = 0; }
+  }
+
   setCategories ({ username }, { categories, subcategories, alternateSubcategories, percentView, categoryPercents }) {
     if (!Array.isArray(categories)) { return; }
     if (!Array.isArray(subcategories)) { return; }
@@ -293,6 +302,7 @@ export default class QuestionRoom extends Room {
   setPacketNumbers ({ username }, { doNotFetch = false, packetNumbers }) {
     if (!Array.isArray(packetNumbers)) { return false; }
     if (packetNumbers.some(value => typeof value !== 'number' || value < 1 || value > this.packetCount)) { return false; }
+    this.resetQuestionIndex();
     this.adjustQuery(['packetNumbers'], [packetNumbers], doNotFetch);
     this.emitMessage({ type: QUESTION_ROOM_MESSAGE_TYPE.SET_PACKET_NUMBERS, username, packetNumbers });
   }
@@ -310,6 +320,7 @@ export default class QuestionRoom extends Room {
     this.packetCount = await this.getPacketCount(setName);
     const packetNumbers = [];
     for (let i = 1; i <= this.packetCount; i++) { packetNumbers.push(i); }
+    this.resetQuestionIndex();
     this.adjustQuery(['setName', 'packetNumbers'], [setName, packetNumbers], doNotFetch);
     this.emitMessage({ type: QUESTION_ROOM_MESSAGE_TYPE.SET_SET_NAME, username, setName, setLength: this.packetCount });
   }
