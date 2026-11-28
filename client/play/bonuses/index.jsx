@@ -3,6 +3,7 @@ import CategoryModal from '../../scripts/components/CategoryModal.jsx';
 import DifficultyDropdown from '../../scripts/components/DifficultyDropdown.jsx';
 import CategoryManager from '../../../shared/category-manager.js';
 import Player from '../../../shared/Player.js';
+import addKeyboardShortcuts from '../solo/add-keyboard-shortcuts.js';
 import Team from '../../../shared/Team.js';
 import SoloBonusRoom from '../solo/SoloBonusRoom.js';
 import SoloBonusClient from '../solo/SoloBonusClient.js';
@@ -60,29 +61,7 @@ document.getElementById('type-to-answer').addEventListener('click', function () 
   socket.sendToServer({ type: 'toggle-type-to-answer', typeToAnswer: this.checked });
 });
 
-document.addEventListener('keydown', (event) => {
-  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) { return; }
-
-  switch (event.key?.toLowerCase()) {
-    case ' ':
-      document.getElementById('reveal').click();
-      // Prevent spacebar from scrolling the page
-      if (event.target === document.body) { event.preventDefault(); }
-      break;
-
-    case 'e': return document.getElementById('toggle-settings').click();
-    case 'k': return document.getElementsByClassName('card-header-clickable')[0].click();
-    case 'n': return document.getElementById('next').click();
-    case 's': return document.getElementById('next').click();
-    case 't': return document.getElementsByClassName('star-bonus')[0].click();
-    case 'y': return navigator.clipboard.writeText(room.bonus._id ?? '');
-    case '0': return document.getElementById(`checkbox-${room.pointsPerPart.length}`)?.click();
-    case '1': return document.getElementById('checkbox-1').click();
-    case '2': return document.getElementById('checkbox-2').click();
-    case '3': return document.getElementById('checkbox-3').click();
-    case '4': return document.getElementById('checkbox-4').click();
-  }
-});
+addKeyboardShortcuts({ room, getQuestionId: () => room.bonus._id });
 
 bonusStorage.restore('mode', (savedMode) => {
   socket.sendToServer({ type: 'set-mode', ...savedMode });
