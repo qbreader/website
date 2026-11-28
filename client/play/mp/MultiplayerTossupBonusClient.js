@@ -77,19 +77,17 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
   chat ({ message, userId, username }, live = false) {
     if (this.room.muteList.includes(userId)) { return; }
 
+    // the entry for the message being typed, if one has been shown
+    const liveSpan = document.getElementById('live-chat-' + userId);
+
     if (!live && message === '') {
-      document.getElementById('live-chat-' + userId).parentElement.remove();
+      liveSpan?.parentElement.remove();
       return;
     }
 
-    if (!live && message) {
-      document.getElementById('live-chat-' + userId).className = '';
-      document.getElementById('live-chat-' + userId).id = '';
-      return;
-    }
-
-    if (document.getElementById('live-chat-' + userId)) {
-      document.getElementById('live-chat-' + userId).textContent = message;
+    if (liveSpan) {
+      liveSpan.textContent = message;
+      if (!live) { finishChatMessage(liveSpan); }
       return;
     }
 
@@ -108,6 +106,7 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
     li.classList.add('chat-message');
     li.classList.toggle('d-none', this.distractionFreeMode);
     document.getElementById('room-history').prepend(li);
+    if (!live) { finishChatMessage(span); }
   }
 
   clearStats ({ userId, player, team }) {
@@ -143,6 +142,8 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
     tossupProgress,
     userId
   }) {
+    // otherwise a player joining during a bonus is offered the answer box when another team answers
+    this.bonusEligibleTeamId = bonusEligibleTeamId;
     this.room.isVerified = isVerified;
     this.room.public = settings.public;
     this.room.ownerId = ownerId;
@@ -266,9 +267,9 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
 
   connectionAcknowledgedQuestion ({ currentQuestionType, question }) {
     this.room.currentQuestionType = currentQuestionType;
-    document.getElementById('set-name-info').textContent = this.question?.set?.name ?? '';
-    document.getElementById('packet-number-info').textContent = this.question?.packet?.number ?? '-';
-    document.getElementById('question-number-info').textContent = this.question?.number ?? '-';
+    document.getElementById('set-name-info').textContent = question?.set?.name ?? '';
+    document.getElementById('packet-number-info').textContent = question?.packet?.number ?? '-';
+    document.getElementById('question-number-info').textContent = question?.number ?? '-';
 
     if (currentQuestionType === QUESTION_TYPE_ENUM.TOSSUP) {
       this.room.tossup = question;
@@ -530,8 +531,8 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
     this.sortPlayerListGroup();
   }
 
-  revealAnswer ({ answer, question }) {
-    super.revealAnswer({ answer, question });
+  revealTossupAnswer ({ answer, question }) {
+    super.revealTossupAnswer({ answer, question });
     document.getElementById('next').textContent = 'Next';
     document.getElementById('next').disabled = false;
   }
@@ -778,6 +779,12 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
     }
   }
 };
+
+// a sent message is no longer updated by what its author types next
+function finishChatMessage (span) {
+  span.className = '';
+  span.id = '';
+}
 
 function closeChatInput () {
   document.getElementById('chat-input').value = '';
