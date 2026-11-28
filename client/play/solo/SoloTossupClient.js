@@ -4,10 +4,6 @@ import questionStats from '../../scripts/auth/question-stats.js';
 import upsertPlayerItem from '../common/upsert-player-item.js';
 import TossupClient from '../common/TossupClient.js';
 
-const modeVersion = '2025-01-14';
-const queryVersion = '2025-05-07';
-const settingsVersion = '2024-11-02';
-
 export default class SoloTossupClient extends TossupClient {
   constructor (room, userId, socket, aiBot) {
     super(room, userId, socket);
@@ -96,45 +92,6 @@ export default class SoloTossupClient extends TossupClient {
     document.getElementById('toggle-correct').textContent = this.room.previousTossup.isCorrect ? 'I was wrong' : 'I was right';
   }
 
-  setCategories ({ alternateSubcategories, categories, subcategories, percentView, categoryPercents }) {
-    super.setCategories();
-    window.localStorage.setItem('singleplayer-tossup-query', JSON.stringify({ ...this.room.query, version: queryVersion }));
-  }
-
-  setDifficulties ({ difficulties }) {
-    window.localStorage.setItem('singleplayer-tossup-query', JSON.stringify({ ...this.room.query, version: queryVersion }));
-  }
-
-  setMaxYear ({ maxYear }) {
-    super.setMaxYear({ maxYear });
-    window.localStorage.setItem('singleplayer-tossup-query', JSON.stringify({ ...this.room.query, version: queryVersion }));
-  }
-
-  setMinYear ({ minYear }) {
-    super.setMinYear({ minYear });
-    window.localStorage.setItem('singleplayer-tossup-query', JSON.stringify({ ...this.room.query, version: queryVersion }));
-  }
-
-  setPacketNumbers ({ packetNumbers }) {
-    super.setPacketNumbers({ packetNumbers });
-    window.localStorage.setItem('singleplayer-tossup-query', JSON.stringify({ ...this.room.query, version: queryVersion }));
-  }
-
-  setReadingSpeed ({ readingSpeed }) {
-    super.setReadingSpeed({ readingSpeed });
-    window.localStorage.setItem('singleplayer-tossup-settings', JSON.stringify({ ...this.room.settings, version: settingsVersion }));
-  }
-
-  async setSetName ({ setName, setLength }) {
-    super.setSetName({ setName, setLength });
-    window.localStorage.setItem('singleplayer-tossup-query', JSON.stringify({ ...this.room.query, version: queryVersion }));
-  }
-
-  setStrictness ({ strictness }) {
-    super.setStrictness({ strictness });
-    window.localStorage.setItem('singleplayer-tossup-settings', JSON.stringify({ ...this.room.settings, version: settingsVersion }));
-  }
-
   toggleAiMode ({ aiMode }) {
     if (aiMode) { upsertPlayerItem(this.aiBot.player); }
 
@@ -143,7 +100,6 @@ export default class SoloTossupClient extends TossupClient {
     document.getElementById('toggle-ai-mode').checked = aiMode;
     document.getElementById('player-list-group').classList.toggle('d-none', !aiMode);
     document.getElementById('player-list-group-hr').classList.toggle('d-none', !aiMode);
-    window.localStorage.setItem('singleplayer-tossup-settings', JSON.stringify({ ...this.room.settings, version: settingsVersion }));
   }
 
   toggleCorrect ({ correct, userId }) {
@@ -151,20 +107,8 @@ export default class SoloTossupClient extends TossupClient {
     document.getElementById('toggle-correct').textContent = correct ? 'I was wrong' : 'I was right';
   }
 
-  togglePowermarkOnly ({ powermarkOnly }) {
-    super.togglePowermarkOnly({ powermarkOnly });
-    window.localStorage.setItem('singleplayer-tossup-query', JSON.stringify({ ...this.room.query, version: queryVersion }));
-  }
-
-  toggleRebuzz ({ rebuzz }) {
-    super.toggleRebuzz({ rebuzz });
-    window.localStorage.setItem('singleplayer-tossup-settings', JSON.stringify({ ...this.room.settings, version: settingsVersion }));
-  }
-
-  toggleStopOnPower ({ stopOnPower }) {
-    super.toggleStopOnPower({ stopOnPower });
-    window.localStorage.setItem('singleplayer-tossup-settings', JSON.stringify({ ...this.room.settings, version: settingsVersion }));
-  }
+  // the only player who can leave is the AI bot, and toggleAiMode already updates the page
+  leave () {}
 
   setMode ({ mode }) {
     switch (mode) {
@@ -190,22 +134,10 @@ export default class SoloTossupClient extends TossupClient {
         break;
     }
     super.setMode({ mode });
-    window.localStorage.setItem('singleplayer-tossup-mode', JSON.stringify({ mode, version: modeVersion }));
-  }
-
-  toggleStandardOnly ({ standardOnly }) {
-    super.toggleStandardOnly({ standardOnly });
-    window.localStorage.setItem('singleplayer-tossup-query', JSON.stringify({ ...this.room.query, version: queryVersion }));
-  }
-
-  toggleTimer ({ timer }) {
-    super.toggleTimer({ timer });
-    window.localStorage.setItem('singleplayer-tossup-settings', JSON.stringify({ ...this.room.settings, version: settingsVersion }));
   }
 
   toggleTypeToAnswer ({ typeToAnswer }) {
     document.getElementById('type-to-answer').checked = typeToAnswer;
-    window.localStorage.setItem('singleplayer-tossup-settings', JSON.stringify({ ...this.room.settings, version: settingsVersion }));
   }
 
   /**

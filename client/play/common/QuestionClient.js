@@ -32,6 +32,7 @@ export default class QuestionClient extends Client {
       case QUESTION_ROOM_MESSAGE_TYPE.SET_STRICTNESS: return this.setStrictness(data);
       case QUESTION_ROOM_MESSAGE_TYPE.SET_MAX_YEAR: return this.setMaxYear(data);
       case QUESTION_ROOM_MESSAGE_TYPE.SET_MIN_YEAR: return this.setMinYear(data);
+      case QUESTION_ROOM_MESSAGE_TYPE.TOGGLE_RANDOMIZE_ORDER: return this.toggleRandomizeOrder(data);
       case QUESTION_ROOM_MESSAGE_TYPE.TOGGLE_SKIP: return this.toggleSkip(data);
       case QUESTION_ROOM_MESSAGE_TYPE.TOGGLE_STANDARD_ONLY: return this.toggleStandardOnly(data);
       case QUESTION_ROOM_MESSAGE_TYPE.TOGGLE_TIMER: return this.toggleTimer(data);
@@ -74,9 +75,8 @@ export default class QuestionClient extends Client {
     this.room.categoryManager.loadCategoryModal();
   }
 
-  setDifficulties () {
-    throw new Error('Not implemented');
-  }
+  // the difficulty dropdown already shows the player's own choice, so there is nothing to update here
+  setDifficulties () {}
 
   setMode ({ mode }) {
     document.getElementById('set-mode').value = mode;
@@ -130,6 +130,12 @@ export default class QuestionClient extends Client {
   setReadingSpeed ({ readingSpeed }) {
     document.getElementById('reading-speed').value = readingSpeed;
     document.getElementById('reading-speed-display').textContent = readingSpeed;
+  }
+
+  toggleRandomizeOrder ({ randomizeOrder }) {
+    // only singleplayer pages have this switch
+    const toggle = document.getElementById('toggle-randomize-order');
+    if (toggle) { toggle.checked = randomizeOrder; }
   }
 
   toggleSkip ({ skip }) {

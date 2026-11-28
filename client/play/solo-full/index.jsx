@@ -7,7 +7,8 @@ import { getDropdownValues } from '../../scripts/utilities/dropdown-checklist.js
 import CategoryModal from '../../scripts/components/CategoryModal.jsx';
 import DifficultyDropdown from '../../scripts/components/DifficultyDropdown.jsx';
 import SoloTossupBonusRoom from '../solo/SoloTossupBonusRoom.js';
-import SoloTossupBonusClient, { storage } from '../solo/SoloTossupBonusClient.js';
+import SoloTossupBonusClient from '../solo/SoloTossupBonusClient.js';
+import { tossupBonusStorage } from '../solo/solo-storage.js';
 
 const USER_ID = 'user';
 // the team id must equal the user id, this is the same system that multiplayer uses
@@ -20,24 +21,13 @@ room.teams[TEAM_ID] = new Team(TEAM_ID);
 
 const socket = { sendToServer: (message) => room.message({ userId: USER_ID, username: room.players[USER_ID]?.username }, message) };
 const client = new SoloTossupBonusClient(room, USER_ID, socket);
-socket.send = (message) => client.onmessage(message);
+socket.send = (message) => {
+  client.onmessage(message);
+  tossupBonusStorage.update(room);
+};
 room.sockets[USER_ID] = socket;
-
-/**
- * @param {{key: string, version: string}} item
- * @param {(saved: object) => void} restore - called with the saved object if it is current
- */
-function restoreFromStorage ({ key, version }, restore) {
-  const saved = window.localStorage.getItem(key);
-  if (!saved) { return; }
-  try {
-    const parsed = JSON.parse(saved);
-    if (parsed.version !== version) { throw new Error(); }
-    restore(parsed);
-  } catch {
-    window.localStorage.removeItem(key);
-  }
-}
+// record the starting state, so that only later changes are saved
+tossupBonusStorage.update(room);
 
 document.getElementById('local-packet-input').addEventListener('change', function (event) {
   const file = this.files[0];
@@ -113,12 +103,12 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
-restoreFromStorage(storage.mode, (savedMode) => {
+tossupBonusStorage.restore('mode', (savedMode) => {
   socket.sendToServer({ type: 'set-mode', ...savedMode });
 });
 
 let startingDifficulties = [];
-restoreFromStorage(storage.query, (savedQuery) => {
+tossupBonusStorage.restore('query', (savedQuery) => {
   room.categoryManager.import(savedQuery);
   room.query = savedQuery;
   // need to set min year first to avoid conflicts between saved max year and default min year
@@ -132,7 +122,8 @@ restoreFromStorage(storage.query, (savedQuery) => {
   startingDifficulties = savedQuery.difficulties;
 });
 
-restoreFromStorage(storage.settings, (savedSettings) => {
+tossupBonusStorage.restore('settings', (savedSettings) => {
+  socket.sendToServer({ type: 'toggle-randomize-order', ...savedSettings });
   socket.sendToServer({ type: 'set-reading-speed', ...savedSettings });
   socket.sendToServer({ type: 'toggle-enable-bonuses', ...savedSettings });
   socket.sendToServer({ type: 'toggle-read-bonuses-like-tossups', ...savedSettings });
