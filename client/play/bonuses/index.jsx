@@ -1,53 +1,16 @@
-import { getDropdownValues } from '../../scripts/utilities/dropdown-checklist.js';
-import CategoryModal from '../../scripts/components/CategoryModal.jsx';
-import DifficultyDropdown from '../../scripts/components/DifficultyDropdown.jsx';
+import renderQueryControls from '../common/render-query-controls.jsx';
 import CategoryManager from '../../../shared/category-manager.js';
-import Player from '../../../shared/Player.js';
-import Team from '../../../shared/Team.js';
+import addKeyboardShortcuts from '../common/add-keyboard-shortcuts.js';
 import SoloBonusRoom from '../solo/SoloBonusRoom.js';
 import SoloBonusClient from '../solo/SoloBonusClient.js';
+import createSoloSocket from '../solo/create-solo-socket.js';
 import { bonusStorage } from '../solo/solo-storage.js';
 
-const USER_ID = 'user';
-const TEAM_ID = 'team';
 const room = new SoloBonusRoom('', new CategoryManager());
-room.players[USER_ID] = new Player(USER_ID);
-room.players[USER_ID].teamId = TEAM_ID;
-room.teams[TEAM_ID] = new Team(TEAM_ID);
 
-const socket = { sendToServer: (message) => room.message({ userId: USER_ID, username: room.players[USER_ID]?.username }, message) };
-const client = new SoloBonusClient(room, USER_ID, socket);
-socket.send = (message) => {
-  client.onmessage(message);
-  bonusStorage.update(room);
-};
-room.sockets[TEAM_ID] = socket;
-// record the starting state, so that only later changes are saved
-bonusStorage.update(room);
+const socket = createSoloSocket({ room, ClientClass: SoloBonusClient, storage: bonusStorage });
 
-document.addEventListener('keydown', (event) => {
-  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) { return; }
-
-  switch (event.key?.toLowerCase()) {
-    case ' ':
-      document.getElementById('reveal').click();
-      // Prevent spacebar from scrolling the page
-      if (event.target === document.body) { event.preventDefault(); }
-      break;
-
-    case 'e': return document.getElementById('toggle-settings').click();
-    case 'k': return document.getElementsByClassName('card-header-clickable')[0].click();
-    case 'n': return document.getElementById('next').click();
-    case 's': return document.getElementById('next').click();
-    case 't': return document.getElementsByClassName('star-bonus')[0].click();
-    case 'y': return navigator.clipboard.writeText(room.bonus._id ?? '');
-    case '0': return document.getElementById(`checkbox-${room.pointsPerPart.length}`)?.click();
-    case '1': return document.getElementById('checkbox-1').click();
-    case '2': return document.getElementById('checkbox-2').click();
-    case '3': return document.getElementById('checkbox-3').click();
-    case '4': return document.getElementById('checkbox-4').click();
-  }
-});
+addKeyboardShortcuts({ room, getQuestionIdFn: () => room.bonus._id });
 
 bonusStorage.restore('mode', (savedMode) => {
   socket.sendToServer({ type: 'set-mode', ...savedMode });
@@ -78,16 +41,4 @@ bonusStorage.restore('settings', (savedSettings) => {
   }
 });
 
-ReactDOM.createRoot(document.getElementById('category-modal-root')).render(
-  <CategoryModal
-    categoryManager={room.categoryManager}
-    onClose={() => socket.sendToServer({ type: 'set-categories', ...room.categoryManager.export() })}
-  />
-);
-
-ReactDOM.createRoot(document.getElementById('difficulty-dropdown-root')).render(
-  <DifficultyDropdown
-    startingDifficulties={startingDifficulties ?? []}
-    onChange={() => socket.sendToServer({ type: 'set-difficulties', difficulties: getDropdownValues('difficulties') })}
-  />
-);
+renderQueryControls({ room, socket, startingDifficulties });
