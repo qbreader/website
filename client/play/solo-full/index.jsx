@@ -5,12 +5,12 @@ import { TOSSUP_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/tossup-room.j
 import renderQueryControls from '../common/render-query-controls.jsx';
 import SoloTossupBonusRoom from '../solo/SoloTossupBonusRoom.js';
 import SoloTossupBonusClient from '../solo/SoloTossupBonusClient.js';
-import connectSoloClient, { USER_ID } from '../solo/connect-solo-client.js';
+import setUpSoloRoom, { USER_ID } from '../solo/set-up-solo-room.js';
 import { tossupBonusStorage } from '../solo/solo-storage.js';
 
 const room = new SoloTossupBonusRoom('', new CategoryManager());
 
-const socket = connectSoloClient({ room, ClientClass: SoloTossupBonusClient, storage: tossupBonusStorage });
+const socket = setUpSoloRoom({ room, ClientClass: SoloTossupBonusClient, storage: tossupBonusStorage });
 
 document.getElementById('local-packet-input').addEventListener('change', function (event) {
   const file = this.files[0];

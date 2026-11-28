@@ -5,7 +5,7 @@ import aiBots from './ai-mode/ai-bots.js';
 import AIBot from './ai-mode/AIBot.js';
 import SoloTossupRoom from '../solo/SoloTossupRoom.js';
 import SoloTossupClient from '../solo/SoloTossupClient.js';
-import connectSoloClient, { USER_ID } from '../solo/connect-solo-client.js';
+import setUpSoloRoom, { USER_ID } from '../solo/set-up-solo-room.js';
 import { tossupStorage } from '../solo/solo-storage.js';
 import { TOSSUP_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/tossup-room.js';
 
@@ -14,7 +14,7 @@ const aiBot = new AIBot(room);
 aiBot.setAIBot(aiBots['average-high-school'][0]);
 aiBot.active = false;
 
-const socket = connectSoloClient({ room, ClientClass: SoloTossupClient, clientArgs: [aiBot], storage: tossupStorage });
+const socket = setUpSoloRoom({ room, ClientClass: SoloTossupClient, clientArgs: [aiBot], storage: tossupStorage });
 
 document.getElementById('choose-ai').addEventListener('change', function () {
   const prefix = 'ai-choice-';

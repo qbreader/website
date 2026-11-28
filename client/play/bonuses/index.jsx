@@ -3,12 +3,12 @@ import CategoryManager from '../../../shared/category-manager.js';
 import addKeyboardShortcuts from '../common/add-keyboard-shortcuts.js';
 import SoloBonusRoom from '../solo/SoloBonusRoom.js';
 import SoloBonusClient from '../solo/SoloBonusClient.js';
-import connectSoloClient from '../solo/connect-solo-client.js';
+import setUpSoloRoom from '../solo/set-up-solo-room.js';
 import { bonusStorage } from '../solo/solo-storage.js';
 
 const room = new SoloBonusRoom('', new CategoryManager());
 
-const socket = connectSoloClient({ room, ClientClass: SoloBonusClient, storage: bonusStorage });
+const socket = setUpSoloRoom({ room, ClientClass: SoloBonusClient, storage: bonusStorage });
 
 document.getElementById('local-packet-input').addEventListener('change', function (event) {
   const file = this.files[0];
