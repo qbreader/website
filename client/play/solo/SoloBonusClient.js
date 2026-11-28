@@ -1,12 +1,13 @@
 import { MODE_ENUM } from '../../../shared/constants.js';
 import questionStats from '../../scripts/auth/question-stats.js';
 import BonusClient from '../common/BonusClient.js';
+import { SOLO_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/solo-room.js';
 
 export default class SoloBonusClient extends BonusClient {
   onmessage (message) {
     const data = JSON.parse(message);
     switch (data.type) {
-      case 'toggle-type-to-answer': return this.toggleTypeToAnswer(data);
+      case SOLO_ROOM_MESSAGE_TYPE.TOGGLE_TYPE_TO_ANSWER: return this.toggleTypeToAnswer(data);
       default: return super.onmessage(message);
     }
   }

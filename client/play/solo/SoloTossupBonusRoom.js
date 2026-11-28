@@ -2,6 +2,7 @@ import api from '../../scripts/api/index.js';
 import TossupBonusRoom from '../../../shared/rooms/TossupBonusRoom.js';
 import { QUESTION_TYPE_ENUM } from '../../../shared/constants.js';
 import { TOSSUP_BONUS_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/tossup-bonus-room.js';
+import { SOLO_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/solo-room.js';
 import { getStarredQuestion } from './get-starred-question.js';
 
 export default class SoloTossupBonusRoom extends TossupBonusRoom {
@@ -27,7 +28,7 @@ export default class SoloTossupBonusRoom extends TossupBonusRoom {
 
   async message ({ userId, username }, message) {
     switch (message.type) {
-      case 'toggle-type-to-answer': return this.toggleTypeToAnswer({ userId, username }, message);
+      case SOLO_ROOM_MESSAGE_TYPE.TOGGLE_TYPE_TO_ANSWER: return this.toggleTypeToAnswer({ userId, username }, message);
       default: return await super.message({ userId, username }, message);
     }
   }
@@ -75,6 +76,6 @@ export default class SoloTossupBonusRoom extends TossupBonusRoom {
 
   toggleTypeToAnswer ({ userId, username }, { typeToAnswer }) {
     this.settings.typeToAnswer = typeToAnswer;
-    this.emitMessage({ type: 'toggle-type-to-answer', typeToAnswer, userId, username });
+    this.emitMessage({ type: SOLO_ROOM_MESSAGE_TYPE.TOGGLE_TYPE_TO_ANSWER, typeToAnswer, userId, username });
   }
 }

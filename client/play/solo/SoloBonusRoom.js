@@ -1,5 +1,6 @@
 import BonusRoom from '../../../shared/rooms/BonusRoom.js';
 import api from '../../scripts/api/index.js';
+import { SOLO_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/solo-room.js';
 import { getStarredQuestion } from './get-starred-question.js';
 
 export default class SoloBonusRoom extends BonusRoom {
@@ -22,7 +23,7 @@ export default class SoloBonusRoom extends BonusRoom {
 
   async message ({ userId, username }, message) {
     switch (message.type) {
-      case 'toggle-type-to-answer': return this.toggleTypeToAnswer({ userId, username }, message);
+      case SOLO_ROOM_MESSAGE_TYPE.TOGGLE_TYPE_TO_ANSWER: return this.toggleTypeToAnswer({ userId, username }, message);
       default: super.message({ userId, username }, message);
     }
   }
@@ -47,6 +48,6 @@ export default class SoloBonusRoom extends BonusRoom {
 
   toggleTypeToAnswer ({ userId, username }, { typeToAnswer }) {
     this.settings.typeToAnswer = typeToAnswer;
-    this.emitMessage({ type: 'toggle-type-to-answer', typeToAnswer });
+    this.emitMessage({ type: SOLO_ROOM_MESSAGE_TYPE.TOGGLE_TYPE_TO_ANSWER, typeToAnswer });
   }
 }
