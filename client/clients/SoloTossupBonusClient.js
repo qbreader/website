@@ -243,13 +243,14 @@ export default class SoloTossupBonusClient extends TossupBonusClient {
    * Renders both stat lines from the room state: tossups for the player, bonuses for their team.
    */
   updateStatDisplay () {
-    const { superpowers, powers, tens, negs, tuh, points, celerity } = this.room.players[this.USER_ID];
+    const player = this.room.players[this.USER_ID];
+    const { superpowers, powers, tens, negs, tuh, points, celerity } = player;
     const averageCelerity = formatCelerity(celerity.correct.average);
     const plural = (tuh === 1) ? '' : 's';
     const statPrefix = superpowers > 0 ? `${superpowers}/${powers}/${tens}/${negs}` : `${powers}/${tens}/${negs}`;
     document.getElementById('statline').textContent = `${statPrefix} with ${tuh} tossup${plural} seen (${points} pts, celerity: ${averageCelerity})`;
 
-    const stats = this.room.teams[this.room.players[this.USER_ID].teamId].bonusStats;
+    const stats = this.room.teams[player.teamId].bonusStats;
     const numBonuses = stats[0] + stats[10] + stats[20] + stats[30];
     const bonusPoints = 30 * stats[30] + 20 * stats[20] + 10 * stats[10];
     const ppb = Math.round(100 * bonusPoints / numBonuses) / 100 || 0;

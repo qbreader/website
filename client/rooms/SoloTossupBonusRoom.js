@@ -50,8 +50,8 @@ export default class SoloTossupBonusRoom extends TossupBonusRoom {
   checkAnswer = api.checkAnswer;
   getPacket = getPacket;
   getPacketCount = api.getNumPackets;
-  getRandomBonuses = async (args) => await api.getRandomBonus({ ...args });
-  getRandomTossups = async (args) => await api.getRandomTossup({ ...args });
+  getRandomBonuses = api.getRandomBonus;
+  getRandomTossups = api.getRandomTossup;
   getStarredBonus = getStarredBonus;
   getStarredTossup = getStarredTossup;
 
