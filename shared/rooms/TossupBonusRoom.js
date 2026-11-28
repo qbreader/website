@@ -49,17 +49,6 @@ export default class TossupBonusRoom extends BonusRoomMixin(TossupRoomMixin(Ques
     super.giveBonusAnswer({ userId, username }, { givenAnswer });
   }
 
-  giveTossupAnswer ({ userId, username }, { givenAnswer }) {
-    super.giveTossupAnswer({ userId, username }, { givenAnswer });
-    if (Object.keys(this.tossup || {}).length === 0) { return; }
-    const { directive } = this.scoreTossup({ givenAnswer });
-    if (directive === 'accept') {
-      const teamId = this.players[userId].teamId;
-      this.bonusEligibleTeamId = teamId;
-      this.emitMessage({ type: TOSSUP_BONUS_CLIENT_MESSAGE_TYPE.SET_BONUS_ELIGIBLE_TEAM_ID, teamId });
-    }
-  }
-
   async next ({ userId, username }) {
     const gameNotStarted = this.tossupProgress === TOSSUP_PROGRESS_ENUM.NOT_STARTED && this.bonusProgress === BONUS_PROGRESS_ENUM.NOT_STARTED;
     const nextBonus = async (currentUser) => {
@@ -88,6 +77,13 @@ export default class TossupBonusRoom extends BonusRoomMixin(TossupRoomMixin(Ques
       case QUESTION_TYPE_ENUM.BONUS: return await nextBonus({ userId, username });
       case QUESTION_TYPE_ENUM.TOSSUP: return await nextTossup({ userId, username });
     }
+  }
+
+  onTossupScored ({ userId, directive }) {
+    if (directive !== 'accept') { return; }
+    const teamId = this.players[userId].teamId;
+    this.bonusEligibleTeamId = teamId;
+    this.emitMessage({ type: TOSSUP_BONUS_CLIENT_MESSAGE_TYPE.SET_BONUS_ELIGIBLE_TEAM_ID, teamId });
   }
 
   startBonusAnswer ({ userId, username }) {

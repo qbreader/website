@@ -10,7 +10,7 @@ import { TOSSUP_CLIENT_MESSAGE_TYPE, TOSSUP_ROOM_MESSAGE_TYPE } from '../protoco
  * @param {TBase} QuestionRoomClass
  */
 export const TossupRoomMixin = (QuestionRoomClass) => class extends QuestionRoomClass {
-  constructor (name, categoryManager, supportedQuestionTypes = ['tossup']) {
+  constructor (name, categoryManager, supportedQuestionTypes = ['tossups']) {
     super(name, categoryManager, supportedQuestionTypes);
 
     this.timeoutID = null;
@@ -130,7 +130,9 @@ export const TossupRoomMixin = (QuestionRoomClass) => class extends QuestionRoom
 
     if (Object.keys(this.tossup || {}).length === 0) { return; }
 
-    const { celerity, directive, directedPrompt, points } = this.scoreTossup({ givenAnswer });
+    const result = this.scoreTossup({ givenAnswer });
+    this.recordPreviousTossup(userId, result);
+    const { celerity, directive, directedPrompt, points } = result;
 
     switch (directive) {
       case 'accept':
@@ -172,6 +174,28 @@ export const TossupRoomMixin = (QuestionRoomClass) => class extends QuestionRoom
       tossup: this.tossupForClient(),
       perQuestionCelerity: celerity
     });
+
+    this.onTossupScored({ userId, ...result });
+  }
+
+  /**
+   * Called after an answer to a tossup has been processed. Subclasses may override this to react to it.
+   * @param {{userId: string, directive: 'accept' | 'reject' | 'prompt'}} result
+   */
+  onTossupScored (result) {}
+
+  /** Remembers how an answer was scored, so that it can be overruled later. */
+  recordPreviousTossup (userId, { celerity, directive, endOfQuestion, inPower, inSuperpower }) {
+    this.previousTossup = {
+      ...this.previousTossup,
+      celerity,
+      endOfQuestion,
+      inPower,
+      inSuperpower,
+      isCorrect: directive === 'accept',
+      tossup: this.tossup,
+      userId
+    };
   }
 
   // The tossup as sent to clients; rooms with untrusted clients override this to omit the question and answer text
@@ -263,6 +287,7 @@ export const TossupRoomMixin = (QuestionRoomClass) => class extends QuestionRoom
     });
   }
 
+  /** Scores an answer against the current state of the tossup, without changing anything. */
   scoreTossup ({ givenAnswer }) {
     const celerity = this.questionSplit.slice(this.wordIndex).join(' ').length / this.tossup.question.length;
     const endOfQuestion = this.settings.stopOnPower ? this.stopOnPowerEnded : (this.wordIndex === this.questionSplit.length);
@@ -275,20 +300,6 @@ export const TossupRoomMixin = (QuestionRoomClass) => class extends QuestionRoom
     const points = isCorrect
       ? (inSuperpower ? this.previousTossup.superpowerValue : (inPower ? this.previousTossup.powerValue : 10))
       : (endOfQuestion ? 0 : this.previousTossup.negValue);
-
-    this.previousTossup = {
-      ...this.previousTossup,
-      celerity,
-      endOfQuestion,
-      inPower,
-      inSuperpower,
-      isCorrect,
-      tossup: this.tossup
-    };
-
-    if (this.buzzedIn) {
-      this.previousTossup.userId = this.buzzedIn;
-    }
 
     return { celerity, directive, directedPrompt, endOfQuestion, inPower, inSuperpower, points };
   }
@@ -331,7 +342,7 @@ export const TossupRoomMixin = (QuestionRoomClass) => class extends QuestionRoom
     }
 
     if (this.previousTossup.endOfQuestion) {
-      this.players[targetUserId].dead += multiplier * -1;
+      this.players[targetUserId].zeroes += multiplier * -1;
     } else {
       this.players[targetUserId].negs += multiplier * -1;
       this.players[targetUserId].points += multiplier * -this.previousTossup.negValue;
@@ -339,7 +350,7 @@ export const TossupRoomMixin = (QuestionRoomClass) => class extends QuestionRoom
 
     const correctBuzzes = this.players[targetUserId].superpowers + this.players[targetUserId].powers + this.players[targetUserId].tens;
     this.players[targetUserId].celerity.correct.total += multiplier * this.previousTossup.celerity;
-    this.players[targetUserId].celerity.correct.average = this.players[targetUserId].celerity.correct.total / correctBuzzes;
+    this.players[targetUserId].celerity.correct.average = this.players[targetUserId].celerity.correct.total / correctBuzzes || 0;
 
     this.emitMessage({ type: TOSSUP_ROOM_MESSAGE_TYPE.TOGGLE_CORRECT, correct, targetUserId, player: this.players[targetUserId] });
   }
