@@ -1,31 +1,20 @@
 import addKeyboardShortcuts from '../common/add-keyboard-shortcuts.js';
 import CategoryManager from '../../../shared/category-manager.js';
-import Player from '../../../shared/Player.js';
 import renderQueryControls from '../common/render-query-controls.jsx';
 import aiBots from './ai-mode/ai-bots.js';
 import AIBot from './ai-mode/AIBot.js';
 import SoloTossupRoom from '../solo/SoloTossupRoom.js';
 import SoloTossupClient from '../solo/SoloTossupClient.js';
+import connectSoloClient, { USER_ID } from '../solo/connect-solo-client.js';
 import { tossupStorage } from '../solo/solo-storage.js';
 import { TOSSUP_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/tossup-room.js';
 
-const USER_ID = 'user';
-
 const room = new SoloTossupRoom('', new CategoryManager());
-room.players[USER_ID] = new Player(USER_ID);
 const aiBot = new AIBot(room);
 aiBot.setAIBot(aiBots['average-high-school'][0]);
 aiBot.active = false;
 
-const socket = { sendToServer: (message) => room.message({ userId: USER_ID, username: room.players[USER_ID]?.username }, message) };
-const client = new SoloTossupClient(room, USER_ID, socket, aiBot);
-socket.send = (message) => {
-  client.onmessage(message);
-  tossupStorage.update(room);
-};
-room.sockets[USER_ID] = socket;
-// record the starting state, so that only later changes are saved
-tossupStorage.update(room);
+const socket = connectSoloClient({ room, ClientClass: SoloTossupClient, clientArgs: [aiBot], storage: tossupStorage });
 
 document.getElementById('choose-ai').addEventListener('change', function () {
   const prefix = 'ai-choice-';

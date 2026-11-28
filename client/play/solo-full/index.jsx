@@ -1,32 +1,16 @@
 import CategoryManager from '../../../shared/category-manager.js';
 import addKeyboardShortcuts from '../common/add-keyboard-shortcuts.js';
-import Player from '../../../shared/Player.js';
-import Team from '../../../shared/Team.js';
 import { QUESTION_TYPE_ENUM } from '../../../shared/constants.js';
 import { TOSSUP_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/tossup-room.js';
 import renderQueryControls from '../common/render-query-controls.jsx';
 import SoloTossupBonusRoom from '../solo/SoloTossupBonusRoom.js';
 import SoloTossupBonusClient from '../solo/SoloTossupBonusClient.js';
+import connectSoloClient, { USER_ID } from '../solo/connect-solo-client.js';
 import { tossupBonusStorage } from '../solo/solo-storage.js';
 
-const USER_ID = 'user';
-// the team id must equal the user id, this is the same system that multiplayer uses
-const TEAM_ID = USER_ID;
-
 const room = new SoloTossupBonusRoom('', new CategoryManager());
-room.players[USER_ID] = new Player(USER_ID);
-room.players[USER_ID].teamId = TEAM_ID;
-room.teams[TEAM_ID] = new Team(TEAM_ID);
 
-const socket = { sendToServer: (message) => room.message({ userId: USER_ID, username: room.players[USER_ID]?.username }, message) };
-const client = new SoloTossupBonusClient(room, USER_ID, socket);
-socket.send = (message) => {
-  client.onmessage(message);
-  tossupBonusStorage.update(room);
-};
-room.sockets[USER_ID] = socket;
-// record the starting state, so that only later changes are saved
-tossupBonusStorage.update(room);
+const socket = connectSoloClient({ room, ClientClass: SoloTossupBonusClient, storage: tossupBonusStorage });
 
 document.getElementById('local-packet-input').addEventListener('change', function (event) {
   const file = this.files[0];
