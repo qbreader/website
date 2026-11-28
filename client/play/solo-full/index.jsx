@@ -74,7 +74,7 @@ document.getElementById('type-to-answer').addEventListener('click', function () 
   socket.sendToServer({ type: 'toggle-type-to-answer', typeToAnswer: this.checked });
 });
 
-addKeyboardShortcuts({ room, getQuestionId: () => (room.currentQuestionType === QUESTION_TYPE_ENUM.BONUS ? room.bonus : room.tossup)._id });
+addKeyboardShortcuts({ room, getQuestionIdFn: () => (room.currentQuestionType === QUESTION_TYPE_ENUM.BONUS ? room.bonus : room.tossup)._id });
 
 tossupBonusStorage.restore('mode', (savedMode) => {
   socket.sendToServer({ type: 'set-mode', ...savedMode });

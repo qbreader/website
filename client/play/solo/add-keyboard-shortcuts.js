@@ -2,13 +2,8 @@ function click (id) {
   document.getElementById(id)?.click();
 }
 
-/**
- * Adds the singleplayer keyboard shortcuts. Keys for controls a page doesn't have do nothing.
- * @param {object} options
- * @param {import('../../../shared/rooms/QuestionRoom.js').default} options.room
- * @param {() => string | undefined} options.getQuestionId - the id of the question being read
- */
-export default function addKeyboardShortcuts ({ room, getQuestionId }) {
+/** Keys for controls a page doesn't have do nothing. */
+export default function addKeyboardShortcuts ({ room, getQuestionIdFn }) {
   document.addEventListener('keydown', (event) => {
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) { return; }
 
@@ -28,7 +23,7 @@ export default function addKeyboardShortcuts ({ room, getQuestionId }) {
       case 's': return click('next');
       // the newest history card is first in the DOM
       case 't': return document.querySelector('.star-tossup, .star-bonus')?.click();
-      case 'y': return navigator.clipboard.writeText(getQuestionId() ?? '');
+      case 'y': return navigator.clipboard.writeText(getQuestionIdFn() ?? '');
       case '0': return click(`checkbox-${room.pointsPerPart?.length}`);
       case '1': return click('checkbox-1');
       case '2': return click('checkbox-2');

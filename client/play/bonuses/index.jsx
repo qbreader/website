@@ -61,7 +61,7 @@ document.getElementById('type-to-answer').addEventListener('click', function () 
   socket.sendToServer({ type: 'toggle-type-to-answer', typeToAnswer: this.checked });
 });
 
-addKeyboardShortcuts({ room, getQuestionId: () => room.bonus._id });
+addKeyboardShortcuts({ room, getQuestionIdFn: () => room.bonus._id });
 
 bonusStorage.restore('mode', (savedMode) => {
   socket.sendToServer({ type: 'set-mode', ...savedMode });
