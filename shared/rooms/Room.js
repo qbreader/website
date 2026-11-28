@@ -47,12 +47,12 @@ export default class Room {
     const player = this.players[userId];
     const username = player.username;
     delete this.sockets[userId];
+    player.online = false;
     if (!player.hasActivity()) {
       // delete this.players[userId];
       // delete this.teams[userId];
       this.emitMessage({ type: CLIENT_MESSAGE_TYPE.LEAVE, userId, username, remove: true });
     } else {
-      player.online = false;
       this.emitMessage({ type: CLIENT_MESSAGE_TYPE.LEAVE, userId, username });
     }
   }

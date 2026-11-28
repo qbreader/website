@@ -111,9 +111,10 @@ const ServerMultiplayerRoomMixin = (RoomClass) => class extends RoomClass {
     );
     this.cleanupExpiredBansAndKicks();
 
-    if (this.sockets[userId]) {
+    const previousSocket = this.sockets[userId];
+    if (previousSocket) {
       this.sendToSocket(userId, { type: MULTIPLAYER_CLIENT_MESSAGE_TYPE.ERROR, message: 'You joined on another tab' });
-      setTimeout(() => this.closeConnection({ userId, username }), 5000);
+      setTimeout(() => previousSocket.close(), 5000);
     }
 
     const isNew = !(userId in this.players);
@@ -161,7 +162,11 @@ const ServerMultiplayerRoomMixin = (RoomClass) => class extends RoomClass {
         .catch(error => this.logError(error));
     });
 
-    socket.on('close', this.closeConnection.bind(this, { userId, username }));
+    socket.on('close', () => {
+      // a socket that has been replaced by a newer one must not remove the player
+      if (this.sockets[userId] !== socket) { return; }
+      this.closeConnection({ userId, username });
+    });
 
     socket.send(JSON.stringify({
       type: MULTIPLAYER_CLIENT_MESSAGE_TYPE.CONNECTION_ACKNOWLEDGED,
@@ -274,7 +279,8 @@ const ServerMultiplayerRoomMixin = (RoomClass) => class extends RoomClass {
         this.giveAnswer({ userId, username }, { givenAnswer: this.liveAnswer });
         this.buzzedIn = null;
       }
-    } else if (this.currentQuestionType === QUESTION_TYPE_ENUM.BONUS) {
+    } else if (this.currentQuestionType === QUESTION_TYPE_ENUM.BONUS && this.players[userId].teamId === this.bonusEligibleTeamId) {
+      // the team answering the bonus left, so move on without them
       const allowed = this.endCurrentBonus({ userId, username });
       if (allowed) {
         this.startNextTossup({ userId, username }).catch(error => this.logError(error));
