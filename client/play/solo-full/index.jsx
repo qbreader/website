@@ -4,9 +4,7 @@ import Player from '../../../shared/Player.js';
 import Team from '../../../shared/Team.js';
 import { QUESTION_TYPE_ENUM } from '../../../shared/constants.js';
 import { TOSSUP_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/tossup-room.js';
-import { getDropdownValues } from '../../scripts/utilities/dropdown-checklist.js';
-import CategoryModal from '../../scripts/components/CategoryModal.jsx';
-import DifficultyDropdown from '../../scripts/components/DifficultyDropdown.jsx';
+import renderQueryControls from '../solo/render-query-controls.jsx';
 import SoloTossupBonusRoom from '../solo/SoloTossupBonusRoom.js';
 import SoloTossupBonusClient from '../solo/SoloTossupBonusClient.js';
 import { tossupBonusStorage } from '../solo/solo-storage.js';
@@ -101,16 +99,4 @@ tossupBonusStorage.restore('settings', (savedSettings) => {
   socket.sendToServer({ type: 'toggle-type-to-answer', ...savedSettings });
 });
 
-ReactDOM.createRoot(document.getElementById('category-modal-root')).render(
-  <CategoryModal
-    categoryManager={room.categoryManager}
-    onClose={() => socket.sendToServer({ type: 'set-categories', ...room.categoryManager.export() })}
-  />
-);
-
-ReactDOM.createRoot(document.getElementById('difficulty-dropdown-root')).render(
-  <DifficultyDropdown
-    startingDifficulties={startingDifficulties ?? []}
-    onChange={() => socket.sendToServer({ type: 'set-difficulties', difficulties: getDropdownValues('difficulties') })}
-  />
-);
+renderQueryControls({ room, socket, startingDifficulties });
