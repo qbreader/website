@@ -423,6 +423,11 @@ const ServerMultiplayerRoomMixin = (RoomClass) => class extends RoomClass {
     super.toggleStandardOnly({ userId, username }, { doNotFetch: false, standardOnly });
   }
 
+  toggleThreePartBonuses ({ userId, username }, { threePartBonuses }) {
+    if (!this.allowed(userId)) { return; }
+    super.toggleThreePartBonuses({ userId, username }, { threePartBonuses });
+  }
+
   toggleStopOnPower ({ userId, username }, { stopOnPower }) {
     if (!this.allowed(userId)) { return; }
     super.toggleStopOnPower({ userId, username }, { stopOnPower });
