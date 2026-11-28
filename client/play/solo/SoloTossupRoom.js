@@ -4,7 +4,7 @@ import { getPacketQuestions, getStarredQuestion } from './question-fetchers.js';
 
 export default class SoloTossupRoom extends TossupRoom {
   checkAnswer = api.checkAnswer;
-  getPacket = (args) => getPacketQuestions(['tossups'], args);
+  getPacket = ({ setName, packetNumber }) => getPacketQuestions(['tossups'], { setName, packetNumber });
   getPacketCount = api.getNumPackets;
   getRandomTossups = async (args) => await api.getRandomTossup({ ...args });
   getStarredTossup = () => getStarredQuestion('tossups');
