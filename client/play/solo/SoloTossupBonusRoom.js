@@ -3,58 +3,16 @@ import TossupBonusRoom from '../../../shared/rooms/TossupBonusRoom.js';
 import { QUESTION_TYPE_ENUM } from '../../../shared/constants.js';
 import { TOSSUP_BONUS_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/tossup-bonus-room.js';
 import { SOLO_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/solo-room.js';
-
-async function fetchShuffledIds (url) {
-  const ids = await fetch(url)
-    .then(response => {
-      if (!response.ok) { return null; }
-      return response.json();
-    });
-
-  // shuffle ids
-  ids?.sort(() => Math.random() - 0.5);
-  return ids;
-}
-
-let starredTossupIds = null;
-async function getStarredTossup () {
-  if (starredTossupIds === null) {
-    starredTossupIds = await fetchShuffledIds('/auth/stars/tossup-ids');
-    if (starredTossupIds === null) { return null; }
-  }
-
-  if (starredTossupIds.length === 0) { return null; }
-  return await api.getTossup(starredTossupIds.pop());
-}
-
-let starredBonusIds = null;
-async function getStarredBonus () {
-  if (starredBonusIds === null) {
-    starredBonusIds = await fetchShuffledIds('/auth/stars/bonus-ids');
-    if (starredBonusIds === null) { return null; }
-  }
-
-  if (starredBonusIds.length === 0) { return null; }
-  return await api.getBonus(starredBonusIds.pop());
-}
-
-async function getPacket ({ setName, packetNumber }) {
-  if (!setName) { return { tossups: [], bonuses: [] }; }
-  const [tossups, bonuses] = await Promise.all([
-    api.getPacketTossups(setName, packetNumber ?? 1),
-    api.getPacketBonuses(setName, packetNumber ?? 1)
-  ]);
-  return { tossups, bonuses };
-}
+import { getStarredQuestion } from './get-starred-question.js';
 
 export default class SoloTossupBonusRoom extends TossupBonusRoom {
   checkAnswer = api.checkAnswer;
-  getPacket = getPacket;
+  getPacket = ({ setName, packetNumber }) => api.getPacket(setName, packetNumber);
   getPacketCount = api.getNumPackets;
   getRandomBonuses = api.getRandomBonus;
   getRandomTossups = api.getRandomTossup;
-  getStarredBonus = getStarredBonus;
-  getStarredTossup = getStarredTossup;
+  getStarredBonus = () => getStarredQuestion('bonuses');
+  getStarredTossup = () => getStarredQuestion('tossups');
 
   constructor (name, categoryManager) {
     super(name, categoryManager, ['tossups', 'bonuses']);

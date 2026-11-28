@@ -1,38 +1,14 @@
 import BonusRoom from '../../../shared/rooms/BonusRoom.js';
 import api from '../../scripts/api/index.js';
 import { SOLO_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/solo-room.js';
-
-async function getPacket ({ setName, packetNumber }) {
-  return { bonuses: setName ? await api.getPacketBonuses(setName, packetNumber ?? 1) : [] };
-}
-
-let starredBonusIds = null;
-async function getRandomStarredBonus () {
-  if (starredBonusIds === null) {
-    starredBonusIds = await fetch('/auth/stars/bonus-ids')
-      .then(response => {
-        if (!response.ok) { return null; }
-        return response.json();
-      });
-
-    if (starredBonusIds === null) { return null; }
-
-    // random shuffle
-    starredBonusIds.sort(() => Math.random() - 0.5);
-  }
-
-  if (starredBonusIds.length === 0) { return null; }
-
-  const _id = starredBonusIds.pop();
-  return await api.getBonus(_id);
-}
+import { getStarredQuestion } from './get-starred-question.js';
 
 export default class SoloBonusRoom extends BonusRoom {
   checkAnswer = api.checkAnswer;
-  getPacket = getPacket;
+  getPacket = ({ setName, packetNumber }) => api.getPacket(setName, packetNumber);
   getPacketCount = api.getNumPackets;
   getRandomBonuses = api.getRandomBonus;
-  getStarredBonus = getRandomStarredBonus;
+  getStarredBonus = () => getStarredQuestion('bonuses');
 
   constructor (name, categoryManager) {
     super(name, categoryManager, ['bonuses']);

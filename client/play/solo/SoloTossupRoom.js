@@ -1,39 +1,14 @@
 import api from '../../scripts/api/index.js';
 import TossupRoom from '../../../shared/rooms/TossupRoom.js';
 import { SOLO_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/solo-room.js';
-
-let starredTossupIds = null;
-async function getStarredTossup () {
-  if (starredTossupIds === null) {
-    starredTossupIds = await fetch('/auth/stars/tossup-ids')
-      .then(response => {
-        if (!response.ok) { return null; }
-        return response.json();
-      });
-
-    if (starredTossupIds === null) { return null; }
-
-    // random shuffle
-    starredTossupIds.sort(() => Math.random() - 0.5);
-  }
-
-  if (starredTossupIds.length === 0) { return null; }
-
-  const _id = starredTossupIds.pop();
-  return await api.getTossup(_id);
-}
-
-async function getPacket ({ setName, packetNumber }) {
-  const tossups = setName ? await api.getPacketTossups(setName, packetNumber ?? 1) : [];
-  return { tossups };
-}
+import { getStarredQuestion } from './get-starred-question.js';
 
 export default class SoloTossupRoom extends TossupRoom {
   checkAnswer = api.checkAnswer;
-  getPacket = getPacket;
+  getPacket = ({ setName, packetNumber }) => api.getPacket(setName, packetNumber);
   getPacketCount = api.getNumPackets;
   getRandomTossups = async (args) => await api.getRandomTossup({ ...args });
-  getStarredTossup = getStarredTossup;
+  getStarredTossup = () => getStarredQuestion('tossups');
 
   constructor (name, categoryManager) {
     super(name, categoryManager, ['tossups']);
