@@ -1,11 +1,9 @@
 /**
- * Saves and restores a singleplayer page's mode, query and settings in localStorage.
+ * Saves and restores a singleplayer page's state in localStorage.
  * Changing a version discards what users have saved under the old one.
- * @param {string} prefix - the start of each localStorage key
- * @param {{mode: string, query: string, settings: string}} versions
  */
 function createSoloStorage (prefix, versions) {
-  // what each saved object looked like when it was last seen
+  // the JSON of each object when it was last seen
   const last = {};
 
   function save (name, value) {
@@ -17,20 +15,14 @@ function createSoloStorage (prefix, versions) {
   }
 
   return Object.freeze({
-    /**
-     * Records the room's current state, so that only later changes are saved. Call this before restoring.
-     * @param {import('../../../shared/rooms/QuestionRoom.js').default} room
-     */
+    /** Call before restoring, so that only later changes are saved. */
     watch (room) {
       for (const [name, value] of Object.entries(snapshot(room))) {
         last[name] = JSON.stringify(value);
       }
     },
 
-    /**
-     * @param {'mode' | 'query' | 'settings'} name
-     * @param {(saved: object) => void} callback - called with the saved object if it is current
-     */
+    /** Calls back with the saved object, if there is a current one. */
     restore (name, callback) {
       const key = `${prefix}-${name}`;
       const saved = window.localStorage.getItem(key);
@@ -44,10 +36,7 @@ function createSoloStorage (prefix, versions) {
       }
     },
 
-    /**
-     * Saves whatever has changed in the room since it was last seen.
-     * @param {import('../../../shared/rooms/QuestionRoom.js').default} room
-     */
+    /** Saves whatever has changed since it was last seen. */
     update (room) {
       for (const [name, value] of Object.entries(snapshot(room))) {
         const serialized = JSON.stringify(value);
