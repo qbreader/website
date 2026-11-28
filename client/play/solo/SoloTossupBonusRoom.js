@@ -6,7 +6,7 @@ import { getStarredQuestion } from './question-fetchers.js';
 
 export default class SoloTossupBonusRoom extends TossupBonusRoom {
   checkAnswer = api.checkAnswer;
-  getPacket = ({ setName, packetNumber }) => api.getPacket(setName, packetNumber, ['tossups', 'bonuses']);
+  getPacket = ({ setName, packetNumber }) => api.getPacket(setName, packetNumber);
   getPacketCount = api.getNumPackets;
   getRandomBonuses = api.getRandomBonus;
   getRandomTossups = api.getRandomTossup;

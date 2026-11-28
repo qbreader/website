@@ -37,15 +37,12 @@ export default class api {
   /**
    * @param {string} setName - The name of the set (e.g. "2021 ACF Fall").
    * @param {number} [packetNumber] - The packet number of the set.
-   * @param {('tossups' | 'bonuses')[]} questionTypes - The types of questions to get.
-   * @return {Promise<{tossups: JSON[], bonuses: JSON[]}>} The packet. Types that weren't asked for are empty.
+   * @return {Promise<{tossups: JSON[], bonuses: JSON[]}>} The packet's questions.
    */
-  static async getPacket (setName, packetNumber = 1, questionTypes) {
-    if (!setName) {
-      return { tossups: [], bonuses: [] };
-    }
+  static async getPacket (setName, packetNumber = 1) {
+    if (!setName) { return { tossups: [], bonuses: [] }; }
 
-    return await fetch('/api/packet?' + new URLSearchParams({ setName, packetNumber, questionTypes }))
+    return await fetch('/api/packet?' + new URLSearchParams({ setName, packetNumber }))
       .then(response => response.json());
   }
 
