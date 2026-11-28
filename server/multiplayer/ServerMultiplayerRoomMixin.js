@@ -6,6 +6,8 @@ import { BONUS_PROGRESS_ENUM, MODE_ENUM, QUESTION_TYPE_ENUM, TOSSUP_PROGRESS_ENU
 import insertTokensIntoHTML from '../../shared/insert-tokens-into-html.js';
 import RateLimit from '../RateLimit.js';
 import { MULTIPLAYER_CLIENT_MESSAGE_TYPE, MULTIPLAYER_ROOM_MESSAGE_TYPE } from '../../shared/protocol/multiplayer-room.js';
+import { TOSSUP_CLIENT_MESSAGE_TYPE } from '../../shared/protocol/tossup-room.js';
+import { BONUS_CLIENT_MESSAGE_TYPE } from '../../shared/protocol/bonus-room.js';
 
 // eslint-disable-next-line no-unused-vars
 import TossupBonusRoom from '../../shared/rooms/TossupBonusRoom.js';
@@ -188,24 +190,24 @@ const ServerMultiplayerRoomMixin = (RoomClass) => class extends RoomClass {
     if (this.currentQuestionType === QUESTION_TYPE_ENUM.TOSSUP) {
       if (this.tossupProgress === TOSSUP_PROGRESS_ENUM.READING) {
         socket.send(JSON.stringify({
-          type: 'update-question',
+          type: TOSSUP_CLIENT_MESSAGE_TYPE.UPDATE_QUESTION,
           word: this.questionSplit.slice(0, this.wordIndex).join(' ')
         }));
       }
 
       if (this.tossupProgress === TOSSUP_PROGRESS_ENUM.ANSWER_REVEALED && this.tossup?.answer) {
         socket.send(JSON.stringify({
-          type: 'reveal-tossup-answer',
+          type: TOSSUP_CLIENT_MESSAGE_TYPE.REVEAL_TOSSUP_ANSWER,
           question: insertTokensIntoHTML(this.tossup.question, this.tossup.question_sanitized, { ' (#) ': this.buzzpointIndices }),
           answer: this.tossup.answer
         }));
       }
     } else if (this.currentQuestionType === QUESTION_TYPE_ENUM.BONUS) {
-      socket.send(JSON.stringify({ type: 'reveal-leadin', leadin: this.bonus.leadin }));
+      socket.send(JSON.stringify({ type: BONUS_CLIENT_MESSAGE_TYPE.REVEAL_LEADIN, leadin: this.bonus.leadin }));
       // Reveal each part that has been shown
       for (let i = 0; i <= this.currentPartNumber && i < this.bonus.parts.length; i++) {
         socket.send(JSON.stringify({
-          type: 'reveal-next-part',
+          type: BONUS_CLIENT_MESSAGE_TYPE.REVEAL_NEXT_PART,
           currentPartNumber: i,
           part: this.bonus.parts[i],
           value: this.bonus.values?.[i] ?? 10
@@ -214,7 +216,7 @@ const ServerMultiplayerRoomMixin = (RoomClass) => class extends RoomClass {
         // If this part has been answered, reveal its answer
         if (i < this.pointsPerPart.length) {
           socket.send(JSON.stringify({
-            type: 'reveal-next-answer',
+            type: BONUS_CLIENT_MESSAGE_TYPE.REVEAL_NEXT_ANSWER,
             answer: this.bonus.answers[i],
             currentPartNumber: i,
             lastPartRevealed: i === this.bonus.parts.length - 1

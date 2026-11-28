@@ -1,6 +1,7 @@
 import MultiplayerTossupBonusClient from './MultiplayerTossupBonusClient.js';
 import { MULTIPLAYER_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/multiplayer-room.js';
 import { ROOM_MESSAGE_TYPE } from '../../../shared/protocol/room.js';
+import { QUESTION_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/question-room.js';
 import { showAlert } from './alert.js';
 import addKeyboardShortcuts from '../common/add-keyboard-shortcuts.js';
 import renderQueryControls from '../common/render-query-controls.jsx';
@@ -45,7 +46,7 @@ window.history.pushState({}, '', './' + encodeURIComponent(ROOM_NAME));
 
 // Ping server every 30 seconds to prevent socket disconnection
 const PING_INTERVAL_ID = setInterval(
-  () => socket.send(JSON.stringify({ type: 'ping' })),
+  () => socket.send(JSON.stringify({ type: MULTIPLAYER_ROOM_MESSAGE_TYPE.PING })),
   30000
 );
 
@@ -117,7 +118,7 @@ document.getElementById('toggle-login-required').addEventListener('click', funct
 
 document.getElementById('toggle-skip').addEventListener('click', function () {
   this.blur();
-  socket.send(JSON.stringify({ type: 'toggle-skip', skip: this.checked }));
+  socket.send(JSON.stringify({ type: QUESTION_ROOM_MESSAGE_TYPE.TOGGLE_SKIP, skip: this.checked }));
 });
 
 document.getElementById('toggle-public').addEventListener('click', function () {

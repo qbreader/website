@@ -51,7 +51,8 @@ client/                Everything served to the browser (static, no server code)
 ssi/                   HTML fragments injected server-side (nav, head, modals); not served statically
 
 shared/                Isomorphic game engine + constants (client AND server)
-  Room.js → QuestionRoom.js → TossupRoom.js / BonusRoom.js / TossupBonusRoom.js
+  rooms/               Room.js → QuestionRoom.js → TossupRoom.js / BonusRoom.js / TossupBonusRoom.js
+  protocol/            Message type constants, one file per room layer
   Player.js, Team.js, CategoryManager (category-manager.js), categories.js
 
 routes/                Express routers; folder structure mirrors URL structure
@@ -81,7 +82,7 @@ Routing example: `routes/api/packet.js` handles `/api/packet`; `routes/api/index
 
 ## The Game Engine (read before touching gameplay)
 
-The core abstraction is a **Room** that receives typed messages and emits typed messages, defined in `shared/`:
+The core abstraction is a **Room** that receives typed messages and emits typed messages, defined in `shared/rooms/` with the message types in `shared/protocol/` (see the naming convention in `shared/protocol/room.js`):
 
 - `Room` — players, sockets, timer, `message()` dispatch, `emitMessage()` broadcast.
 - `QuestionRoom` — query settings (set, categories, difficulties), question fetching.

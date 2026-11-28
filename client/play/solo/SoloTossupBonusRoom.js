@@ -1,7 +1,7 @@
 import api from '../../scripts/api/index.js';
 import TossupBonusRoom from '../../../shared/rooms/TossupBonusRoom.js';
 import { QUESTION_TYPE_ENUM } from '../../../shared/constants.js';
-import { TOSSUP_BONUS_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/tossup-bonus-room.js';
+import { TOSSUP_BONUS_CLIENT_MESSAGE_TYPE } from '../../../shared/protocol/tossup-bonus-room.js';
 import { SOLO_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/solo-room.js';
 import { getStarredQuestion } from './get-starred-question.js';
 
@@ -71,7 +71,7 @@ export default class SoloTossupBonusRoom extends TossupBonusRoom {
     if (this.previousTossup.isCorrect === wasCorrect) { return; }
 
     this.bonusEligibleTeamId = this.previousTossup.isCorrect ? this.players[targetUserId].teamId : null;
-    this.emitMessage({ type: TOSSUP_BONUS_ROOM_MESSAGE_TYPE.SET_BONUS_ELIGIBLE_TEAM_ID, teamId: this.bonusEligibleTeamId });
+    this.emitMessage({ type: TOSSUP_BONUS_CLIENT_MESSAGE_TYPE.SET_BONUS_ELIGIBLE_TEAM_ID, teamId: this.bonusEligibleTeamId });
   }
 
   toggleTypeToAnswer ({ userId, username }, { typeToAnswer }) {
