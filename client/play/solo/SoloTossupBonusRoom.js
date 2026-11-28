@@ -2,11 +2,11 @@ import api from '../../scripts/api/index.js';
 import TossupBonusRoom from '../../../shared/rooms/TossupBonusRoom.js';
 import { QUESTION_TYPE_ENUM } from '../../../shared/constants.js';
 import { TOSSUP_BONUS_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/tossup-bonus-room.js';
-import { getPacketQuestions, getStarredQuestion } from './question-fetchers.js';
+import { getStarredQuestion } from './question-fetchers.js';
 
 export default class SoloTossupBonusRoom extends TossupBonusRoom {
   checkAnswer = api.checkAnswer;
-  getPacket = ({ setName, packetNumber }) => getPacketQuestions(['tossups', 'bonuses'], { setName, packetNumber });
+  getPacket = ({ setName, packetNumber }) => api.getPacket(setName, packetNumber, ['tossups', 'bonuses']);
   getPacketCount = api.getNumPackets;
   getRandomBonuses = api.getRandomBonus;
   getRandomTossups = api.getRandomTossup;

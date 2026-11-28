@@ -2,8 +2,8 @@ import api from '../../scripts/api/index.js';
 
 function getFetchers (questionType) {
   switch (questionType) {
-    case 'tossups': return { starredIdsUrl: '/auth/stars/tossup-ids', getQuestion: api.getTossup, getPacket: api.getPacketTossups };
-    case 'bonuses': return { starredIdsUrl: '/auth/stars/bonus-ids', getQuestion: api.getBonus, getPacket: api.getPacketBonuses };
+    case 'tossups': return { starredIdsUrl: '/auth/stars/tossup-ids', getQuestion: api.getTossup };
+    case 'bonuses': return { starredIdsUrl: '/auth/stars/bonus-ids', getQuestion: api.getBonus };
   }
 }
 
@@ -23,10 +23,4 @@ export async function getStarredQuestion (questionType) {
 
   if (starredIds[questionType].length === 0) { return null; }
   return await getQuestion(starredIds[questionType].pop());
-}
-
-/** Gets a packet's questions of the given types, as an object keyed by question type. */
-export async function getPacketQuestions (questionTypes, { setName, packetNumber }) {
-  const questions = await Promise.all(questionTypes.map(type => setName ? getFetchers(type).getPacket(setName, packetNumber ?? 1) : []));
-  return Object.fromEntries(questionTypes.map((type, i) => [type, questions[i]]));
 }

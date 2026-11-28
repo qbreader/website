@@ -1,10 +1,10 @@
 import api from '../../scripts/api/index.js';
 import TossupRoom from '../../../shared/rooms/TossupRoom.js';
-import { getPacketQuestions, getStarredQuestion } from './question-fetchers.js';
+import { getStarredQuestion } from './question-fetchers.js';
 
 export default class SoloTossupRoom extends TossupRoom {
   checkAnswer = api.checkAnswer;
-  getPacket = ({ setName, packetNumber }) => getPacketQuestions(['tossups'], { setName, packetNumber });
+  getPacket = ({ setName, packetNumber }) => api.getPacket(setName, packetNumber, ['tossups']);
   getPacketCount = api.getNumPackets;
   getRandomTossups = async (args) => await api.getRandomTossup({ ...args });
   getStarredTossup = () => getStarredQuestion('tossups');

@@ -36,32 +36,17 @@ export default class api {
 
   /**
    * @param {string} setName - The name of the set (e.g. "2021 ACF Fall").
-   * @param {string | number} packetNumber - The packet number of the set.
-   * @return {Promise<JSON[]>} An array containing the bonuses.
+   * @param {number} [packetNumber] - The packet number of the set.
+   * @param {('tossups' | 'bonuses')[]} questionTypes - The types of questions to get.
+   * @return {Promise<{tossups: JSON[], bonuses: JSON[]}>} The packet. Types that weren't asked for are empty.
    */
-  static async getPacketBonuses (setName, packetNumber) {
-    if (setName === '') {
-      return [];
+  static async getPacket (setName, packetNumber = 1, questionTypes) {
+    if (!setName) {
+      return { tossups: [], bonuses: [] };
     }
 
-    return await fetch('/api/packet?' + new URLSearchParams({ setName, packetNumber, questionTypes: 'bonuses' }))
-      .then(response => response.json())
-      .then(data => data.bonuses);
-  }
-
-  /**
-   * @param {string} setName - The name of the set (e.g. "2021 ACF Fall").
-   * @param {string} packetNumber - The packet number of the set.
-   * @return {Promise<JSON[]>} An array containing the tossups.
-   */
-  static async getPacketTossups (setName, packetNumber) {
-    if (setName === '') {
-      return [];
-    }
-
-    return await fetch('/api/packet?' + new URLSearchParams({ setName, packetNumber, questionTypes: 'tossups' }))
-      .then(response => response.json())
-      .then(data => data.tossups);
+    return await fetch('/api/packet?' + new URLSearchParams({ setName, packetNumber, questionTypes }))
+      .then(response => response.json());
   }
 
   static async getRandomBonus ({ alternateSubcategories, categories, difficulties, maxYear, minYear, number, subcategories, threePartBonuses }) {
