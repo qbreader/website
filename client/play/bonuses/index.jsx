@@ -50,11 +50,6 @@ document.getElementById('toggle-read-bonuses-like-tossups').addEventListener('cl
   socket.sendToServer({ type: 'toggle-read-bonuses-like-tossups', readBonusLikeATossup: this.checked });
 });
 
-document.getElementById('toggle-three-part-bonuses').addEventListener('click', function () {
-  this.blur();
-  socket.sendToServer({ type: 'toggle-three-part-bonuses', threePartBonuses: this.checked });
-});
-
 document.getElementById('type-to-answer').addEventListener('click', function () {
   this.blur();
   socket.sendToServer({ type: 'toggle-type-to-answer', typeToAnswer: this.checked });

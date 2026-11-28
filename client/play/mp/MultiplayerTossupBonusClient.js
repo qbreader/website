@@ -244,6 +244,7 @@ export const MultiplayerClientMixin = (ClientClass) => class extends ClientClass
     powermarkOnly,
     setName = '',
     standardOnly,
+    threePartBonuses,
     alternateSubcategories,
     categories,
     subcategories,
@@ -265,6 +266,7 @@ export const MultiplayerClientMixin = (ClientClass) => class extends ClientClass
     }
 
     document.getElementById('toggle-standard-only').checked = standardOnly;
+    document.getElementById('toggle-three-part-bonuses').checked = threePartBonuses;
 
     this.setCategories({ categories, subcategories, alternateSubcategories, percentView, categoryPercents });
   }
@@ -698,6 +700,7 @@ export const MultiplayerClientMixin = (ClientClass) => class extends ClientClass
     document.getElementById('toggle-rebuzz').disabled = controlled;
     document.getElementById('toggle-skip').disabled = controlled;
     document.getElementById('toggle-standard-only').disabled = controlled;
+    document.getElementById('toggle-three-part-bonuses').disabled = controlled;
     document.getElementById('category-select-button').disabled = controlled;
     document.getElementById('reading-speed').disabled = controlled;
     document.getElementById('set-mode').disabled = controlled;

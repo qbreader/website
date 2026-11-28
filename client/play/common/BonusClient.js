@@ -148,6 +148,11 @@ function attachEventListeners (room, socket) {
     this.blur();
     socket.sendToServer({ type: BONUS_ROOM_MESSAGE_TYPE.START_BONUS_ANSWER });
   });
+
+  document.getElementById('toggle-three-part-bonuses').addEventListener('click', function () {
+    this.blur();
+    socket.sendToServer({ type: BONUS_ROOM_MESSAGE_TYPE.TOGGLE_THREE_PART_BONUSES, threePartBonuses: this.checked });
+  });
 }
 
 const BonusClient = BonusClientMixin(QuestionClient);
