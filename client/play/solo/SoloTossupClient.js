@@ -107,6 +107,9 @@ export default class SoloTossupClient extends TossupClient {
     document.getElementById('toggle-correct').textContent = correct ? 'I was wrong' : 'I was right';
   }
 
+  // the only player who can leave is the AI bot, and toggleAiMode already updates the page
+  leave () {}
+
   setMode ({ mode }) {
     switch (mode) {
       case MODE_ENUM.SET_NAME:
