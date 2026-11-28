@@ -1,6 +1,6 @@
-import { escapeHTML } from '../../shared/string-utils.js';
-import { MULTIPLAYER_ROOM_MESSAGE_TYPE } from '../../shared/protocol/multiplayer-room.js';
-import formatCelerity from '../scripts/utilities/format-celerity.js';
+import { escapeHTML } from '../../../shared/string-utils.js';
+import { MULTIPLAYER_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/multiplayer-room.js';
+import formatCelerity from '../../scripts/utilities/format-celerity.js';
 
 /**
  * Upserts a player item to the DOM element with the id `player-list-group`.

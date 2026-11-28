@@ -1,8 +1,8 @@
-import { MODE_ENUM } from '../../shared/constants.js';
-import formatCelerity from '../scripts/utilities/format-celerity.js';
-import questionStats from '../scripts/auth/question-stats.js';
-import upsertPlayerItem from '../play/upsert-player-item.js';
-import TossupClient from './TossupClient.js';
+import { MODE_ENUM } from '../../../shared/constants.js';
+import formatCelerity from '../../scripts/utilities/format-celerity.js';
+import questionStats from '../../scripts/auth/question-stats.js';
+import upsertPlayerItem from '../common/upsert-player-item.js';
+import TossupClient from '../common/TossupClient.js';
 
 const modeVersion = '2025-01-14';
 const queryVersion = '2025-05-07';

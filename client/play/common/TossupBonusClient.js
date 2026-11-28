@@ -1,7 +1,7 @@
 import { BonusClientMixin } from './BonusClient.js';
 import { TossupClientMixin } from './TossupClient.js';
 import QuestionClient from './QuestionClient.js';
-import { TOSSUP_BONUS_ROOM_MESSAGE_TYPE } from '../../shared/protocol/tossup-bonus-room.js';
+import { TOSSUP_BONUS_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/tossup-bonus-room.js';
 
 export default class TossupBonusClient extends BonusClientMixin(TossupClientMixin(QuestionClient)) {
   constructor (room, userId, socket) {

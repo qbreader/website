@@ -40,7 +40,9 @@ server.js              Entry point: HTTP server + WebSocket server
 types.js               JSDoc typedefs for core question data shapes
 
 client/                Everything served to the browser (static, no server code)
-  play/                Game pages: tossups/, bonuses/, mp/ (multiplayer), geoword/
+  play/                Game pages: tossups/, bonuses/, solo-full/, mp/ (multiplayer), geoword/
+    common/            Client classes and DOM helpers shared by the game pages
+    solo/              Room and client classes for singleplayer
   db/                  Question database explorer (React)
   scripts/             Shared client utilities, api wrappers, React components
   user/                Account pages (login, signup, stats, stars)
@@ -85,11 +87,11 @@ The core abstraction is a **Room** that receives typed messages and emits typed 
 - `QuestionRoom` — query settings (set, categories, difficulties), question fetching.
 - `TossupRoom` / `BonusRoom` / `TossupBonusRoom` — game-mode logic (buzzing, reading speed, scoring), built partly via mixins (`TossupRoomMixin`).
 
-**Solo play** (`client/play/tossups/`, `client/play/bonuses/`): the room class runs *in the browser* (`SoloTossupRoom`), wired to a fake socket object whose `sendToServer` calls `room.message(...)` directly and whose `send` calls the client's `onmessage`. No server round-trips during gameplay.
+**Solo play** (pages in `client/play/tossups/`, `bonuses/`, `solo-full/`; classes in `client/play/solo/`): the room class runs *in the browser* (`SoloTossupRoom`), wired to a fake socket object whose `sendToServer` calls `room.message(...)` directly and whose `send` calls the client's `onmessage`. No server round-trips during gameplay.
 
 **Multiplayer** (`server/multiplayer/`): `ServerTossupBonusRoom` etc. extend the same shared classes, adding persistence, moderation, vote-kick, and real WebSocket sockets (`handle-wss-connection.js`). The browser side (`client/play/mp/`) uses a real WebSocket with the same message protocol.
 
-Client counterparts live in `client/play/*Client.js` (`QuestionClient` → `TossupClient` → …): they receive room messages and update the DOM. When you add a message type, you must handle it in the room class (game state), the client class (DOM), and — for multiplayer — confirm it serializes over the wire (10 KB max WebSocket payload).
+Client counterparts live in `client/play/common/` (`Client` → `QuestionClient` → `TossupClient` → …), with solo subclasses in `client/play/solo/` and the multiplayer one in `client/play/mp/`: they receive room messages and update the DOM. When you add a message type, you must handle it in the room class (game state), the client class (DOM), and — for multiplayer — confirm it serializes over the wire (10 KB max WebSocket payload).
 
 ## Build, Run, Verify
 

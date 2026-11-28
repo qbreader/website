@@ -1,8 +1,8 @@
-import { MODE_ENUM } from '../../shared/constants.js';
-import { BONUS_ROOM_MESSAGE_TYPE } from '../../shared/protocol/bonus-room.js';
-import formatCelerity from '../scripts/utilities/format-celerity.js';
-import questionStats from '../scripts/auth/question-stats.js';
-import TossupBonusClient from './TossupBonusClient.js';
+import { MODE_ENUM } from '../../../shared/constants.js';
+import { BONUS_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/bonus-room.js';
+import formatCelerity from '../../scripts/utilities/format-celerity.js';
+import questionStats from '../../scripts/auth/question-stats.js';
+import TossupBonusClient from '../common/TossupBonusClient.js';
 
 export const storage = Object.freeze({
   mode: { key: 'singleplayer-mode', version: '2026-10-18' },
