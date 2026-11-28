@@ -4,7 +4,7 @@ import Player from '../../../shared/Player.js';
 import Team from '../../../shared/Team.js';
 import { QUESTION_TYPE_ENUM } from '../../../shared/constants.js';
 import { TOSSUP_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/tossup-room.js';
-import renderQueryControls from '../solo/render-query-controls.jsx';
+import renderQueryControls from '../common/render-query-controls.jsx';
 import SoloTossupBonusRoom from '../solo/SoloTossupBonusRoom.js';
 import SoloTossupBonusClient from '../solo/SoloTossupBonusClient.js';
 import { tossupBonusStorage } from '../solo/solo-storage.js';

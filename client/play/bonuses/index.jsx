@@ -1,4 +1,4 @@
-import renderQueryControls from '../solo/render-query-controls.jsx';
+import renderQueryControls from '../common/render-query-controls.jsx';
 import CategoryManager from '../../../shared/category-manager.js';
 import Player from '../../../shared/Player.js';
 import addKeyboardShortcuts from '../common/add-keyboard-shortcuts.js';
