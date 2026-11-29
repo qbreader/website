@@ -4,8 +4,6 @@ import checkPayment from '../../../database/geoword/check-payment.js';
 import getPacketStatus from '../../../database/geoword/get-packet-status.js';
 import { checkToken } from '../../../server/authentication.js';
 
-// router.use(/^\/[^.]*$/, paidMiddleware);
-
 export default async function paidMiddleware (req, res, next) {
   const { username, token } = req.session;
   if (!checkToken(username, token)) {

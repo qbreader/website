@@ -8,12 +8,6 @@ export default class Team {
     this.bonusStats = { 0: 0, 10: 0, 20: 0, 30: 0 };
   }
 
-  safelySetTeamName (teamName) {
-    if (!teamName) { teamName = ''; }
-    this.teamName = teamName;
-    return this.teamName;
-  }
-
   updateStats (points) {
     this.bonusStats[points]++;
   }
