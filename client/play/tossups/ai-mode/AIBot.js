@@ -7,7 +7,7 @@ export default class AIBot {
     this.player.username = name;
     this.socket = {
       send: this.onmessage.bind(this),
-      sendToServer: (message) => room.message(name, message)
+      sendToServer: (message) => room.message({ userId: name, username: name }, message)
     };
     this.active = true;
 
