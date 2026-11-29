@@ -4,6 +4,7 @@ import { SOLO_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/solo-room.js';
 
 // eslint-disable-next-line no-unused-vars
 import QuestionClient from '../common/QuestionClient.js';
+import attachToggleListener from '../common/attach-toggle-listener.js';
 
 /**
  * @template {typeof QuestionClient} TBase
@@ -65,15 +66,8 @@ function attachEventListeners (room, socket) {
     reader.readAsText(file);
   });
 
-  document.getElementById('toggle-randomize-order').addEventListener('click', function () {
-    this.blur();
-    socket.sendToServer({ type: QUESTION_ROOM_MESSAGE_TYPE.TOGGLE_RANDOMIZE_ORDER, randomizeOrder: this.checked });
-  });
-
-  document.getElementById('type-to-answer').addEventListener('click', function () {
-    this.blur();
-    socket.sendToServer({ type: SOLO_ROOM_MESSAGE_TYPE.TOGGLE_TYPE_TO_ANSWER, typeToAnswer: this.checked });
-  });
+  attachToggleListener({ socket, id: 'toggle-randomize-order', type: QUESTION_ROOM_MESSAGE_TYPE.TOGGLE_RANDOMIZE_ORDER, field: 'randomizeOrder' });
+  attachToggleListener({ socket, id: 'type-to-answer', type: SOLO_ROOM_MESSAGE_TYPE.TOGGLE_TYPE_TO_ANSWER, field: 'typeToAnswer' });
 }
 
 export default SoloClientMixin;

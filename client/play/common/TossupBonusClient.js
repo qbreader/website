@@ -2,6 +2,7 @@ import { BonusClientMixin } from './BonusClient.js';
 import { TossupClientMixin } from './TossupClient.js';
 import QuestionClient from './QuestionClient.js';
 import { TOSSUP_BONUS_CLIENT_MESSAGE_TYPE, TOSSUP_BONUS_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/tossup-bonus-room.js';
+import attachToggleListener from './attach-toggle-listener.js';
 
 export default class TossupBonusClient extends BonusClientMixin(TossupClientMixin(QuestionClient)) {
   constructor (room, userId, socket) {
@@ -39,8 +40,5 @@ export default class TossupBonusClient extends BonusClientMixin(TossupClientMixi
 }
 
 function attachEventListeners (room, socket) {
-  document.getElementById('toggle-enable-bonuses').addEventListener('click', function () {
-    this.blur();
-    socket.sendToServer({ type: TOSSUP_BONUS_ROOM_MESSAGE_TYPE.TOGGLE_ENABLE_BONUSES, enableBonuses: this.checked });
-  });
+  attachToggleListener({ socket, id: 'toggle-enable-bonuses', type: TOSSUP_BONUS_ROOM_MESSAGE_TYPE.TOGGLE_ENABLE_BONUSES, field: 'enableBonuses' });
 }

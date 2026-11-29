@@ -9,6 +9,7 @@ import { MULTIPLAYER_CLIENT_MESSAGE_TYPE, MULTIPLAYER_ROOM_MESSAGE_TYPE } from '
 import { TOSSUP_CLIENT_MESSAGE_TYPE, TOSSUP_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/tossup-room.js';
 import { QUESTION_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/question-room.js';
 import { ROOM_MESSAGE_TYPE } from '../../../shared/protocol/room.js';
+import attachToggleListener from '../common/attach-toggle-listener.js';
 
 /**
  * @template {typeof TossupBonusClient} TBase
@@ -785,13 +786,6 @@ function closeChatInput () {
   document.getElementById('chat-input').blur();
 }
 
-function attachToggleListener (socket, id, type, field) {
-  document.getElementById(id).addEventListener('click', function () {
-    this.blur();
-    socket.sendToServer({ type, [field]: this.checked });
-  });
-}
-
 function attachEventListeners (room, socket, client) {
   document.getElementById('buzz').addEventListener('click', function () {
     this.blur();
@@ -847,11 +841,11 @@ function attachEventListeners (room, socket, client) {
     styleSheet.textContent = room.showingOffline ? '' : '.offline { display: none; }';
   });
 
-  attachToggleListener(socket, 'toggle-controlled', MULTIPLAYER_ROOM_MESSAGE_TYPE.TOGGLE_CONTROLLED, 'controlled');
-  attachToggleListener(socket, 'toggle-lock', MULTIPLAYER_ROOM_MESSAGE_TYPE.TOGGLE_LOCK, 'lock');
-  attachToggleListener(socket, 'toggle-login-required', MULTIPLAYER_ROOM_MESSAGE_TYPE.TOGGLE_LOGIN_REQUIRED, 'loginRequired');
-  attachToggleListener(socket, 'toggle-public', MULTIPLAYER_ROOM_MESSAGE_TYPE.TOGGLE_PUBLIC, 'public');
-  attachToggleListener(socket, 'toggle-skip', QUESTION_ROOM_MESSAGE_TYPE.TOGGLE_SKIP, 'skip');
+  attachToggleListener({ socket, id: 'toggle-controlled', type: MULTIPLAYER_ROOM_MESSAGE_TYPE.TOGGLE_CONTROLLED, field: 'controlled' });
+  attachToggleListener({ socket, id: 'toggle-lock', type: MULTIPLAYER_ROOM_MESSAGE_TYPE.TOGGLE_LOCK, field: 'lock' });
+  attachToggleListener({ socket, id: 'toggle-login-required', type: MULTIPLAYER_ROOM_MESSAGE_TYPE.TOGGLE_LOGIN_REQUIRED, field: 'loginRequired' });
+  attachToggleListener({ socket, id: 'toggle-public', type: MULTIPLAYER_ROOM_MESSAGE_TYPE.TOGGLE_PUBLIC, field: 'public' });
+  attachToggleListener({ socket, id: 'toggle-skip', type: QUESTION_ROOM_MESSAGE_TYPE.TOGGLE_SKIP, field: 'skip' });
 
   document.getElementById('username').value = room.username;
   document.getElementById('username').addEventListener('change', function () {

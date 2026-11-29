@@ -7,6 +7,7 @@ import reportQuestion from '../../scripts/api/report-question.js';
 import { addSliderEventListeners, setYear } from '../year-slider.js';
 import { QUESTION_CLIENT_MESSAGE_TYPE, QUESTION_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/question-room.js';
 import Client from './Client.js';
+import attachToggleListener from './attach-toggle-listener.js';
 
 const SET_LIST = await getSetList();
 document.getElementById('set-list').innerHTML = SET_LIST.map(setName => `<option>${setName}</option>`).join('');
@@ -289,15 +290,8 @@ function attachEventListeners (room, socket) {
     toggleShowSetName(this.checked);
   });
 
-  document.getElementById('toggle-standard-only').addEventListener('click', function () {
-    this.blur();
-    socket.sendToServer({ type: QUESTION_ROOM_MESSAGE_TYPE.TOGGLE_STANDARD_ONLY, standardOnly: this.checked });
-  });
-
-  document.getElementById('toggle-timer').addEventListener('click', function () {
-    this.blur();
-    socket.sendToServer({ type: QUESTION_ROOM_MESSAGE_TYPE.TOGGLE_TIMER, timer: this.checked });
-  });
+  attachToggleListener({ socket, id: 'toggle-standard-only', type: QUESTION_ROOM_MESSAGE_TYPE.TOGGLE_STANDARD_ONLY, field: 'standardOnly' });
+  attachToggleListener({ socket, id: 'toggle-timer', type: QUESTION_ROOM_MESSAGE_TYPE.TOGGLE_TIMER, field: 'timer' });
 
   addSliderEventListeners((year, which) => {
     const type = which === 'min-year' ? QUESTION_ROOM_MESSAGE_TYPE.SET_MIN_YEAR : QUESTION_ROOM_MESSAGE_TYPE.SET_MAX_YEAR;
