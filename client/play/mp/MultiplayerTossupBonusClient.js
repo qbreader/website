@@ -820,18 +820,17 @@ function attachToggleListener (socket, id, type, field) {
   });
 }
 
-function attachOfflinePlayersListener (room) {
-  const styleSheet = document.createElement('style');
-  styleSheet.textContent = room.showingOffline ? '' : '.offline { display: none; }';
-  document.head.appendChild(styleSheet);
-  document.getElementById('toggle-offline-players').addEventListener('click', function () {
-    room.showingOffline = this.checked;
+function attachEventListeners (room, socket, client) {
+  document.getElementById('buzz').addEventListener('click', function () {
     this.blur();
-    styleSheet.textContent = room.showingOffline ? '' : '.offline { display: none; }';
+    socket.sendToServer({ type: MULTIPLAYER_ROOM_MESSAGE_TYPE.GIVE_ANSWER_LIVE_UPDATE, givenAnswer: '' });
   });
-}
 
-function attachChatListeners (socket) {
+  document.getElementById('answer-input').addEventListener('input', function () {
+    socket.sendToServer({ type: MULTIPLAYER_ROOM_MESSAGE_TYPE.GIVE_ANSWER_LIVE_UPDATE, givenAnswer: this.value });
+  });
+
+  // chat
   document.getElementById('chat').addEventListener('click', function () {
     this.blur();
     document.getElementById('chat-input-group').classList.remove('d-none');
@@ -869,20 +868,16 @@ function attachChatListeners (socket) {
       document.getElementById('chat').click();
     }
   });
-}
 
-function attachEventListeners (room, socket, client) {
-  document.getElementById('buzz').addEventListener('click', function () {
+  // offline players are hidden with a style rule
+  const styleSheet = document.createElement('style');
+  styleSheet.textContent = room.showingOffline ? '' : '.offline { display: none; }';
+  document.head.appendChild(styleSheet);
+  document.getElementById('toggle-offline-players').addEventListener('click', function () {
+    room.showingOffline = this.checked;
     this.blur();
-    socket.sendToServer({ type: MULTIPLAYER_ROOM_MESSAGE_TYPE.GIVE_ANSWER_LIVE_UPDATE, givenAnswer: '' });
+    styleSheet.textContent = room.showingOffline ? '' : '.offline { display: none; }';
   });
-
-  document.getElementById('answer-input').addEventListener('input', function () {
-    socket.sendToServer({ type: MULTIPLAYER_ROOM_MESSAGE_TYPE.GIVE_ANSWER_LIVE_UPDATE, givenAnswer: this.value });
-  });
-
-  attachChatListeners(socket);
-  attachOfflinePlayersListener(room);
 
   attachToggleListener(socket, 'toggle-controlled', MULTIPLAYER_ROOM_MESSAGE_TYPE.TOGGLE_CONTROLLED, 'controlled');
   attachToggleListener(socket, 'toggle-lock', MULTIPLAYER_ROOM_MESSAGE_TYPE.TOGGLE_LOCK, 'lock');
