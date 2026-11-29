@@ -30,7 +30,7 @@ These are the principles this codebase is built on. Work within them rather than
 
 6. **Match the house style exactly.** Lint (`semistandard`) is a hard CI gate. Beyond lint, follow the naming and ordering conventions below — consistency is valued over personal preference.
 
-7. **Verify before you claim done.** There is no automated test suite. Correctness is established by building (`npm run build`), running the server, and exercising the affected page or endpoint. Never consider a task complete on the strength of "it should work."
+7. **Verify in proportion, and report honestly.** There is no automated test suite. Lint and build every code change; run the app when it's worth the time (see Verification expectations). Say what you did and didn't verify.
 
 ## Repository Layout
 
@@ -116,7 +116,14 @@ Requirements and gotchas:
 
 ### Verification expectations
 
-Lint must pass (`npm run lint` — it auto-fixes most issues). Then actually exercise your change: load the affected page, hit the endpoint with curl, or play through the game flow you modified. For gameplay changes test both solo and multiplayer paths if the change is in `shared/`.
+Lint must pass (`npm run lint` — it auto-fixes most issues), and code changes must build (`npm run build`). Documentation-only changes need neither.
+
+Runtime testing (running the server, loading pages, driving a browser) is optional and must never block a change:
+
+- **Skip it for simple changes** such as renames, moving or inlining code, deleting dead code, and copy or style tweaks.
+- **Use it when behavior changes** in a way lint and build can't check, such as gameplay logic or a new endpoint. Keep it to the affected page, endpoint or flow; for changes in `shared/`, that may mean both solo and multiplayer.
+- **Time-box it** to a few minutes, with a timeout on every command. If it hangs, fails for environmental reasons (database, browser, ports) or needs elaborate setup, stop. Don't keep retrying or debugging the test harness.
+- **Never hold work back for it.** Finish what was asked, including any commit or push, and state what wasn't verified.
 
 ## Code Conventions
 
@@ -145,4 +152,4 @@ Lint must pass (`npm run lint` — it auto-fixes most issues). Then actually exe
 2. **Trace the layer boundary.** Route → validator → database function, or client → room message → client handler. Make your change at the correct layer.
 3. **Check `shared/` impact.** If your change touches anything in `shared/`, it affects solo play, multiplayer, and possibly the server simultaneously.
 4. **Keep diffs minimal and idiomatic.** Small files, small functions, house naming. A change that requires reformatting unrelated code is a smell.
-5. **Build, run, click through it, lint.** Then you're done — not before.
+5. **Lint and build, then test as far as the change warrants** (see Verification expectations).
