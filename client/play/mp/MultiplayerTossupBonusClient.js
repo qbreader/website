@@ -12,7 +12,7 @@ import { TOSSUP_CLIENT_MESSAGE_TYPE, TOSSUP_ROOM_MESSAGE_TYPE } from '../../../s
  * @template {typeof TossupBonusClient} TBase
  * @param {TBase} ClientClass
  */
-export const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
+const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
   constructor (room, userId, socket) {
     super(room, userId, socket);
     this.socket = socket;

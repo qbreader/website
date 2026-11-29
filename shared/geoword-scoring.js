@@ -1,5 +1,5 @@
 /** A packet's scheme is `packet.scoring`; packets without one use the default. */
-export const DEFAULT_SCORING_SCHEME = 'celerity';
+const DEFAULT_SCORING_SCHEME = 'celerity';
 
 // Celerity is 0 (or less) when the buzz came after the audio ended.
 export const SCORING_SCHEMES = {

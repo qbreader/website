@@ -5,7 +5,7 @@
 
 import { createTransport } from 'nodemailer';
 
-export const QBREADER_EMAIL_ADDRESS = 'noreply@qbreader.org';
+const QBREADER_EMAIL_ADDRESS = 'noreply@qbreader.org';
 
 const transporter = createTransport({
   host: 'smtp.mailersend.net',

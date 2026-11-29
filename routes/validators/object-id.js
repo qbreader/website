@@ -32,7 +32,7 @@ export function _id (object) {
  * @returns {{ set_id: ObjectId | null }}
  */
 // eslint-disable-next-line camelcase
-export function set_id (object, value) {
+export function set_id (object) {
   if (!object.set_id && object.setId) { object.set_id = object.setId; }
   return validateObjectId(object, 'set_id');
 }
