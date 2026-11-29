@@ -399,6 +399,9 @@ const ServerMultiplayerRoomMixin = (RoomClass) => class extends RoomClass {
     });
   }
 
+  // players can only overrule their own bonus parts in singleplayer
+  toggleBonusPart () {}
+
   toggleControlled ({ userId, username }, { controlled }) {
     if (this.settings.public) { return; }
     if (userId !== this.ownerId) { return; }

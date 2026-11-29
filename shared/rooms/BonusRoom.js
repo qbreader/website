@@ -84,12 +84,13 @@ export const BonusRoomMixin = (QuestionRoomClass) => class extends QuestionRoomC
     return true;
   }
 
-  getPartValue () {
-    return this.bonus?.values?.[this.currentPartNumber] ?? 10;
+  getPartValue (partNumber) {
+    return this.bonus?.values?.[partNumber] ?? 10;
   }
 
   giveBonusAnswer ({ userId, username }, { givenAnswer }) {
     if (typeof givenAnswer !== 'string') { return false; }
+    if (this.bonusProgress !== BONUS_PROGRESS_ENUM.READING || this.currentPartNumber < 0) { return false; }
 
     this.liveAnswer = '';
     clearInterval(this.timer.interval);
@@ -106,7 +107,8 @@ export const BonusRoomMixin = (QuestionRoomClass) => class extends QuestionRoomC
         () => this.giveBonusAnswer({ userId, username }, { givenAnswer: this.liveAnswer })
       );
     } else {
-      this.pointsPerPart.push(directive === 'accept' ? this.getPartValue() : 0);
+      // assigned by index, since the player may have already toggled this part
+      this.pointsPerPart[this.currentPartNumber] = directive === 'accept' ? this.getPartValue(this.currentPartNumber) : 0;
       this.revealNextAnswer();
       this.revealNextPart();
     }
@@ -156,7 +158,7 @@ export const BonusRoomMixin = (QuestionRoomClass) => class extends QuestionRoomC
         bonusEligibleTeamId: this.bonusEligibleTeamId,
         currentPartNumber: this.currentPartNumber,
         part: '',
-        value: this.getPartValue()
+        value: this.getPartValue(this.currentPartNumber)
       });
       const partSanitized = this.bonus.parts_sanitized?.[this.currentPartNumber] ?? '';
       this.startReadingBonusText(partSanitized, () => {
@@ -168,7 +170,7 @@ export const BonusRoomMixin = (QuestionRoomClass) => class extends QuestionRoomC
         bonusEligibleTeamId: this.bonusEligibleTeamId,
         currentPartNumber: this.currentPartNumber,
         part: this.bonus.parts[this.currentPartNumber],
-        value: this.getPartValue()
+        value: this.getPartValue(this.currentPartNumber)
       });
     }
   }
@@ -198,8 +200,7 @@ export const BonusRoomMixin = (QuestionRoomClass) => class extends QuestionRoomC
   }
 
   toggleBonusPart ({ userId, username }, { partNumber, correct }) {
-    if (typeof partNumber !== 'number') { return false; }
-    if (partNumber < 0 || partNumber >= this.bonus.parts.length) { return false; }
+    if (!Number.isInteger(partNumber) || partNumber < 0 || partNumber > this.currentPartNumber) { return false; }
     this.pointsPerPart[partNumber] = correct ? this.getPartValue(partNumber) : 0;
   }
 
