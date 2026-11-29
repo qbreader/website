@@ -2,8 +2,10 @@ import TossupBonusRoom from '../../../shared/rooms/TossupBonusRoom.js';
 import { QUESTION_TYPE_ENUM } from '../../../shared/constants.js';
 import { TOSSUP_BONUS_CLIENT_MESSAGE_TYPE } from '../../../shared/protocol/tossup-bonus-room.js';
 import SoloRoomMixin from './SoloRoomMixin.js';
+import { SoloTossupRoomMixin } from './SoloTossupRoom.js';
+import { SoloBonusRoomMixin } from './SoloBonusRoom.js';
 
-export default class SoloTossupBonusRoom extends SoloRoomMixin(TossupBonusRoom) {
+export default class SoloTossupBonusRoom extends SoloBonusRoomMixin(SoloTossupRoomMixin(SoloRoomMixin(TossupBonusRoom))) {
   constructor (name, categoryManager) {
     super(name, categoryManager, ['tossups', 'bonuses']);
 
@@ -13,23 +15,8 @@ export default class SoloTossupBonusRoom extends SoloRoomMixin(TossupBonusRoom) 
     };
   }
 
-  buzz ({ userId, username }) {
-    if (!this.settings.typeToAnswer && this.buzzes.includes(userId)) {
-      this.giveTossupAnswer({ userId, username }, { givenAnswer: this.tossup.answer_sanitized });
-      return;
-    }
-
-    super.buzz({ userId, username });
-  }
-
   startBonusAnswer ({ userId, username }) {
     if (!this.canUserAnswerBonus({ userId, username })) { return false; }
-
-    if (!this.settings.typeToAnswer) {
-      this.giveBonusAnswer({ userId, username }, { givenAnswer: this.bonus.answers_sanitized[this.currentPartNumber] });
-      return;
-    }
-
     super.startBonusAnswer({ userId, username });
   }
 

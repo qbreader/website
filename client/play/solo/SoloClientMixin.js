@@ -6,6 +6,7 @@ import { SOLO_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/solo-room.js';
 import QuestionClient from '../common/QuestionClient.js';
 
 /**
+ * Subclasses implement `updateStatDisplay`.
  * @template {typeof QuestionClient} TBase
  * @param {TBase} ClientClass
  */
@@ -22,6 +23,10 @@ const SoloClientMixin = (ClientClass) => class extends ClientClass {
       case SOLO_ROOM_MESSAGE_TYPE.TOGGLE_TYPE_TO_ANSWER: return this.toggleTypeToAnswer(data);
       default: return super.onmessage(message);
     }
+  }
+
+  clearStats () {
+    this.updateStatDisplay();
   }
 
   setMode ({ mode }) {
@@ -42,6 +47,11 @@ const SoloClientMixin = (ClientClass) => class extends ClientClass {
 
   toggleTypeToAnswer ({ typeToAnswer }) {
     document.getElementById('type-to-answer').checked = typeToAnswer;
+  }
+
+  /** @abstract */
+  updateStatDisplay () {
+    throw new Error('updateStatDisplay should be implemented in subclass');
   }
 };
 

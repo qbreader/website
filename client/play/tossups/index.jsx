@@ -14,7 +14,7 @@ const aiBot = new AIBot(room);
 aiBot.setAIBot(aiBots['average-high-school'][0]);
 aiBot.active = false;
 
-const socket = createSoloSocket({ room, ClientClass: SoloTossupClient, clientArgs: [aiBot], storage: tossupStorage });
+const socket = createSoloSocket({ room, ClientClass: SoloTossupClient, clientArgs: [aiBot, aiBots], storage: tossupStorage });
 
 addKeyboardShortcuts({ room, getQuestionIdFn: () => room.tossup._id });
 

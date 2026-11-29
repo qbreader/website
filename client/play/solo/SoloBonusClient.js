@@ -1,17 +1,31 @@
-import { MODE_ENUM } from '../../../shared/constants.js';
-import questionStats from '../../scripts/auth/question-stats.js';
 import BonusClient from '../common/BonusClient.js';
-import { BONUS_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/bonus-room.js';
 import SoloClientMixin from './SoloClientMixin.js';
+import { formatBonusStats } from './stat-lines.js';
+import { MODE_ENUM } from '../../../shared/constants.js';
+import { BONUS_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/bonus-room.js';
+import questionStats from '../../scripts/auth/question-stats.js';
 
-export default class SoloBonusClient extends SoloClientMixin(BonusClient) {
-  clearStats ({ teamId }) {
-    this.updateStatDisplay({ 0: 0, 10: 0, 20: 0, 30: 0 });
+function attachEventListeners (socket) {
+  document.getElementById('toggle-read-bonuses-like-tossups').addEventListener('click', function () {
+    this.blur();
+    socket.sendToServer({ type: BONUS_ROOM_MESSAGE_TYPE.TOGGLE_READ_BONUSES_LIKE_TOSSUPS, readBonusLikeATossup: this.checked });
+  });
+}
+
+/**
+ * Must be applied on top of `SoloClientMixin`.
+ * @template {typeof BonusClient} TBase
+ * @param {TBase} ClientClass
+ */
+export const SoloBonusClientMixin = (ClientClass) => class extends ClientClass {
+  constructor (room, userId, socket) {
+    super(room, userId, socket);
+    attachEventListeners(socket);
   }
 
-  endCurrentBonus ({ bonus, lastPartRevealed, pointsPerPart, starred, stats }) {
+  endCurrentBonus ({ bonus, lastPartRevealed, pointsPerPart, starred }) {
     super.endCurrentBonus({ bonus, starred });
-    this.updateStatDisplay(stats);
+    this.updateStatDisplay();
     if (lastPartRevealed && (this.room.mode !== MODE_ENUM.LOCAL)) {
       questionStats.recordBonus({ _id: bonus._id, pointsPerPart, multiplayer: false });
     }
@@ -19,27 +33,21 @@ export default class SoloBonusClient extends SoloClientMixin(BonusClient) {
 
   revealNextPart ({ bonusEligibleTeamId, currentPartNumber, part, value }) {
     super.revealNextPart({ bonusEligibleTeamId, currentPartNumber, part, value });
-    const room = this.room;
-    const USER_ID = this.USER_ID;
-    const input = document.getElementById(`checkbox-${currentPartNumber + 1}`);
-    input.addEventListener('click', function () {
-      room.message(USER_ID, { type: BONUS_ROOM_MESSAGE_TYPE.TOGGLE_BONUS_PART, partNumber: currentPartNumber, correct: this.checked });
+    const socket = this.socket;
+    document.getElementById(`checkbox-${currentPartNumber + 1}`).addEventListener('click', function () {
+      socket.sendToServer({ type: BONUS_ROOM_MESSAGE_TYPE.TOGGLE_BONUS_PART, partNumber: currentPartNumber, correct: this.checked });
     });
   }
 
   startNextBonus ({ bonus, packetLength }) {
-    super.startNextBonus({ packetLength, bonus });
+    super.startNextBonus({ bonus, packetLength });
     document.getElementById('next').disabled = false;
   }
+};
 
-  /**
- * Calculates the points per bonus and updates the display.
- */
-  updateStatDisplay (stats) {
-    const numBonuses = stats[0] + stats[10] + stats[20] + stats[30];
-    const points = 30 * stats[30] + 20 * stats[20] + 10 * stats[10];
-    const ppb = Math.round(100 * points / numBonuses) / 100 || 0;
-    const includePlural = (numBonuses === 1) ? '' : 'es';
-    document.getElementById('statline').textContent = `${ppb} PPB with ${numBonuses} bonus${includePlural} seen (${stats[30]}/${stats[20]}/${stats[10]}/${stats[0]}, ${points} pts)`;
+export default class SoloBonusClient extends SoloBonusClientMixin(SoloClientMixin(BonusClient)) {
+  updateStatDisplay () {
+    const teamId = this.room.players[this.USER_ID].teamId;
+    document.getElementById('statline').textContent = formatBonusStats(this.room.teams[teamId].bonusStats);
   }
 }

@@ -3,7 +3,6 @@ import QuestionClient from './QuestionClient.js';
 import audio from '../audio.js';
 import { MODE_ENUM } from '../../../shared/constants.js';
 import { TOSSUP_CLIENT_MESSAGE_TYPE, TOSSUP_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/tossup-room.js';
-import { SOLO_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/solo-room.js';
 
 /**
  * @template {typeof QuestionClient} TBase
@@ -12,7 +11,7 @@ import { SOLO_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/solo-room.js';
 export const TossupClientMixin = (ClientClass) => class extends ClientClass {
   constructor (room, userId, socket) {
     super(room, userId, socket);
-    attachEventListeners(room, socket, userId);
+    attachEventListeners(socket);
   }
 
   onmessage (message) {
@@ -113,7 +112,7 @@ export const TossupClientMixin = (ClientClass) => class extends ClientClass {
   }
 };
 
-function attachEventListeners (room, socket, userId) {
+function attachEventListeners (socket) {
   document.getElementById('buzz').addEventListener('click', function () {
     this.blur();
     socket.sendToServer({ type: TOSSUP_ROOM_MESSAGE_TYPE.BUZZ });
@@ -140,17 +139,6 @@ function attachEventListeners (room, socket, userId) {
   document.getElementById('toggle-stop-on-power').addEventListener('click', function () {
     this.blur();
     socket.sendToServer({ type: TOSSUP_ROOM_MESSAGE_TYPE.TOGGLE_STOP_ON_POWER, stopOnPower: this.checked });
-  });
-
-  // only singleplayer pages have AI mode and this button; multiplayer toggles correctness from its event log
-  document.getElementById('toggle-ai-mode')?.addEventListener('click', function () {
-    this.blur();
-    socket.sendToServer({ type: SOLO_ROOM_MESSAGE_TYPE.TOGGLE_AI_MODE, aiMode: this.checked });
-  });
-
-  document.getElementById('toggle-correct')?.addEventListener('click', function () {
-    this.blur();
-    socket.sendToServer({ type: TOSSUP_ROOM_MESSAGE_TYPE.TOGGLE_CORRECT, correct: this.textContent === 'I was right', targetUserId: userId });
   });
 }
 
