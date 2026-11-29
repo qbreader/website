@@ -6,7 +6,6 @@ import { getStarredQuestion } from './get-starred-question.js';
 import QuestionRoom from '../../../shared/rooms/QuestionRoom.js';
 
 /**
- * What every singleplayer room shares: fetching questions through the API and typing answers.
  * @template {typeof QuestionRoom} TBase
  * @param {TBase} RoomClass
  */

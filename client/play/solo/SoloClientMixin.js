@@ -40,7 +40,6 @@ function attachEventListeners (room, socket) {
 }
 
 /**
- * What every singleplayer client shares: local packets, starred questions and typing answers.
  * @template {typeof QuestionClient} TBase
  * @param {TBase} ClientClass
  */
@@ -62,7 +61,6 @@ const SoloClientMixin = (ClientClass) => class extends ClientClass {
   setMode ({ mode }) {
     document.getElementById('local-packet-settings').classList.toggle('d-none', mode !== MODE_ENUM.LOCAL);
 
-    // starred and local questions ignore the filters that only apply to database queries
     if (mode === MODE_ENUM.STARRED || mode === MODE_ENUM.LOCAL) {
       document.getElementById('difficulty-settings').classList.add('d-none');
       document.getElementById('set-settings').classList.add('d-none');
