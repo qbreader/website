@@ -90,7 +90,6 @@ export const BonusRoomMixin = (QuestionRoomClass) => class extends QuestionRoomC
 
   giveBonusAnswer ({ userId, username }, { givenAnswer }) {
     if (typeof givenAnswer !== 'string') { return false; }
-    // there is only something to answer while a part is revealed and its answer isn't
     if (this.bonusProgress !== BONUS_PROGRESS_ENUM.READING || this.currentPartNumber < 0) { return false; }
 
     this.liveAnswer = '';
@@ -201,7 +200,6 @@ export const BonusRoomMixin = (QuestionRoomClass) => class extends QuestionRoomC
   }
 
   toggleBonusPart ({ userId, username }, { partNumber, correct }) {
-    // only parts that have been revealed can be toggled
     if (!Number.isInteger(partNumber) || partNumber < 0 || partNumber > this.currentPartNumber) { return false; }
     this.pointsPerPart[partNumber] = correct ? this.getPartValue(partNumber) : 0;
   }
