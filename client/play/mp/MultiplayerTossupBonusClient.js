@@ -281,7 +281,6 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
     super.endCurrentBonus({ bonus, starred });
     if (lastPartRevealed) {
       this.room.teams[teamId] = team;
-      // a team's id is its player's id
       this.renderPlayer(teamId);
 
       if (this.TEAM_ID === teamId) {
@@ -337,9 +336,7 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
 
     this.room.players[userId] = player;
     this.renderPlayer(userId);
-    // other players' tossups heard also go up once a tossup is over
     for (const [id, tuh] of Object.entries(tuhByUserId)) {
-      // the room also remembers players who left without any activity, who aren't listed here
       const other = this.room.players[id];
       if (!other || other.tuh === tuh) { continue; }
       other.tuh = tuh;
@@ -520,10 +517,16 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
     super.pause({ paused });
   }
 
-  /** Draws a player's entry in the player list from the room state. */
   renderPlayer (userId) {
     const player = this.room.players[userId];
-    upsertPlayerItem(player, { callerId: this.USER_ID, distractionFreeMode: this.distractionFreeMode, ownerId: this.room.ownerId, socket: this.socket, isPublic: this.room.public, team: this.room.teams[player.teamId] });
+    upsertPlayerItem(player, {
+      callerId: this.USER_ID,
+      distractionFreeMode: this.distractionFreeMode,
+      ownerId: this.room.ownerId,
+      socket: this.socket,
+      isPublic: this.room.public,
+      team: this.room.teams[player.teamId]
+    });
     this.sortPlayerListGroup();
   }
 

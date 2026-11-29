@@ -166,7 +166,6 @@ export const TossupRoomMixin = (QuestionRoomClass) => class extends QuestionRoom
       directedPrompt,
       score: points,
       celerity: this.players[userId].celerity.correct.average,
-      // the updated stats, so that clients don't have to compute them
       player: this.players[userId],
       tuhByUserId: Object.fromEntries(Object.entries(this.players).map(([id, player]) => [id, player.tuh])),
       // the below fields are used to record buzzpoint data
