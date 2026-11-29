@@ -130,9 +130,17 @@ export const TossupRoomMixin = (QuestionRoomClass) => class extends QuestionRoom
 
     if (Object.keys(this.tossup || {}).length === 0) { return; }
 
-    const result = this.scoreTossup({ givenAnswer });
-    this.recordPreviousTossup(userId, result);
-    const { celerity, directive, directedPrompt, points } = result;
+    const { celerity, directive, directedPrompt, endOfQuestion, inPower, inSuperpower, points } = this.scoreTossup({ givenAnswer });
+    this.previousTossup = {
+      ...this.previousTossup,
+      celerity,
+      endOfQuestion,
+      inPower,
+      inSuperpower,
+      isCorrect: directive === 'accept',
+      tossup: this.tossup,
+      userId
+    };
 
     switch (directive) {
       case 'accept':
@@ -175,28 +183,10 @@ export const TossupRoomMixin = (QuestionRoomClass) => class extends QuestionRoom
       perQuestionCelerity: celerity
     });
 
-    this.onTossupScored({ userId, ...result });
+    this.onTossupScored({ userId, directive });
   }
 
-  /**
-   * Called after an answer to a tossup has been processed. Subclasses may override this to react to it.
-   * @param {{userId: string, directive: 'accept' | 'reject' | 'prompt'}} result
-   */
   onTossupScored (result) {}
-
-  /** Remembers how an answer was scored, so that it can be overruled later. */
-  recordPreviousTossup (userId, { celerity, directive, endOfQuestion, inPower, inSuperpower }) {
-    this.previousTossup = {
-      ...this.previousTossup,
-      celerity,
-      endOfQuestion,
-      inPower,
-      inSuperpower,
-      isCorrect: directive === 'accept',
-      tossup: this.tossup,
-      userId
-    };
-  }
 
   // The tossup as sent to clients; rooms with untrusted clients override this to omit the question and answer text
   tossupForClient () {
@@ -287,7 +277,6 @@ export const TossupRoomMixin = (QuestionRoomClass) => class extends QuestionRoom
     });
   }
 
-  /** Scores an answer against the current state of the tossup, without changing anything. */
   scoreTossup ({ givenAnswer }) {
     const celerity = this.questionSplit.slice(this.wordIndex).join(' ').length / this.tossup.question.length;
     const endOfQuestion = this.settings.stopOnPower ? this.stopOnPowerEnded : (this.wordIndex === this.questionSplit.length);
