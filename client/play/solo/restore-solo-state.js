@@ -32,7 +32,7 @@ const SETTINGS_MESSAGE_TYPES = {
 
 /**
  * Applies a singleplayer page's saved mode, query and settings to its room.
- * @returns {{startingDifficulties: number[]}} the saved difficulties, for the difficulty dropdown
+ * @returns {{startingDifficulties: number[]}} the room's difficulties (saved or default), for the difficulty dropdown
  */
 export default function restoreSoloState ({ room, socket, storage }) {
   function sendSavedFields (saved, messageTypes, extra = {}) {
@@ -42,7 +42,7 @@ export default function restoreSoloState ({ room, socket, storage }) {
     }
   }
 
-  let startingDifficulties = [];
+  let startingDifficulties = room.query.difficulties;
 
   storage.restore('mode', (savedMode) => {
     socket.sendToServer({ ...savedMode, type: QUESTION_ROOM_MESSAGE_TYPE.SET_MODE });
