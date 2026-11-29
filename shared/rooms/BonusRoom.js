@@ -84,7 +84,7 @@ export const BonusRoomMixin = (QuestionRoomClass) => class extends QuestionRoomC
     return true;
   }
 
-  getPartValue (partNumber = this.currentPartNumber) {
+  getPartValue (partNumber) {
     return this.bonus?.values?.[partNumber] ?? 10;
   }
 
@@ -109,7 +109,7 @@ export const BonusRoomMixin = (QuestionRoomClass) => class extends QuestionRoomC
       );
     } else {
       // assigned by index, since the player may have already toggled this part
-      this.pointsPerPart[this.currentPartNumber] = directive === 'accept' ? this.getPartValue() : 0;
+      this.pointsPerPart[this.currentPartNumber] = directive === 'accept' ? this.getPartValue(this.currentPartNumber) : 0;
       this.revealNextAnswer();
       this.revealNextPart();
     }
@@ -159,7 +159,7 @@ export const BonusRoomMixin = (QuestionRoomClass) => class extends QuestionRoomC
         bonusEligibleTeamId: this.bonusEligibleTeamId,
         currentPartNumber: this.currentPartNumber,
         part: '',
-        value: this.getPartValue()
+        value: this.getPartValue(this.currentPartNumber)
       });
       const partSanitized = this.bonus.parts_sanitized?.[this.currentPartNumber] ?? '';
       this.startReadingBonusText(partSanitized, () => {
@@ -171,7 +171,7 @@ export const BonusRoomMixin = (QuestionRoomClass) => class extends QuestionRoomC
         bonusEligibleTeamId: this.bonusEligibleTeamId,
         currentPartNumber: this.currentPartNumber,
         part: this.bonus.parts[this.currentPartNumber],
-        value: this.getPartValue()
+        value: this.getPartValue(this.currentPartNumber)
       });
     }
   }
