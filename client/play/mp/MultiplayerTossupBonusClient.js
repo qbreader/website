@@ -839,10 +839,8 @@ function attachEventListeners (room, socket, client) {
   document.getElementById('chat-form').addEventListener('submit', function (event) {
     event.preventDefault();
     event.stopPropagation();
-
     const message = document.getElementById('chat-input').value;
     closeChatInput();
-
     socket.sendToServer({ type: MULTIPLAYER_ROOM_MESSAGE_TYPE.CHAT, message });
   });
 
