@@ -30,18 +30,18 @@ const SETTINGS_MESSAGE_TYPES = {
   typeToAnswer: SOLO_ROOM_MESSAGE_TYPE.TOGGLE_TYPE_TO_ANSWER
 };
 
-function sendSavedFields ({ socket, saved, messageTypes, extra = {} }) {
-  for (const [field, type] of Object.entries(messageTypes)) {
-    if (saved[field] === undefined) { continue; }
-    socket.sendToServer({ ...saved, ...extra[field], type });
-  }
-}
-
 /**
  * Applies a singleplayer page's saved mode, query and settings to its room.
  * @returns {{startingDifficulties: number[]}} the saved difficulties, for the difficulty dropdown
  */
 export default function restoreSoloState ({ room, socket, storage }) {
+  function sendSavedFields (saved, messageTypes, extra = {}) {
+    for (const [field, type] of Object.entries(messageTypes)) {
+      if (saved[field] === undefined) { continue; }
+      socket.sendToServer({ ...saved, ...extra[field], type });
+    }
+  }
+
   let startingDifficulties = [];
 
   storage.restore('mode', (savedMode) => {
@@ -53,12 +53,12 @@ export default function restoreSoloState ({ room, socket, storage }) {
     room.query = savedQuery;
     const doNotFetch = { doNotFetch: true };
     const extra = { minYear: doNotFetch, maxYear: doNotFetch, packetNumbers: doNotFetch, setName: doNotFetch, standardOnly: doNotFetch };
-    sendSavedFields({ socket, saved: savedQuery, messageTypes: QUERY_MESSAGE_TYPES, extra });
+    sendSavedFields(savedQuery, QUERY_MESSAGE_TYPES, extra);
     startingDifficulties = savedQuery.difficulties;
   });
 
   storage.restore('settings', (savedSettings) => {
-    sendSavedFields({ socket, saved: savedSettings, messageTypes: SETTINGS_MESSAGE_TYPES });
+    sendSavedFields(savedSettings, SETTINGS_MESSAGE_TYPES);
   });
 
   return { startingDifficulties };
