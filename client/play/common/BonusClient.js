@@ -2,6 +2,7 @@ import addBonusGameCard from './add-bonus-game-card.js';
 import QuestionClient from './QuestionClient.js';
 import { MODE_ENUM } from '../../../shared/constants.js';
 import { BONUS_CLIENT_MESSAGE_TYPE, BONUS_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/bonus-room.js';
+import attachToggleListener from './attach-toggle-listener.js';
 
 /**
  * @template {typeof QuestionClient} TBase
@@ -146,10 +147,7 @@ function attachEventListeners (room, socket) {
     socket.sendToServer({ type: BONUS_ROOM_MESSAGE_TYPE.START_BONUS_ANSWER });
   });
 
-  document.getElementById('toggle-three-part-bonuses').addEventListener('click', function () {
-    this.blur();
-    socket.sendToServer({ type: BONUS_ROOM_MESSAGE_TYPE.TOGGLE_THREE_PART_BONUSES, threePartBonuses: this.checked });
-  });
+  attachToggleListener({ socket, id: 'toggle-three-part-bonuses', type: BONUS_ROOM_MESSAGE_TYPE.TOGGLE_THREE_PART_BONUSES, field: 'threePartBonuses' });
 
   // the multiplayer page doesn't have this switch
   document.getElementById('toggle-read-bonuses-like-tossups')?.addEventListener('click', function () {

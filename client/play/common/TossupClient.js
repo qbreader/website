@@ -4,6 +4,7 @@ import audio from '../audio.js';
 import { MODE_ENUM } from '../../../shared/constants.js';
 import { TOSSUP_CLIENT_MESSAGE_TYPE, TOSSUP_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/tossup-room.js';
 import { SOLO_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/solo-room.js';
+import attachToggleListener from './attach-toggle-listener.js';
 
 /**
  * @template {typeof QuestionClient} TBase
@@ -127,20 +128,9 @@ function attachEventListeners (room, socket, userId) {
     socket.sendToServer({ type: TOSSUP_ROOM_MESSAGE_TYPE.PAUSE, pausedTime });
   });
 
-  document.getElementById('toggle-powermark-only').addEventListener('click', function () {
-    this.blur();
-    socket.sendToServer({ type: TOSSUP_ROOM_MESSAGE_TYPE.TOGGLE_POWERMARK_ONLY, powermarkOnly: this.checked });
-  });
-
-  document.getElementById('toggle-rebuzz').addEventListener('click', function () {
-    this.blur();
-    socket.sendToServer({ type: TOSSUP_ROOM_MESSAGE_TYPE.TOGGLE_REBUZZ, rebuzz: this.checked });
-  });
-
-  document.getElementById('toggle-stop-on-power').addEventListener('click', function () {
-    this.blur();
-    socket.sendToServer({ type: TOSSUP_ROOM_MESSAGE_TYPE.TOGGLE_STOP_ON_POWER, stopOnPower: this.checked });
-  });
+  attachToggleListener({ socket, id: 'toggle-powermark-only', type: TOSSUP_ROOM_MESSAGE_TYPE.TOGGLE_POWERMARK_ONLY, field: 'powermarkOnly' });
+  attachToggleListener({ socket, id: 'toggle-rebuzz', type: TOSSUP_ROOM_MESSAGE_TYPE.TOGGLE_REBUZZ, field: 'rebuzz' });
+  attachToggleListener({ socket, id: 'toggle-stop-on-power', type: TOSSUP_ROOM_MESSAGE_TYPE.TOGGLE_STOP_ON_POWER, field: 'stopOnPower' });
 
   // only singleplayer pages have AI mode and this button; multiplayer toggles correctness from its event log
   document.getElementById('toggle-ai-mode')?.addEventListener('click', function () {
