@@ -1,3 +1,8 @@
+/*
+ * Naming convention for the message types in this folder:
+ * - `*_ROOM_MESSAGE_TYPE`: messages a client sends to a room. A room may send the same type back to announce the change.
+ * - `*_CLIENT_MESSAGE_TYPE`: messages only a room sends.
+ */
 export const CLIENT_MESSAGE_TYPE = Object.freeze({
   LEAVE: 'leave',
   TIMER_UPDATE: 'timer-update'

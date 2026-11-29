@@ -2,6 +2,7 @@ import { MODE_ENUM } from '../../../shared/constants.js';
 import questionStats from '../../scripts/auth/question-stats.js';
 import BonusClient from '../common/BonusClient.js';
 import { SOLO_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/solo-room.js';
+import { BONUS_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/bonus-room.js';
 
 export default class SoloBonusClient extends BonusClient {
   onmessage (message) {
@@ -30,7 +31,7 @@ export default class SoloBonusClient extends BonusClient {
     const USER_ID = this.USER_ID;
     const input = document.getElementById(`checkbox-${currentPartNumber + 1}`);
     input.addEventListener('click', function () {
-      room.message(USER_ID, { type: 'toggle-bonus-part', partNumber: currentPartNumber, correct: this.checked });
+      room.message(USER_ID, { type: BONUS_ROOM_MESSAGE_TYPE.TOGGLE_BONUS_PART, partNumber: currentPartNumber, correct: this.checked });
     });
   }
 

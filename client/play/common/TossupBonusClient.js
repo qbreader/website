@@ -1,7 +1,7 @@
 import { BonusClientMixin } from './BonusClient.js';
 import { TossupClientMixin } from './TossupClient.js';
 import QuestionClient from './QuestionClient.js';
-import { TOSSUP_BONUS_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/tossup-bonus-room.js';
+import { TOSSUP_BONUS_CLIENT_MESSAGE_TYPE, TOSSUP_BONUS_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/tossup-bonus-room.js';
 
 export default class TossupBonusClient extends BonusClientMixin(TossupClientMixin(QuestionClient)) {
   constructor (room, userId, socket) {
@@ -13,7 +13,7 @@ export default class TossupBonusClient extends BonusClientMixin(TossupClientMixi
   onmessage (message) {
     const data = JSON.parse(message);
     switch (data.type) {
-      case TOSSUP_BONUS_ROOM_MESSAGE_TYPE.SET_BONUS_ELIGIBLE_TEAM_ID: return this.setBonusEligibleTeamId(data);
+      case TOSSUP_BONUS_CLIENT_MESSAGE_TYPE.SET_BONUS_ELIGIBLE_TEAM_ID: return this.setBonusEligibleTeamId(data);
       case TOSSUP_BONUS_ROOM_MESSAGE_TYPE.TOGGLE_ENABLE_BONUSES: return this.toggleEnableBonuses(data);
       default: return super.onmessage(message);
     }

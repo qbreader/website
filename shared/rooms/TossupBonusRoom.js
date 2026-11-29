@@ -4,7 +4,7 @@ import { TossupRoomMixin } from './TossupRoom.js';
 import QuestionRoom from './QuestionRoom.js';
 import { QUESTION_ROOM_MESSAGE_TYPE } from '../protocol/question-room.js';
 import { BONUS_ROOM_MESSAGE_TYPE } from '../protocol/bonus-room.js';
-import { TOSSUP_BONUS_ROOM_MESSAGE_TYPE } from '../protocol/tossup-bonus-room.js';
+import { TOSSUP_BONUS_CLIENT_MESSAGE_TYPE, TOSSUP_BONUS_ROOM_MESSAGE_TYPE } from '../protocol/tossup-bonus-room.js';
 
 export default class TossupBonusRoom extends BonusRoomMixin(TossupRoomMixin(QuestionRoom)) {
   constructor (name, categoryManager, supportedQuestionTypes = ['tossups', 'bonuses']) {
@@ -56,7 +56,7 @@ export default class TossupBonusRoom extends BonusRoomMixin(TossupRoomMixin(Ques
     if (directive === 'accept') {
       const teamId = this.players[userId].teamId;
       this.bonusEligibleTeamId = teamId;
-      this.emitMessage({ type: TOSSUP_BONUS_ROOM_MESSAGE_TYPE.SET_BONUS_ELIGIBLE_TEAM_ID, teamId });
+      this.emitMessage({ type: TOSSUP_BONUS_CLIENT_MESSAGE_TYPE.SET_BONUS_ELIGIBLE_TEAM_ID, teamId });
     }
   }
 

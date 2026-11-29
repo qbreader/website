@@ -21,6 +21,7 @@ export const MULTIPLAYER_ROOM_MESSAGE_TYPE = Object.freeze({
   CHAT: 'chat',
   CHAT_LIVE_UPDATE: 'chat-live-update',
   GIVE_ANSWER_LIVE_UPDATE: 'give-answer-live-update',
+  PING: 'ping',
   TOGGLE_CONTROLLED: 'toggle-controlled',
   TOGGLE_LOCK: 'toggle-lock',
   TOGGLE_LOGIN_REQUIRED: 'toggle-login-required',

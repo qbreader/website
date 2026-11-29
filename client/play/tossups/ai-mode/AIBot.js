@@ -1,4 +1,6 @@
 import Player from '../../../../shared/Player.js';
+import { QUESTION_ROOM_MESSAGE_TYPE } from '../../../../shared/protocol/question-room.js';
+import { TOSSUP_CLIENT_MESSAGE_TYPE, TOSSUP_ROOM_MESSAGE_TYPE } from '../../../../shared/protocol/tossup-room.js';
 
 export default class AIBot {
   constructor (room, name = 'ai-bot') {
@@ -18,8 +20,8 @@ export default class AIBot {
   onmessage (message) {
     const data = JSON.parse(message);
     switch (data.type) {
-      case 'start-next-tossup': return this.next(data);
-      case 'update-question': return this.updateQuestion(data);
+      case TOSSUP_CLIENT_MESSAGE_TYPE.START_NEXT_TOSSUP: return this.next(data);
+      case TOSSUP_CLIENT_MESSAGE_TYPE.UPDATE_QUESTION: return this.updateQuestion(data);
     }
   }
 
@@ -43,9 +45,9 @@ export default class AIBot {
     // otherwise the server will not process things correctly
     setTimeout(
       () => {
-        this.socket.sendToServer({ type: 'buzz' });
+        this.socket.sendToServer({ type: TOSSUP_ROOM_MESSAGE_TYPE.BUZZ });
         setTimeout(
-          () => this.socket.sendToServer({ type: 'give-answer', givenAnswer: correct ? this.tossup.answer_sanitized : '' }),
+          () => this.socket.sendToServer({ type: QUESTION_ROOM_MESSAGE_TYPE.GIVE_ANSWER, givenAnswer: correct ? this.tossup.answer_sanitized : '' }),
           1000
         );
       }, 50
