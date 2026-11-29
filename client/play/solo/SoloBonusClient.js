@@ -1,18 +1,10 @@
 import { MODE_ENUM } from '../../../shared/constants.js';
 import questionStats from '../../scripts/auth/question-stats.js';
 import BonusClient from '../common/BonusClient.js';
-import { SOLO_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/solo-room.js';
 import { BONUS_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/bonus-room.js';
+import SoloClientMixin from './SoloClientMixin.js';
 
-export default class SoloBonusClient extends BonusClient {
-  onmessage (message) {
-    const data = JSON.parse(message);
-    switch (data.type) {
-      case SOLO_ROOM_MESSAGE_TYPE.TOGGLE_TYPE_TO_ANSWER: return this.toggleTypeToAnswer(data);
-      default: return super.onmessage(message);
-    }
-  }
-
+export default class SoloBonusClient extends SoloClientMixin(BonusClient) {
   clearStats ({ teamId }) {
     this.updateStatDisplay({ 0: 0, 10: 0, 20: 0, 30: 0 });
   }
@@ -35,39 +27,9 @@ export default class SoloBonusClient extends BonusClient {
     });
   }
 
-  setMode ({ mode }) {
-    switch (mode) {
-      case MODE_ENUM.SET_NAME:
-        document.getElementById('local-packet-settings').classList.add('d-none');
-        break;
-      case MODE_ENUM.RANDOM:
-        document.getElementById('local-packet-settings').classList.add('d-none');
-        break;
-      case MODE_ENUM.STARRED:
-        document.getElementById('difficulty-settings').classList.add('d-none');
-        document.getElementById('local-packet-settings').classList.add('d-none');
-        document.getElementById('set-settings').classList.add('d-none');
-        document.getElementById('toggle-standard-only').disabled = true;
-        document.getElementById('toggle-three-part-bonuses').disabled = true;
-        break;
-      case MODE_ENUM.LOCAL:
-        document.getElementById('difficulty-settings').classList.add('d-none');
-        document.getElementById('local-packet-settings').classList.remove('d-none');
-        document.getElementById('set-settings').classList.add('d-none');
-        document.getElementById('toggle-standard-only').disabled = true;
-        document.getElementById('toggle-three-part-bonuses').disabled = true;
-        break;
-    }
-    super.setMode({ mode });
-  }
-
   startNextBonus ({ bonus, packetLength }) {
     super.startNextBonus({ packetLength, bonus });
     document.getElementById('next').disabled = false;
-  }
-
-  toggleTypeToAnswer ({ typeToAnswer }) {
-    document.getElementById('type-to-answer').checked = typeToAnswer;
   }
 
   /**

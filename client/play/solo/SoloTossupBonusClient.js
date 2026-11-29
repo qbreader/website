@@ -3,22 +3,9 @@ import { BONUS_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/bonus-room.js'
 import formatCelerity from '../../scripts/utilities/format-celerity.js';
 import questionStats from '../../scripts/auth/question-stats.js';
 import TossupBonusClient from '../common/TossupBonusClient.js';
-import { SOLO_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/solo-room.js';
+import SoloClientMixin from './SoloClientMixin.js';
 
-export default class SoloTossupBonusClient extends TossupBonusClient {
-  constructor (room, userId, socket) {
-    super(room, userId, socket);
-    this.socket = socket;
-  }
-
-  onmessage (message) {
-    const data = JSON.parse(message);
-    switch (data.type) {
-      case SOLO_ROOM_MESSAGE_TYPE.TOGGLE_TYPE_TO_ANSWER: return this.toggleTypeToAnswer(data);
-      default: return super.onmessage(message);
-    }
-  }
-
+export default class SoloTossupBonusClient extends SoloClientMixin(TossupBonusClient) {
   buzz ({ userId }) {
     if (userId !== this.USER_ID) { return; }
 
@@ -102,30 +89,6 @@ export default class SoloTossupBonusClient extends TossupBonusClient {
     document.getElementById('toggle-correct').textContent = previous.isCorrect ? 'I was wrong' : 'I was right';
   }
 
-  setMode ({ mode }) {
-    switch (mode) {
-      case MODE_ENUM.SET_NAME:
-        document.getElementById('local-packet-settings').classList.add('d-none');
-        break;
-      case MODE_ENUM.RANDOM:
-        document.getElementById('local-packet-settings').classList.add('d-none');
-        break;
-      case MODE_ENUM.STARRED:
-        document.getElementById('difficulty-settings').classList.add('d-none');
-        document.getElementById('local-packet-settings').classList.add('d-none');
-        document.getElementById('set-settings').classList.add('d-none');
-        this.disableQueryToggles();
-        break;
-      case MODE_ENUM.LOCAL:
-        document.getElementById('difficulty-settings').classList.add('d-none');
-        document.getElementById('local-packet-settings').classList.remove('d-none');
-        document.getElementById('set-settings').classList.add('d-none');
-        this.disableQueryToggles();
-        break;
-    }
-    super.setMode({ mode });
-  }
-
   startNextBonus ({ bonus, packetLength }) {
     super.startNextBonus({ bonus, packetLength });
     this.resetAnswerInput();
@@ -154,10 +117,6 @@ export default class SoloTossupBonusClient extends TossupBonusClient {
     document.getElementById('toggle-read-bonuses-like-tossups').checked = readBonusLikeATossup;
   }
 
-  toggleTypeToAnswer ({ typeToAnswer }) {
-    document.getElementById('type-to-answer').checked = typeToAnswer;
-  }
-
   /**
    * Renders both stat lines from the room state: tossups for the player, bonuses for their team.
    */
@@ -178,15 +137,6 @@ export default class SoloTossupBonusClient extends TossupBonusClient {
 
     // disable clear stats button if no stats
     document.getElementById('clear-stats').disabled = (tuh === 0 && numBonuses === 0);
-  }
-
-  /**
-   * Starred and local questions ignore the filters that only apply to database queries.
-   */
-  disableQueryToggles () {
-    document.getElementById('toggle-powermark-only').disabled = true;
-    document.getElementById('toggle-standard-only').disabled = true;
-    document.getElementById('toggle-three-part-bonuses').disabled = true;
   }
 
   resetAnswerInput () {

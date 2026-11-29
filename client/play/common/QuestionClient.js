@@ -7,7 +7,6 @@ import reportQuestion from '../../scripts/api/report-question.js';
 import { addSliderEventListeners, setYear } from '../year-slider.js';
 import { QUESTION_CLIENT_MESSAGE_TYPE, QUESTION_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/question-room.js';
 import Client from './Client.js';
-import { SOLO_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/solo-room.js';
 
 const SET_LIST = await getSetList();
 document.getElementById('set-list').innerHTML = SET_LIST.map(setName => `<option>${setName}</option>`).join('');
@@ -222,23 +221,6 @@ account.getUsername().then(username => {
   }
 });
 
-function uploadLocalPacket (file, room, socket) {
-  const reader = new window.FileReader();
-  reader.onload = function (e) {
-    try {
-      const packet = JSON.parse(e.target.result);
-      if (!room.supportedQuestionTypes.every(type => Array.isArray(packet[type]))) {
-        window.alert(`The packet must contain ${room.supportedQuestionTypes.join(' and ')}`);
-        return;
-      }
-      socket.sendToServer({ type: QUESTION_ROOM_MESSAGE_TYPE.UPLOAD_LOCAL_PACKET, packet, filename: file.name });
-    } catch (error) {
-      window.alert('Invalid packet format');
-    }
-  };
-  reader.readAsText(file);
-}
-
 function attachEventListeners (room, socket) {
   document.getElementById('answer-form').addEventListener('submit', function (event) {
     event.preventDefault();
@@ -285,22 +267,6 @@ function attachEventListeners (room, socket) {
 
   document.getElementById('set-name').addEventListener('change', function () {
     socket.sendToServer({ type: QUESTION_ROOM_MESSAGE_TYPE.SET_SET_NAME, setName: this.value.trim() });
-  });
-
-  // only singleplayer pages have local packets, randomize order and type to answer
-  document.getElementById('local-packet-input')?.addEventListener('change', function () {
-    const file = this.files[0];
-    if (file) { uploadLocalPacket(file, room, socket); }
-  });
-
-  document.getElementById('toggle-randomize-order')?.addEventListener('click', function () {
-    this.blur();
-    socket.sendToServer({ type: QUESTION_ROOM_MESSAGE_TYPE.TOGGLE_RANDOMIZE_ORDER, randomizeOrder: this.checked });
-  });
-
-  document.getElementById('type-to-answer')?.addEventListener('click', function () {
-    this.blur();
-    socket.sendToServer({ type: SOLO_ROOM_MESSAGE_TYPE.TOGGLE_TYPE_TO_ANSWER, typeToAnswer: this.checked });
   });
 
   document.getElementById('toggle-settings').addEventListener('click', function () {

@@ -5,8 +5,9 @@ import upsertPlayerItem from '../common/upsert-player-item.js';
 import TossupClient from '../common/TossupClient.js';
 import { SOLO_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/solo-room.js';
 import aiBots from '../tossups/ai-mode/ai-bots.js';
+import SoloClientMixin from './SoloClientMixin.js';
 
-export default class SoloTossupClient extends TossupClient {
+export default class SoloTossupClient extends SoloClientMixin(TossupClient) {
   constructor (room, userId, socket, aiBot) {
     super(room, userId, socket);
     this.aiBot = aiBot;
@@ -17,7 +18,6 @@ export default class SoloTossupClient extends TossupClient {
     const data = JSON.parse(message);
     switch (data.type) {
       case SOLO_ROOM_MESSAGE_TYPE.TOGGLE_AI_MODE: return this.toggleAiMode(data);
-      case SOLO_ROOM_MESSAGE_TYPE.TOGGLE_TYPE_TO_ANSWER: return this.toggleTypeToAnswer(data);
       default: return super.onmessage(message);
     }
   }
@@ -112,36 +112,6 @@ export default class SoloTossupClient extends TossupClient {
 
   // the only player who can leave is the AI bot, and toggleAiMode already updates the page
   leave () {}
-
-  setMode ({ mode }) {
-    switch (mode) {
-      case MODE_ENUM.SET_NAME:
-        document.getElementById('local-packet-settings').classList.add('d-none');
-        break;
-      case MODE_ENUM.RANDOM:
-        document.getElementById('local-packet-settings').classList.add('d-none');
-        break;
-      case MODE_ENUM.STARRED:
-        document.getElementById('difficulty-settings').classList.add('d-none');
-        document.getElementById('local-packet-settings').classList.add('d-none');
-        document.getElementById('set-settings').classList.add('d-none');
-        document.getElementById('toggle-powermark-only').disabled = true;
-        document.getElementById('toggle-standard-only').disabled = true;
-        break;
-      case MODE_ENUM.LOCAL:
-        document.getElementById('difficulty-settings').classList.add('d-none');
-        document.getElementById('local-packet-settings').classList.remove('d-none');
-        document.getElementById('set-settings').classList.add('d-none');
-        document.getElementById('toggle-powermark-only').disabled = true;
-        document.getElementById('toggle-standard-only').disabled = true;
-        break;
-    }
-    super.setMode({ mode });
-  }
-
-  toggleTypeToAnswer ({ typeToAnswer }) {
-    document.getElementById('type-to-answer').checked = typeToAnswer;
-  }
 
   /**
    * Updates the displayed stat line.
