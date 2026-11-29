@@ -143,8 +143,6 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
     tossupProgress,
     userId
   }) {
-    this.room.bonusEligibleTeamId = bonusEligibleTeamId;
-    this.room.isPermanent = isPermanent;
     this.room.isVerified = isVerified;
     this.room.public = settings.public;
     this.room.ownerId = ownerId;
