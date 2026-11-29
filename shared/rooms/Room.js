@@ -27,8 +27,9 @@ export default class Room {
   }
 
   clearStats ({ userId }) {
-    this.players[userId].clearStats();
-    this.emitMessage({ type: ROOM_MESSAGE_TYPE.CLEAR_STATS, userId });
+    const player = this.players[userId];
+    player.clearStats();
+    this.emitMessage({ type: ROOM_MESSAGE_TYPE.CLEAR_STATS, userId, player, team: this.teams[player.teamId] });
   }
 
   /**
