@@ -4,11 +4,13 @@ import questionStats from '../../scripts/auth/question-stats.js';
 import upsertPlayerItem from '../common/upsert-player-item.js';
 import TossupClient from '../common/TossupClient.js';
 import { SOLO_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/solo-room.js';
+import aiBots from '../tossups/ai-mode/ai-bots.js';
 
 export default class SoloTossupClient extends TossupClient {
   constructor (room, userId, socket, aiBot) {
     super(room, userId, socket);
     this.aiBot = aiBot;
+    attachEventListeners(aiBot);
   }
 
   onmessage (message) {
@@ -153,4 +155,12 @@ export default class SoloTossupClient extends TossupClient {
     // disable clear stats button if no stats
     document.getElementById('clear-stats').disabled = (tuh === 0);
   }
+}
+
+function attachEventListeners (aiBot) {
+  document.getElementById('choose-ai').addEventListener('change', function () {
+    const prefix = 'ai-choice-';
+    const choice = this.querySelector('input:checked').id.slice(prefix.length);
+    aiBot.setAIBot(aiBots[choice][0]);
+  });
 }
