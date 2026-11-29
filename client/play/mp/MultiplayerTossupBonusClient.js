@@ -812,7 +812,6 @@ function closeChatInput () {
   document.getElementById('chat-input').blur();
 }
 
-// listeners for the switches whose value is sent to the room as it is
 function attachToggleListener (socket, id, type, field) {
   document.getElementById(id).addEventListener('click', function () {
     this.blur();
@@ -830,7 +829,6 @@ function attachEventListeners (room, socket, client) {
     socket.sendToServer({ type: MULTIPLAYER_ROOM_MESSAGE_TYPE.GIVE_ANSWER_LIVE_UPDATE, givenAnswer: this.value });
   });
 
-  // chat
   document.getElementById('chat').addEventListener('click', function () {
     this.blur();
     document.getElementById('chat-input-group').classList.remove('d-none');
@@ -869,7 +867,6 @@ function attachEventListeners (room, socket, client) {
     }
   });
 
-  // offline players are hidden with a style rule
   const styleSheet = document.createElement('style');
   styleSheet.textContent = room.showingOffline ? '' : '.offline { display: none; }';
   document.head.appendChild(styleSheet);
@@ -883,7 +880,6 @@ function attachEventListeners (room, socket, client) {
   attachToggleListener(socket, 'toggle-lock', MULTIPLAYER_ROOM_MESSAGE_TYPE.TOGGLE_LOCK, 'lock');
   attachToggleListener(socket, 'toggle-login-required', MULTIPLAYER_ROOM_MESSAGE_TYPE.TOGGLE_LOGIN_REQUIRED, 'loginRequired');
   attachToggleListener(socket, 'toggle-public', MULTIPLAYER_ROOM_MESSAGE_TYPE.TOGGLE_PUBLIC, 'public');
-  // singleplayer pages don't have this switch
   attachToggleListener(socket, 'toggle-skip', QUESTION_ROOM_MESSAGE_TYPE.TOGGLE_SKIP, 'skip');
 
   document.getElementById('username').value = room.username;
