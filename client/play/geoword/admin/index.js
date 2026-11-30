@@ -1,3 +1,4 @@
+import exportBuzzpoints from './export-buzzpoints.js';
 import { titleCase } from '../../../../shared/string-utils.js';
 
 const TOOL_GROUPS = [
@@ -67,6 +68,38 @@ function createPublishControl (packetName, hidden) {
   control.append(status, button);
   return control;
 }
+
+/**
+ * @param {string} setName
+ * @returns {HTMLButtonElement} a button that downloads the set's buzzpoints
+ */
+function createExportButton (setName) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'btn btn-sm btn-outline-primary';
+  button.innerHTML = '<i class="bi bi-download" aria-hidden="true"></i> ';
+  button.append(setName);
+
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    try {
+      if (!await exportBuzzpoints(setName)) { window.alert(`${setName} has no buzzes yet.`); }
+    } catch (error) {
+      console.error(error);
+      window.alert('Something went wrong. Please try again.');
+    }
+    button.disabled = false;
+  });
+
+  return button;
+}
+
+fetch('/api/geoword/admin/set-list')
+  .then(response => response.json())
+  .then(({ setList }) => {
+    document.getElementById('set-list').append(...setList.map(({ name }) => createExportButton(name)));
+    document.getElementById('export-section').classList.toggle('d-none', setList.length === 0);
+  });
 
 fetch('/api/geoword/admin/packet-list')
   .then(response => response.json())
