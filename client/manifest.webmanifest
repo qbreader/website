@@ -26,12 +26,8 @@
   ],
   "shortcuts": [
     {
-      "name": "Tossups",
-      "url": "/play/tossups/"
-    },
-    {
-      "name": "Bonuses",
-      "url": "/play/bonuses/"
+      "name": "Singleplayer",
+      "url": "/play/"
     },
     {
       "name": "Multiplayer",
