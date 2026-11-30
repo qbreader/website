@@ -162,6 +162,7 @@ export default class QuestionRoom extends Room {
             if (this.query.packetNumbers.length === 0) {
               return this.emitMessage({ type: QUESTION_CLIENT_MESSAGE_TYPE.END_OF_SET });
             }
+            // the packet is shared by all question types, so every type restarts at the top of the next packet
             this.resetQuestionIndex();
             await this.loadCurrentPacket();
           }
@@ -242,13 +243,10 @@ export default class QuestionRoom extends Room {
     return this.supportedQuestionTypes.some(s => this.packet[s]?.length > 0);
   }
 
-  /** Fetches the first of the remaining packet numbers. */
   async loadCurrentPacket () {
-    const [packetNumber] = this.query.packetNumbers;
-    this.packet = await this.getPacket({ setName: this.query.setName, packetNumber });
+    this.packet = await this.getPacket({ setName: this.query.setName, packetNumber: this.query.packetNumbers[0] });
   }
 
-  /** Starts every question type from the top, since they all share one packet. */
   resetQuestionIndex () {
     for (const s of this.supportedQuestionTypes) { this.questionIndex[s] = 0; }
   }
