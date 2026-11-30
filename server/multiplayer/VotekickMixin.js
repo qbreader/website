@@ -60,7 +60,6 @@ const VotekickMixin = (RoomClass) => class extends RoomClass {
       this.kickedUserList.set(targetId, Date.now());
       this.votekickList = this.votekickList.filter(vk => !vk.exists(targetId));
     } else {
-      this.kickedUserList.set(targetId, Date.now());
       this.emitMessage({ type: MULTIPLAYER_CLIENT_MESSAGE_TYPE.INITIATED_VK, targetUsername, threshold });
     }
   }
