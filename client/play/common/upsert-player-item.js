@@ -31,7 +31,6 @@ export default function upsertPlayerItem (player, multiplayerOptions = {}) {
     return;
   }
 
-  // escaped copies for the HTML below; the player itself must stay unchanged, since it is drawn more than once
   const userId = escapeHTML(player.userId);
   const username = escapeHTML(player.username);
   const { superpowers = 0, powers = 0, tens = 0, negs = 0, tuh = 0, points = 0, online } = player;

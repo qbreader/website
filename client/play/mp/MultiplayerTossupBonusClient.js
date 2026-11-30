@@ -77,17 +77,19 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
   chat ({ message, userId, username }, live = false) {
     if (this.room.muteList.includes(userId)) { return; }
 
-    // the entry for the message being typed, if one has been shown
-    const liveSpan = document.getElementById('live-chat-' + userId);
-
     if (!live && message === '') {
-      liveSpan?.parentElement.remove();
+      document.getElementById('live-chat-' + userId)?.parentElement.remove();
       return;
     }
 
-    if (liveSpan) {
-      liveSpan.textContent = message;
-      if (!live) { finishChatMessage(liveSpan); }
+    if (!live && message && document.getElementById('live-chat-' + userId)) {
+      document.getElementById('live-chat-' + userId).className = '';
+      document.getElementById('live-chat-' + userId).id = '';
+      return;
+    }
+
+    if (document.getElementById('live-chat-' + userId)) {
+      document.getElementById('live-chat-' + userId).textContent = message;
       return;
     }
 
@@ -95,8 +97,10 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
     b.textContent = username;
 
     const span = document.createElement('span');
-    span.classList.add('text-muted');
-    span.id = 'live-chat-' + userId;
+    if (live) {
+      span.classList.add('text-muted');
+      span.id = 'live-chat-' + userId;
+    }
     span.textContent = message;
 
     const li = document.createElement('li');
@@ -106,7 +110,6 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
     li.classList.add('chat-message');
     li.classList.toggle('d-none', this.distractionFreeMode);
     document.getElementById('room-history').prepend(li);
-    if (!live) { finishChatMessage(span); }
   }
 
   clearStats ({ userId, player, team }) {
@@ -142,7 +145,6 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
     tossupProgress,
     userId
   }) {
-    // otherwise a player joining during a bonus is offered the answer box when another team answers
     this.bonusEligibleTeamId = bonusEligibleTeamId;
     this.room.isVerified = isVerified;
     this.room.public = settings.public;
@@ -779,12 +781,6 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
     }
   }
 };
-
-// a sent message is no longer updated by what its author types next
-function finishChatMessage (span) {
-  span.className = '';
-  span.id = '';
-}
 
 function closeChatInput () {
   document.getElementById('chat-input').value = '';
