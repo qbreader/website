@@ -1,0 +1,41 @@
+{
+  "id": "/",
+  "name": "QBReader",
+  "description": "Practice quizbowl tossups and bonuses alone or in multiplayer rooms, and search a database of real tournament questions.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#dfebfb",
+  "icons": [
+    {
+      "src": "https://qbreader.github.io/website/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://qbreader.github.io/website/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "https://qbreader.github.io/website/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Singleplayer",
+      "url": "/play/"
+    },
+    {
+      "name": "Multiplayer",
+      "url": "/play/mp/"
+    },
+    {
+      "name": "Database",
+      "url": "/db/"
+    }
+  ]
+}
