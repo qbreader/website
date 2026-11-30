@@ -1,10 +1,10 @@
 import ServerPlayer from './ServerPlayer.js';
-import Votekick from './VoteKick.js';
 import { HEADER, ENDC, OKCYAN, OKBLUE } from '../bcolors.js';
 import isAppropriateString from '../moderation/is-appropriate-string.js';
 import { BONUS_PROGRESS_ENUM, MODE_ENUM, QUESTION_TYPE_ENUM, TOSSUP_PROGRESS_ENUM } from '../../shared/constants.js';
 import insertTokensIntoHTML from '../../shared/insert-tokens-into-html.js';
 import RateLimit from '../RateLimit.js';
+import { BAN_DURATION } from './constants.js';
 import { MULTIPLAYER_CLIENT_MESSAGE_TYPE, MULTIPLAYER_ROOM_MESSAGE_TYPE } from '../../shared/protocol/multiplayer-room.js';
 import { TOSSUP_CLIENT_MESSAGE_TYPE } from '../../shared/protocol/tossup-room.js';
 import { BONUS_CLIENT_MESSAGE_TYPE } from '../../shared/protocol/bonus-room.js';
@@ -20,8 +20,6 @@ import getNumPackets from '../../database/qbreader/get-num-packets.js';
 
 import checkAnswer from 'qb-answer-checker';
 import Team from '../../shared/Team.js';
-
-const BAN_DURATION = 1000 * 60 * 30; // 30 minutes
 
 /**
  * @template {typeof TossupBonusRoom} TBase
@@ -49,8 +47,6 @@ const ServerMultiplayerRoomMixin = (RoomClass) => class extends RoomClass {
     this.isVerified = isVerified;
     this.bannedUserList = new Map();
     this.kickedUserList = new Map();
-    this.votekickList = [];
-    this.lastVotekickTime = {};
 
     this.rateLimiter = new RateLimit(50, 1000);
     this.rateLimitExceeded = new Set();
@@ -77,8 +73,6 @@ const ServerMultiplayerRoomMixin = (RoomClass) => class extends RoomClass {
       case MULTIPLAYER_ROOM_MESSAGE_TYPE.TOGGLE_LOGIN_REQUIRED: return this.toggleLoginRequired({ userId, username }, message);
       case MULTIPLAYER_ROOM_MESSAGE_TYPE.TOGGLE_MUTE: return this.toggleMute({ userId, username }, message);
       case MULTIPLAYER_ROOM_MESSAGE_TYPE.TOGGLE_PUBLIC: return this.togglePublic({ userId, username }, message);
-      case MULTIPLAYER_ROOM_MESSAGE_TYPE.VOTEKICK_INIT: return this.votekickInit({ userId, username }, message);
-      case MULTIPLAYER_ROOM_MESSAGE_TYPE.VOTEKICK_VOTE: return this.votekickVote({ userId, username }, message);
       // returned so that errors reach the caller instead of going unhandled
       default: return super.message({ userId, username }, message);
     }
@@ -269,8 +263,6 @@ const ServerMultiplayerRoomMixin = (RoomClass) => class extends RoomClass {
         this.kickedUserList.delete(userId);
       }
     });
-
-    this.votekickList = this.votekickList.filter(votekick => now - votekick.createdAt <= BAN_DURATION);
   }
 
   closeConnection ({ userId, username }) {
@@ -475,82 +467,6 @@ const ServerMultiplayerRoomMixin = (RoomClass) => class extends RoomClass {
   toggleTimer ({ userId, username }, { timer }) {
     if (this.settings.public || !this.allowed(userId)) { return; }
     super.toggleTimer({ userId, username }, { timer });
-  }
-
-  votekickInit ({ userId }, { targetId }) {
-    if (this.players[userId].tens === 0 && this.players[userId].powers === 0) { return; }
-    if (!this.players[targetId]) { return; }
-    const targetUsername = this.players[targetId].username;
-
-    const currentTime = Date.now();
-    if (this.lastVotekickTime[userId] && (currentTime - this.lastVotekickTime[userId] < 90000)) {
-      return;
-    }
-
-    for (const votekick of this.votekickList) {
-      if (votekick.exists(targetId)) { return; }
-    }
-    let activePlayers = 0;
-    Object.keys(this.players).forEach(playerId => {
-      if (this.players[playerId].online) {
-        activePlayers += 1;
-      }
-    });
-
-    const threshold = Math.max(Math.floor(activePlayers * 3 / 4), 2);
-    this.lastVotekickTime[userId] = currentTime;
-    const votekick = new Votekick(targetId, threshold, []);
-    votekick.vote(userId);
-    this.votekickList.push(votekick);
-    if (votekick.check()) {
-      this.emitMessage({ type: MULTIPLAYER_CLIENT_MESSAGE_TYPE.SUCCESSFUL_VK, targetUsername, targetId });
-      this.kickedUserList.set(targetId, Date.now());
-      this.votekickList = this.votekickList.filter(vk => !vk.exists(targetId));
-    } else {
-      this.kickedUserList.set(targetId, Date.now());
-      this.emitMessage({ type: MULTIPLAYER_CLIENT_MESSAGE_TYPE.INITIATED_VK, targetUsername, threshold });
-    }
-  }
-
-  votekickVote ({ userId }, { targetId }) {
-    if (this.players[userId].tens === 0 && this.players[userId].powers === 0) {
-      this.emitMessage({ type: MULTIPLAYER_CLIENT_MESSAGE_TYPE.NO_POINTS_VOTEKICK_ATTEMPT, userId });
-      return;
-    }
-    if (!this.players[targetId]) { return; }
-    const targetUsername = this.players[targetId].username;
-
-    let exists = false;
-    let thisVotekick;
-    for (const votekick of this.votekickList) {
-      if (votekick.exists(targetId)) {
-        thisVotekick = votekick;
-        exists = true;
-      }
-    }
-    if (!exists) { return; }
-
-    thisVotekick.vote(userId);
-    if (thisVotekick.check()) {
-      this.emitMessage({ type: MULTIPLAYER_CLIENT_MESSAGE_TYPE.SUCCESSFUL_VK, targetUsername, targetId });
-      this.kickedUserList.set(targetId, Date.now());
-      this.votekickList = this.votekickList.filter(vk => !vk.exists(targetId));
-
-      setTimeout(() => this.closeConnection({ userId: targetId, username: targetUsername }), 1000);
-
-      if (targetId === this.ownerId) {
-        const onlinePlayers = Object.keys(this.players).filter(playerId => this.players[playerId].online && playerId !== targetId);
-        const newHost = onlinePlayers.reduce(
-          (maxPlayer, playerId) => (this.players[playerId].tuh || 0) > (this.players[maxPlayer].tuh || 0) ? playerId : maxPlayer,
-          onlinePlayers[0]
-        );
-        // ^^ highest tuh player becomes new host
-
-        this.ownerId = newHost;
-
-        this.emitMessage({ type: MULTIPLAYER_CLIENT_MESSAGE_TYPE.OWNER_CHANGE, newOwner: newHost });
-      }
-    }
   }
 };
 

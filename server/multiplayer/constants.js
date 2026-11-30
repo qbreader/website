@@ -8,6 +8,8 @@ export const MAX_CONNECTIONS_PER_IP = 50;
 
 export const EARLY_CORRECT_CELERITY_THRESHOLD = 0.95;
 
+export const BAN_DURATION = 1000 * 60 * 30; // 30 minutes
+
 /**
  * List of multiplayer permanent room names.
  */
