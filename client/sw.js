@@ -1,5 +1,4 @@
-// Service worker that makes the site installable and shows an offline page.
-//It doesn't cache pages, scripts, styles, or API responses to avoid stale copies from redeploys
+// Pages, scripts, styles, and API responses are not cached, to avoid stale copies after redeploys.
 
 /* global self */
 
@@ -23,7 +22,6 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
-  // Fallback is only for page navigations
   if (event.request.mode !== 'navigate') { return; }
 
   event.respondWith(
