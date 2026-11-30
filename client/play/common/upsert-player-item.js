@@ -31,10 +31,9 @@ export default function upsertPlayerItem (player, multiplayerOptions = {}) {
     return;
   }
 
-  player.userId = escapeHTML(player.userId);
-  player.username = escapeHTML(player.username);
-
-  const { userId, username, superpowers = 0, powers = 0, tens = 0, negs = 0, tuh = 0, points = 0, online } = player;
+  const userId = escapeHTML(player.userId);
+  const username = escapeHTML(player.username);
+  const { superpowers = 0, powers = 0, tens = 0, negs = 0, tuh = 0, points = 0, online } = player;
   const celerity = player?.celerity?.correct?.average ?? NaN;
 
   const { bonusStats = { 0: 0, 10: 0, 20: 0, 30: 0 } } = team;
@@ -155,7 +154,7 @@ export default function upsertPlayerItem (player, multiplayerOptions = {}) {
       dropdownMenu.appendChild(banItem);
 
       banButton.addEventListener('click', () => {
-        socket.send(JSON.stringify({ type: MULTIPLAYER_ROOM_MESSAGE_TYPE.BAN, targetId: userId, targetUsername: username }));
+        socket.send(JSON.stringify({ type: MULTIPLAYER_ROOM_MESSAGE_TYPE.BAN, targetId: userId, targetUsername: player.username }));
       });
     }
 

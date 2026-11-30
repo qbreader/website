@@ -79,11 +79,11 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
     if (this.room.muteList.includes(userId)) { return; }
 
     if (!live && message === '') {
-      document.getElementById('live-chat-' + userId).parentElement.remove();
+      document.getElementById('live-chat-' + userId)?.parentElement.remove();
       return;
     }
 
-    if (!live && message) {
+    if (!live && message && document.getElementById('live-chat-' + userId)) {
       document.getElementById('live-chat-' + userId).className = '';
       document.getElementById('live-chat-' + userId).id = '';
       return;
@@ -98,8 +98,10 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
     b.textContent = username;
 
     const span = document.createElement('span');
-    span.classList.add('text-muted');
-    span.id = 'live-chat-' + userId;
+    if (live) {
+      span.classList.add('text-muted');
+      span.id = 'live-chat-' + userId;
+    }
     span.textContent = message;
 
     const li = document.createElement('li');
@@ -144,6 +146,7 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
     tossupProgress,
     userId
   }) {
+    this.bonusEligibleTeamId = bonusEligibleTeamId;
     this.room.isVerified = isVerified;
     this.room.public = settings.public;
     this.room.ownerId = ownerId;
@@ -267,9 +270,9 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
 
   connectionAcknowledgedQuestion ({ currentQuestionType, question }) {
     this.room.currentQuestionType = currentQuestionType;
-    document.getElementById('set-name-info').textContent = this.question?.set?.name ?? '';
-    document.getElementById('packet-number-info').textContent = this.question?.packet?.number ?? '-';
-    document.getElementById('question-number-info').textContent = this.question?.number ?? '-';
+    document.getElementById('set-name-info').textContent = question?.set?.name ?? '';
+    document.getElementById('packet-number-info').textContent = question?.packet?.number ?? '-';
+    document.getElementById('question-number-info').textContent = question?.number ?? '-';
 
     if (currentQuestionType === QUESTION_TYPE_ENUM.TOSSUP) {
       this.room.tossup = question;
@@ -531,8 +534,8 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
     this.sortPlayerListGroup();
   }
 
-  revealAnswer ({ answer, question }) {
-    super.revealAnswer({ answer, question });
+  revealTossupAnswer ({ answer, question }) {
+    super.revealTossupAnswer({ answer, question });
     document.getElementById('next').textContent = 'Next';
     document.getElementById('next').disabled = false;
   }
