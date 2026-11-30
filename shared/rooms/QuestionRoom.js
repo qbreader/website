@@ -112,7 +112,7 @@ export default class QuestionRoom extends Room {
 
     switch (this.mode) {
       case MODE_ENUM.SET_NAME:
-        this.packet = await this.getPacket({ setName: this.query.setName, packetNumber: this.query.packetNumbers[0] });
+        await this.loadCurrentPacket();
         break;
       case MODE_ENUM.RANDOM:
         for (const s of this.supportedQuestionTypes) {
@@ -156,19 +156,14 @@ export default class QuestionRoom extends Room {
     do {
       switch (this.mode) {
         case MODE_ENUM.SET_NAME:
-          // switching to this mode doesn't fetch a packet, so the first one may not be loaded yet
-          if (this.query.packetNumbers.length > 0 && this.supportedQuestionTypes.every(s => !this.packet[s]?.length)) {
-            this.packet = await this.getPacket({ setName: this.query.setName, packetNumber: this.query.packetNumbers[0] });
-          }
+          if (!this.isPacketLoaded() && this.query.packetNumbers.length > 0) { await this.loadCurrentPacket(); }
           if (this.questionIndex[questionType] === this.packet[questionType].length) {
-            // the packet is shared by all question types, so every type restarts at the top of the next packet
             this.query.packetNumbers.shift();
-            const packetNumber = this.query.packetNumbers[0];
-            if (packetNumber === undefined) {
+            if (this.query.packetNumbers.length === 0) {
               return this.emitMessage({ type: QUESTION_CLIENT_MESSAGE_TYPE.END_OF_SET });
             }
             this.resetQuestionIndex();
-            this.packet = await this.getPacket({ setName: this.query.setName, packetNumber });
+            await this.loadCurrentPacket();
           }
           question = this.packet[questionType][this.questionIndex[questionType]];
           this.questionIndex[questionType]++;
@@ -243,7 +238,17 @@ export default class QuestionRoom extends Room {
    */
   async getStarredTossup () { throw new Error('Not implemented'); }
 
-  /** Starts reading from the top of a packet. */
+  isPacketLoaded () {
+    return this.supportedQuestionTypes.some(s => this.packet[s]?.length > 0);
+  }
+
+  /** Fetches the first of the remaining packet numbers. */
+  async loadCurrentPacket () {
+    const [packetNumber] = this.query.packetNumbers;
+    this.packet = await this.getPacket({ setName: this.query.setName, packetNumber });
+  }
+
+  /** Starts every question type from the top, since they all share one packet. */
   resetQuestionIndex () {
     for (const s of this.supportedQuestionTypes) { this.questionIndex[s] = 0; }
   }
