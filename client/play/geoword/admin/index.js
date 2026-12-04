@@ -18,6 +18,12 @@ const TOOL_ROWS = [
   ]
 ];
 
+const SET_LAYOUTS = [
+  { col: 'col-12 col-lg-6 col-xxl-4', grid: 'row-cols-1' },
+  { col: 'col-12 col-xxl-8', grid: 'row-cols-1 row-cols-lg-2' },
+  { col: 'col-12', grid: 'row-cols-1 row-cols-lg-2 row-cols-xxl-3' }
+];
+
 const MORE_TOOL_GROUPS = [
   [
     ['Teams', '/play/geoword/admin/teams']
@@ -103,7 +109,7 @@ function createPacketItem ({ name, test }) {
   header.append(title, createPublishControl(name, !!test));
 
   const item = document.createElement('div');
-  item.className = 'col border-top border-end p-2';
+  item.className = 'col border-bottom border-end p-3';
   item.appendChild(header);
 
   const query = '?' + new URLSearchParams({ packetName: name });
@@ -126,6 +132,7 @@ function createPacketItem ({ name, test }) {
   moreButton.type = 'button';
   moreButton.className = 'btn btn-sm btn-secondary dropdown-toggle';
   moreButton.dataset.bsToggle = 'dropdown';
+  moreButton.dataset.bsPopperConfig = JSON.stringify({ strategy: 'fixed' });
   moreButton.setAttribute('aria-expanded', 'false');
   moreButton.textContent = 'More';
 
@@ -165,12 +172,19 @@ function createSetCard (setName, packets) {
   const setLinks = createSetStatsLinks(setName);
   setLinks.append(' | ', createExportButton(setName));
 
+  const layout = SET_LAYOUTS[Math.min(packets.length, SET_LAYOUTS.length) - 1];
+
   const grid = document.createElement('div');
-  grid.className = 'row row-cols-1 row-cols-lg-2 row-cols-xxl-3 g-0';
-  grid.style.marginRight = '-1px';
+  grid.className = `row ${layout.grid} g-0 border-top`;
+  grid.style.margin = '0 -1px -1px 0';
   grid.append(...packets.map(createPacketItem));
 
-  return createCollapsibleCard(setName, [setLinks, grid]);
+  const col = createCollapsibleCard(setName, [setLinks, grid]);
+  col.className = layout.col;
+  const card = col.querySelector('.card');
+  card.classList.add('overflow-hidden');
+  card.style.setProperty('--bs-border-color', 'var(--bs-border-color-translucent)');
+  return col;
 }
 
 fetch('/api/geoword/admin/packet-list')
