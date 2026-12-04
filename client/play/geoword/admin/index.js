@@ -5,19 +5,19 @@ import { titleCase } from '../../../../shared/string-utils.js';
 
 const TOOLS = [
   ['Stats', '/play/geoword/admin/stats', 'primary'],
+  ['Category Stats', '/play/geoword/admin/category-stats', 'primary'],
   ['Leaderboard', '/play/geoword/admin/leaderboard', 'primary'],
+  ['Team Leaderboard', '/play/geoword/results/team-leaderboard', 'primary'],
   ['Packet', '/play/geoword/results/packet/', 'secondary'],
-  ['Review buzzes', '/play/geoword/admin/protests', 'success']
+  ['Protests', '/play/geoword/admin/protests', 'success'],
+  ['Payments', '/play/geoword/admin/manage-payments', 'success']
 ];
 
 const MORE_TOOL_GROUPS = [
   [
-    ['Category Stats', '/play/geoword/admin/category-stats'],
-    ['Team Leaderboard', '/play/geoword/results/team-leaderboard'],
     ['Teams', '/play/geoword/admin/teams']
   ],
   [
-    ['Payments', '/play/geoword/admin/manage-payments'],
     ['Users', '/play/geoword/admin/users'],
     ['Control Panel', '/play/geoword/admin/control-panel']
   ]
@@ -68,7 +68,7 @@ function createExportButton (setName) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'btn btn-link btn-sm p-0 align-baseline';
-  button.textContent = 'Download buzzpoints';
+  button.textContent = 'Get buzzpoints';
 
   button.addEventListener('click', async () => {
     button.disabled = true;
