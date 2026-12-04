@@ -4,7 +4,7 @@ import { users } from '../../account-info/collections.js';
 
 /**
  * @param {ObjectId} setId
- * @returns {Promise<Array<{ packetName: string, division: string, questionNumber: number, answer: string | null, username: string | null, teamName: string | null, celerity: number, duration: number | null, points: number, isCorrect: boolean, givenAnswer: string, active: boolean }>>}
+ * @returns {Promise<Array<{ active: boolean, answer: string | null, celerity: number, division: string, duration: number | null, givenAnswer: string, isCorrect: boolean, packetName: string, points: number, questionNumber: number, teamName: string | null, username: string | null }>>}
  * every buzz on the set's packets, ordered by packet, division, question number and then celerity
  */
 async function getSetBuzzes (setId) {
@@ -26,18 +26,18 @@ async function getSetBuzzes (setId) {
   return buzzList
     .map(buzz => ({ ...buzz, tossup: tossupsById.get(String(buzz.tossup_id)) }))
     .map(({ packet, division, questionNumber, tossup, user_id: userId, celerity, points, isCorrect, givenAnswer, active }) => ({
-      packetName: packet.name,
-      division,
-      questionNumber,
+      active,
       answer: tossup?.answer_sanitized ?? null,
-      username: usernames.get(String(userId)) ?? null,
-      teamName: teamNames.get(String(userId)) ?? null,
       celerity,
+      division,
       duration: tossup?.duration ?? null,
-      points,
-      isCorrect,
       givenAnswer,
-      active
+      isCorrect,
+      packetName: packet.name,
+      points,
+      questionNumber,
+      teamName: teamNames.get(String(userId)) ?? null,
+      username: usernames.get(String(userId)) ?? null
     }));
 }
 
