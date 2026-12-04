@@ -1,5 +1,6 @@
 /**
- * Makes the button collapse every card in the container, or expand them all if none are expanded. */
+ * Makes the button collapse every card in the container, or expand them all if none are expanded.
+ */
 export default function attachCollapseAllButton ({ buttonId, containerId }) {
   const button = document.getElementById(buttonId);
   const container = document.getElementById(containerId);
