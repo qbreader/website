@@ -103,7 +103,7 @@ function createPacketItem ({ name, test }) {
   header.append(title, createPublishControl(name, !!test));
 
   const item = document.createElement('div');
-  item.className = 'border rounded p-3 h-100';
+  item.className = 'border p-2 h-100';
   item.appendChild(header);
 
   const query = '?' + new URLSearchParams({ packetName: name });
@@ -170,7 +170,7 @@ function createSetCard (setName, packets) {
   setLinks.append(' | ', createExportButton(setName));
 
   const grid = document.createElement('div');
-  grid.className = 'row row-cols-1 row-cols-lg-2 row-cols-xxl-3 g-3';
+  grid.className = 'row row-cols-1 row-cols-lg-2 row-cols-xxl-3 g-2';
   grid.append(...packets.map(createPacketItem));
 
   const packetBody = document.createElement('div');
