@@ -1,5 +1,4 @@
 import { packets } from './collections.js';
-
 import getManagedSetList from './get-managed-set-list.js';
 
 async function getManagedPacketList (userId) {

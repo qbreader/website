@@ -1,5 +1,4 @@
 import { sets } from './collections.js';
-
 import isAdminById from '../account-info/is-admin-by-id.js';
 
 /**

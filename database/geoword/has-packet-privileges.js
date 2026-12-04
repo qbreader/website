@@ -1,5 +1,4 @@
 import { packets } from './collections.js';
-
 import hasSetPrivileges from './has-set-privileges.js';
 import isAdminById from '../account-info/is-admin-by-id.js';
 
