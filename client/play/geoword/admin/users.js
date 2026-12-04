@@ -10,7 +10,7 @@ function exportCsv (users) {
   a.href = URL.createObjectURL(blob);
   a.download = `${packetName}-users.csv`;
   a.click();
-  URL.revokeObjectURL(a.href);
+  setTimeout(() => URL.revokeObjectURL(a.href), 0);
 }
 
 document.getElementById('packet-name').textContent = titleCase(packetName);
