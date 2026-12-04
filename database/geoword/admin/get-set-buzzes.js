@@ -25,7 +25,7 @@ async function getSetBuzzes (setId) {
 
   return buzzList
     .map(buzz => ({ ...buzz, tossup: tossupsById.get(String(buzz.tossup_id)) }))
-    .map(({ packet, division, questionNumber, tossup, user_id: userId, celerity, points, isCorrect, givenAnswer, active }) => ({
+    .map(({ active, celerity, division, givenAnswer, isCorrect, packet, points, questionNumber, tossup, user_id: userId }) => ({
       active,
       answer: tossup?.answer_sanitized ?? null,
       celerity,
