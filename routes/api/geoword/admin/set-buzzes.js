@@ -12,7 +12,7 @@ router.get('/', async (req, res) => {
 
   const set = await getSet(setName);
   if (!set) { return res.sendStatus(404); }
-  if (!await hasSetPrivileges(set._id, res.locals.userId)) { return res.sendStatus(403); }
+  if (!await hasSetPrivileges({ setId: set._id, userId: res.locals.userId })) { return res.sendStatus(403); }
 
   res.json({ buzzes: await getSetBuzzes(set._id) });
 });

@@ -18,7 +18,7 @@ async function hasPacketPrivileges (packetName, userId) {
     return !!userId && await isAdminById(userId);
   }
 
-  return await hasSetPrivileges(packet.set._id, userId);
+  return await hasSetPrivileges({ setId: packet.set._id, userId });
 }
 
 export default hasPacketPrivileges;
