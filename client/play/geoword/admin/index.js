@@ -3,14 +3,18 @@ import createCollapsibleCard from '../create-collapsible-card.js';
 import createSetStatsLinks from '../create-set-stats-links.js';
 import { titleCase } from '../../../../shared/string-utils.js';
 
-const TOOLS = [
-  ['Stats', '/play/geoword/admin/stats', 'primary'],
-  ['Category Stats', '/play/geoword/admin/category-stats', 'primary'],
-  ['Leaderboard', '/play/geoword/admin/leaderboard', 'primary'],
-  ['Team Leaderboard', '/play/geoword/results/team-leaderboard', 'primary'],
-  ['Packet', '/play/geoword/results/packet/', 'secondary'],
-  ['Protests', '/play/geoword/admin/protests', 'success'],
-  ['Payments', '/play/geoword/admin/manage-payments', 'success']
+const TOOL_ROWS = [
+  [
+    ['Stats', '/play/geoword/admin/stats', 'primary'],
+    ['Leaderboard', '/play/geoword/admin/leaderboard', 'primary'],
+    ['Team Leaderboard', '/play/geoword/results/team-leaderboard', 'primary'],
+    ['Packet', '/play/geoword/results/packet/', 'secondary']
+  ],
+  [
+    ['Category Stats', '/play/geoword/admin/category-stats', 'primary'],
+    ['Protests', '/play/geoword/admin/protests', 'success'],
+    ['Payments', '/play/geoword/admin/manage-payments', 'success']
+  ]
 ];
 
 const MORE_TOOL_GROUPS = [
@@ -103,15 +107,19 @@ function createPacketItem ({ name, test }) {
 
   const query = '?' + new URLSearchParams({ packetName: name });
 
-  const links = document.createElement('div');
-  links.className = 'd-flex flex-wrap gap-2 mt-2';
-  for (const [text, path, color] of TOOLS) {
-    const a = document.createElement('a');
-    a.className = `btn btn-sm btn-${color}`;
-    a.href = path + query;
-    a.textContent = text;
-    links.appendChild(a);
-  }
+  const rows = TOOL_ROWS.map(tools => {
+    const row = document.createElement('div');
+    row.className = 'd-flex flex-wrap gap-2 mt-2';
+    for (const [text, path, color] of tools) {
+      const a = document.createElement('a');
+      a.className = `btn btn-sm btn-${color}`;
+      a.href = path + query;
+      a.textContent = text;
+      row.appendChild(a);
+    }
+    return row;
+  });
+  const lastRow = rows.at(-1);
 
   const moreButton = document.createElement('button');
   moreButton.type = 'button';
@@ -138,12 +146,12 @@ function createPacketItem ({ name, test }) {
   const dropdown = document.createElement('div');
   dropdown.className = 'dropdown';
   dropdown.append(moreButton, menu);
-  const lastRow = document.createElement('div');
-  lastRow.className = 'd-flex gap-2';
-  lastRow.append(links.lastElementChild, dropdown);
-  links.appendChild(lastRow);
+  const lastPair = document.createElement('div');
+  lastPair.className = 'd-flex gap-2';
+  lastPair.append(lastRow.lastElementChild, dropdown);
+  lastRow.appendChild(lastPair);
 
-  item.appendChild(links);
+  item.append(...rows);
   return item;
 }
 
