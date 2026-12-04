@@ -97,7 +97,7 @@ function createExportButton (setName) {
 fetch('/api/geoword/admin/set-list')
   .then(response => response.json())
   .then(({ setList }) => {
-    document.getElementById('set-list').append(...setList.map(({ name }) => createExportButton(name)));
+    document.getElementById('set-list').append(...setList.map(createExportButton));
     document.getElementById('export-section').classList.toggle('d-none', setList.length === 0);
   });
 

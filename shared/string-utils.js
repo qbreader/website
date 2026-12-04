@@ -19,11 +19,11 @@ export function escapeRegExp (string) {
   return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-// neutralizeFormulas prefixes `'` to values starting with = + - @ so spreadsheets don't run them as formulas (CSV injection).
+// neutralizeFormulas prefixes `'` to string values starting with = + - @ so spreadsheets don't run them as formulas (CSV injection).
 export function escapeCSVField (value, { neutralizeFormulas = false } = {}) {
   if (value === undefined || value === null) { return ''; }
   let text = String(value);
-  if (neutralizeFormulas && /^[=+\-@\t\r]/.test(text)) { text = `'${text}`; }
+  if (neutralizeFormulas && typeof value === 'string' && /^[=+\-@\t\r]/.test(text)) { text = `'${text}`; }
   return `"${text.replace(/"/g, '""').replace(/\r\n|\r|\n/g, '\\n')}"`;
 }
 

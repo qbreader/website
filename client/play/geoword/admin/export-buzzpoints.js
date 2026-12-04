@@ -1,18 +1,25 @@
 /* global JSZip */
 import { getBuzzTime } from '../buzzpoints/time.js';
-import { escapeCSVField } from '../../../../shared/string-utils.js';
+import { convertToCSV } from '../../../scripts/download.js';
 
 const HEADER = ['packet', 'division', 'question_number', 'answer', 'username', 'team', 'buzz_time', 'celerity', 'points', 'correct', 'given_answer', 'active'];
 
-function getRow (buzz) {
+function toRow (buzz) {
   const buzzTime = buzz.duration ? getBuzzTime(buzz, buzz.duration) : null;
-  return [buzz.packetName, buzz.division, buzz.questionNumber, buzz.answer, buzz.username, buzz.teamName, buzzTime?.toFixed(2), buzz.celerity, buzz.points, buzz.isCorrect, buzz.givenAnswer, buzz.active];
-}
-
-function toCSV (buzzes) {
-  return [HEADER, ...buzzes.map(getRow)]
-    .map(row => row.map(value => escapeCSVField(value, { neutralizeFormulas: typeof value === 'string' })).join(',') + '\r\n')
-    .join('');
+  return {
+    packet: buzz.packetName,
+    division: buzz.division,
+    question_number: buzz.questionNumber,
+    answer: buzz.answer,
+    username: buzz.username,
+    team: buzz.teamName,
+    buzz_time: buzzTime?.toFixed(2),
+    celerity: buzz.celerity,
+    points: buzz.points,
+    correct: buzz.isCorrect,
+    given_answer: buzz.givenAnswer,
+    active: buzz.active
+  };
 }
 
 /**
@@ -29,7 +36,7 @@ export default async function exportBuzzpoints (setName) {
 
   const zip = new JSZip();
   for (const [packetName, packetBuzzes] of Map.groupBy(buzzes, buzz => buzz.packetName)) {
-    zip.file(`${packetName}.csv`, toCSV(packetBuzzes));
+    zip.file(`${packetName}.csv`, convertToCSV(HEADER, packetBuzzes.map(toRow), { neutralizeFormulas: true }));
   }
 
   const a = document.createElement('a');

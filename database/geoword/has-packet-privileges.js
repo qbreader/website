@@ -1,5 +1,6 @@
-import { packets, sets } from './collections.js';
+import { packets } from './collections.js';
 
+import hasSetPrivileges from './has-set-privileges.js';
 import isAdminById from '../account-info/is-admin-by-id.js';
 
 /**
@@ -12,20 +13,12 @@ import isAdminById from '../account-info/is-admin-by-id.js';
  * @returns {Promise<Boolean>}
  */
 async function hasPacketPrivileges (packetName, userId) {
-  if (!userId) {
-    return false;
-  }
-
-  if (await isAdminById(userId)) {
-    return true;
-  }
-
   const packet = await packets.findOne({ name: packetName }, { projection: { set: 1 } });
   if (!packet?.set) {
-    return false;
+    return !!userId && await isAdminById(userId);
   }
 
-  return !!await sets.findOne({ _id: packet.set._id, specialUsers: userId }, { projection: { _id: 1 } });
+  return await hasSetPrivileges(packet.set._id, userId);
 }
 
 export default hasPacketPrivileges;

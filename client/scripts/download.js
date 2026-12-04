@@ -36,7 +36,7 @@ export function downloadQuestionsAsText ({ tossups = [], bonuses = [], filename 
   downloadAsFile(filename, textdata);
 }
 
-function convertQuestionsToCSV (header, questions) {
+export function convertToCSV (header, objects, { neutralizeFormulas = false } = {}) {
   function extractEmbeddedField (object, field) {
     const parts = field.split('.');
     let value = object;
@@ -48,10 +48,10 @@ function convertQuestionsToCSV (header, questions) {
   }
 
   let csvdata = header.join(',') + '\n';
-  for (const question of questions) {
+  for (const object of objects) {
     csvdata += header
-      .map(key => extractEmbeddedField(question, key))
-      .map(value => escapeCSVField(value))
+      .map(key => extractEmbeddedField(object, key))
+      .map(value => escapeCSVField(value, { neutralizeFormulas }))
       .join(',') + '\n';
   }
   return csvdata;
@@ -75,7 +75,7 @@ export function downloadTossupsAsCSV (tossups, filename = 'tossups.csv') {
     'updatedAt'
   ];
 
-  const csvdata = convertQuestionsToCSV(header, tossups);
+  const csvdata = convertToCSV(header, tossups);
   downloadAsFile(filename, csvdata);
 }
 
@@ -104,7 +104,7 @@ export function downloadBonusesAsCSV (bonuses, filename = 'bonuses.csv') {
     'updatedAt'
   ];
 
-  const csvdata = convertQuestionsToCSV(header, bonuses);
+  const csvdata = convertToCSV(header, bonuses);
   downloadAsFile(filename, csvdata);
 }
 
