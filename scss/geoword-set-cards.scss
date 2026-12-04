@@ -1,0 +1,15 @@
+// Geoword set cards. Bootstrap has no cursor or negative-margin utilities.
+.collapsible-card-header {
+    cursor: pointer;
+}
+
+// Admin packets share grid lines in the card's border color. The grid extends under
+// the card's right and bottom border, which the card clips, so edge lines aren't doubled.
+.packet-grid-card {
+    --#{$prefix}border-color: var(--#{$prefix}card-border-color);
+    overflow: hidden;
+}
+
+.packet-grid {
+    margin: 0 calc(-1 * var(--#{$prefix}border-width)) calc(-1 * var(--#{$prefix}border-width)) 0;
+}

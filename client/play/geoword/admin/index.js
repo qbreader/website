@@ -18,20 +18,10 @@ const TOOL_ROWS = [
   ]
 ];
 
-const SET_LAYOUTS = [
-  { col: 'col-12 col-lg-6 col-xxl-4', grid: 'row-cols-1' },
-  { col: 'col-12 col-xxl-8', grid: 'row-cols-1 row-cols-lg-2' },
-  { col: 'col-12', grid: 'row-cols-1 row-cols-lg-2 row-cols-xxl-3' }
-];
-
-const MORE_TOOL_GROUPS = [
-  [
-    ['Teams', '/play/geoword/admin/teams']
-  ],
-  [
-    ['Users', '/play/geoword/admin/users'],
-    ['Control Panel', '/play/geoword/admin/control-panel']
-  ]
+const MORE_TOOLS = [
+  ['Teams', '/play/geoword/admin/teams'],
+  ['Users', '/play/geoword/admin/users'],
+  ['Control Panel', '/play/geoword/admin/control-panel']
 ];
 
 /**
@@ -96,6 +86,37 @@ function createExportButton (setName) {
 }
 
 /**
+ * @param {string} query - the packet's query string
+ * @returns {HTMLDivElement} a dropdown of the less-used packet tools
+ */
+function createMoreDropdown (query) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'btn btn-sm btn-secondary dropdown-toggle';
+  button.dataset.bsToggle = 'dropdown';
+  button.dataset.bsPopperConfig = JSON.stringify({ strategy: 'fixed' });
+  button.setAttribute('aria-expanded', 'false');
+  button.textContent = 'More';
+
+  const menu = document.createElement('ul');
+  menu.className = 'dropdown-menu';
+  for (const [text, path] of MORE_TOOLS) {
+    const a = document.createElement('a');
+    a.className = 'dropdown-item';
+    a.href = path + query;
+    a.textContent = text;
+    const li = document.createElement('li');
+    li.appendChild(a);
+    menu.appendChild(li);
+  }
+
+  const dropdown = document.createElement('div');
+  dropdown.className = 'dropdown';
+  dropdown.append(button, menu);
+  return dropdown;
+}
+
+/**
  * @param {{ name: string, test?: boolean }} packet
  * @returns {HTMLDivElement} a grid column with the packet's name, visibility control, and tool links
  */
@@ -108,62 +129,38 @@ function createPacketItem ({ name, test }) {
   header.className = 'd-flex justify-content-between align-items-center gap-2';
   header.append(title, createPublishControl(name, !!test));
 
-  const item = document.createElement('div');
-  item.className = 'col border-bottom border-end p-3';
-  item.appendChild(header);
-
   const query = '?' + new URLSearchParams({ packetName: name });
 
-  const rows = TOOL_ROWS.map(tools => {
-    const row = document.createElement('div');
-    row.className = 'd-flex flex-wrap gap-2 mt-2';
-    for (const [text, path, color] of tools) {
+  const rows = TOOL_ROWS.map((tools, index) => {
+    const links = tools.map(([text, path, color]) => {
       const a = document.createElement('a');
       a.className = `btn btn-sm btn-${color}`;
       a.href = path + query;
       a.textContent = text;
-      row.appendChild(a);
+      return a;
+    });
+
+    if (index === TOOL_ROWS.length - 1) {
+      const lastPair = document.createElement('div');
+      lastPair.className = 'd-flex gap-2';
+      lastPair.append(links.pop(), createMoreDropdown(query));
+      links.push(lastPair);
     }
+
+    const row = document.createElement('div');
+    row.className = 'd-flex flex-wrap gap-2 mt-2';
+    row.append(...links);
     return row;
   });
-  const lastRow = rows.at(-1);
 
-  const moreButton = document.createElement('button');
-  moreButton.type = 'button';
-  moreButton.className = 'btn btn-sm btn-secondary dropdown-toggle';
-  moreButton.dataset.bsToggle = 'dropdown';
-  moreButton.dataset.bsPopperConfig = JSON.stringify({ strategy: 'fixed' });
-  moreButton.setAttribute('aria-expanded', 'false');
-  moreButton.textContent = 'More';
-
-  const menu = document.createElement('ul');
-  menu.className = 'dropdown-menu';
-  MORE_TOOL_GROUPS.forEach((tools, index) => {
-    if (index > 0) { menu.insertAdjacentHTML('beforeend', '<li><hr class="dropdown-divider"></li>'); }
-    for (const [text, path] of tools) {
-      const a = document.createElement('a');
-      a.className = 'dropdown-item';
-      a.href = path + query;
-      a.textContent = text;
-      const li = document.createElement('li');
-      li.appendChild(a);
-      menu.appendChild(li);
-    }
-  });
-
-  const dropdown = document.createElement('div');
-  dropdown.className = 'dropdown';
-  dropdown.append(moreButton, menu);
-  const lastPair = document.createElement('div');
-  lastPair.className = 'd-flex gap-2';
-  lastPair.append(lastRow.lastElementChild, dropdown);
-  lastRow.appendChild(lastPair);
-
-  item.append(...rows);
+  const item = document.createElement('div');
+  item.className = 'col border-bottom border-end p-3';
+  item.append(header, ...rows);
   return item;
 }
 
 /**
+ * A set's card is one packet wide per packet, up to the 2 packets per row that fit at lg and 3 at xxl.
  * @param {string} setName
  * @param {Array<{ name: string, test?: boolean }>} packets
  * @returns {HTMLDivElement} a grid column holding a card with the set's packets
@@ -172,18 +169,19 @@ function createSetCard (setName, packets) {
   const setLinks = createSetStatsLinks(setName);
   setLinks.append(' | ', createExportButton(setName));
 
-  const layout = SET_LAYOUTS[Math.min(packets.length, SET_LAYOUTS.length) - 1];
+  const lgColumns = Math.min(packets.length, 2);
+  const xxlColumns = Math.min(packets.length, 3);
 
   const grid = document.createElement('div');
-  grid.className = `row ${layout.grid} g-0 border-top`;
-  grid.style.margin = '0 -1px -1px 0';
+  grid.className = `row row-cols-1 row-cols-lg-${lgColumns} row-cols-xxl-${xxlColumns} g-0 border-top packet-grid`;
   grid.append(...packets.map(createPacketItem));
 
-  const col = createCollapsibleCard(setName, [setLinks, grid]);
-  col.className = layout.col;
-  const card = col.querySelector('.card');
-  card.classList.add('overflow-hidden');
-  card.style.setProperty('--bs-border-color', 'var(--bs-card-border-color)');
+  const card = createCollapsibleCard(setName, [setLinks, grid]);
+  card.classList.add('packet-grid-card');
+
+  const col = document.createElement('div');
+  col.className = `col-12 col-lg-${6 * lgColumns} col-xxl-${4 * xxlColumns}`;
+  col.appendChild(card);
   return col;
 }
 

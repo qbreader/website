@@ -1,7 +1,7 @@
 /**
  * @param {string} title
  * @param {Node[]} content - card sections hidden while the card is collapsed
- * @returns {HTMLDivElement} a grid column holding a card that collapses when its header is clicked
+ * @returns {HTMLDivElement} a card that collapses when its header is clicked
  */
 export default function createCollapsibleCard (title, content) {
   const toggle = document.createElement('button');
@@ -11,8 +11,7 @@ export default function createCollapsibleCard (title, content) {
   toggle.textContent = title;
 
   const header = document.createElement('div');
-  header.className = 'card-header';
-  header.style.cursor = 'pointer';
+  header.className = 'card-header collapsible-card-header';
   header.appendChild(toggle);
 
   const body = document.createElement('div');
@@ -38,8 +37,5 @@ export default function createCollapsibleCard (title, content) {
 
   body.addEventListener('hidden.bs.collapse', () => header.classList.add('border-bottom-0'));
 
-  const col = document.createElement('div');
-  col.className = 'col';
-  col.appendChild(card);
-  return col;
+  return card;
 }

@@ -19,29 +19,17 @@ fetch('/api/geoword/has-admin-access')
   });
 
 /**
- * @param {Array<{ name: string, set?: { name: string } }>} packetList
- * @returns {Map<string, object[]>}
+ * @param {object} params
+ * @param {string} params.setName
+ * @param {object[]} params.packets
+ * @param {boolean} params.hasRegistration
+ * @param {boolean} params.onTeam
+ * @returns {HTMLDivElement} a grid column holding the set's card
  */
-function groupBySet (packetList) {
-  const packetsBySet = new Map();
-  for (const packet of packetList) {
-    const setName = packet.set?.name ?? 'other';
-    packetsBySet.set(setName, [...packetsBySet.get(setName) ?? [], packet]);
-  }
-  return packetsBySet;
-}
-
-/**
- * @param {string} setName
- * @param {object[]} packetList
- * @param {boolean} hasRegistration
- * @param {boolean} onTeam
- * @returns {HTMLDivElement}
- */
-function createSetCard (setName, packetList, hasRegistration, onTeam) {
+function createSetCard ({ setName, packets, hasRegistration, onTeam }) {
   const buttons = document.createElement('div');
   buttons.className = 'd-flex flex-wrap gap-2';
-  for (const packet of packetList) {
+  for (const packet of packets) {
     const a = document.createElement('a');
     a.className = 'btn btn-sm btn-primary';
     a.href = './' + (packet.costInCents ? 'payment' : 'division/') + '?packetName=' + packet.name;
@@ -66,7 +54,10 @@ function createSetCard (setName, packetList, hasRegistration, onTeam) {
     content.push(footer);
   }
 
-  return createCollapsibleCard(titleCase(setName), content);
+  const col = document.createElement('div');
+  col.className = 'col';
+  col.appendChild(createCollapsibleCard(titleCase(setName), content));
+  return col;
 }
 
 Promise.all([
@@ -76,8 +67,9 @@ Promise.all([
 ]).then(([{ packetList }, { setList }, { setNames }]) => {
   const registrationSets = new Set(setList.map(set => set.name));
   const teamSets = new Set(setNames);
+  const packetsBySet = Map.groupBy(packetList, packet => packet.set?.name ?? 'other');
   document.getElementById('set-list').replaceChildren(
-    ...[...groupBySet(packetList)].map(([setName, setPackets]) => createSetCard(setName, setPackets, registrationSets.has(setName), teamSets.has(setName)))
+    ...[...packetsBySet].map(([setName, packets]) => createSetCard({ setName, packets, hasRegistration: registrationSets.has(setName), onTeam: teamSets.has(setName) }))
   );
 });
 
