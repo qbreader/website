@@ -24,7 +24,6 @@ function toRow (buzz) {
 /**
  * Downloads a zip with one CSV of buzzes for each of the set's packets that has any.
  * @param {string} setName
- * @returns {Promise<boolean>} false if the set has no buzzes, in which case nothing is downloaded
  */
 export default async function exportBuzzpoints (setName) {
   const response = await fetch('/api/geoword/admin/set-buzzes?' + new URLSearchParams({ setName }));
