@@ -91,7 +91,7 @@ function createExportButton (setName) {
 
 /**
  * @param {{ name: string, test?: boolean }} packet
- * @returns {HTMLLIElement} the packet's name, visibility control, and tool links
+ * @returns {HTMLDivElement} a grid column with the packet's name, visibility control, and tool links
  */
 function createPacketItem ({ name, test }) {
   const title = document.createElement('h6');
@@ -102,8 +102,8 @@ function createPacketItem ({ name, test }) {
   header.className = 'd-flex justify-content-between align-items-center gap-2';
   header.append(title, createPublishControl(name, !!test));
 
-  const item = document.createElement('li');
-  item.className = 'list-group-item';
+  const item = document.createElement('div');
+  item.className = 'border rounded p-3 h-100';
   item.appendChild(header);
 
   const query = '?' + new URLSearchParams({ packetName: name });
@@ -153,7 +153,11 @@ function createPacketItem ({ name, test }) {
   lastRow.appendChild(lastPair);
 
   item.append(...rows);
-  return item;
+
+  const col = document.createElement('div');
+  col.className = 'col';
+  col.appendChild(item);
+  return col;
 }
 
 /**
@@ -165,11 +169,15 @@ function createSetCard (setName, packets) {
   const setLinks = createSetStatsLinks(setName);
   setLinks.append(' | ', createExportButton(setName));
 
-  const list = document.createElement('ul');
-  list.className = 'list-group list-group-flush border-top';
-  list.append(...packets.map(createPacketItem));
+  const grid = document.createElement('div');
+  grid.className = 'row row-cols-1 row-cols-lg-2 row-cols-xxl-3 g-3';
+  grid.append(...packets.map(createPacketItem));
 
-  return createCollapsibleCard(setName, [setLinks, list]);
+  const packetBody = document.createElement('div');
+  packetBody.className = 'card-body border-top';
+  packetBody.appendChild(grid);
+
+  return createCollapsibleCard(setName, [setLinks, packetBody]);
 }
 
 fetch('/api/geoword/admin/packet-list')
