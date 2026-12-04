@@ -1,4 +1,5 @@
 import exportBuzzpoints from './export-buzzpoints.js';
+import createCollapsibleCard from '../create-collapsible-card.js';
 import { titleCase } from '../../../../shared/string-utils.js';
 
 const TOOL_GROUPS = [
@@ -10,7 +11,8 @@ const TOOL_GROUPS = [
       ['Category Stats', '/play/geoword/admin/category-stats'],
       ['Leaderboard', '/play/geoword/admin/leaderboard'],
       ['Team Leaderboard', '/play/geoword/results/team-leaderboard'],
-      ['Teams', '/play/geoword/admin/teams']
+      ['Teams', '/play/geoword/admin/teams'],
+      ['Packet', '/play/geoword/results/packet/', 'secondary']
     ]
   },
   {
@@ -21,13 +23,6 @@ const TOOL_GROUPS = [
       ['Payments', '/play/geoword/admin/manage-payments'],
       ['Users', '/play/geoword/admin/users'],
       ['Control Panel', '/play/geoword/admin/control-panel']
-    ]
-  },
-  {
-    label: 'Questions',
-    color: 'secondary',
-    tools: [
-      ['Packet', '/play/geoword/results/packet/']
     ]
   }
 ];
@@ -117,9 +112,9 @@ function createPacketItem ({ name, test }) {
 
     const links = document.createElement('div');
     links.className = 'd-flex flex-wrap gap-2';
-    for (const [text, path] of tools) {
+    for (const [text, path, toolColor = color] of tools) {
       const a = document.createElement('a');
-      a.className = `btn btn-sm btn-${color}`;
+      a.className = `btn btn-sm btn-${toolColor}`;
       a.href = `${path}?packetName=${name}`;
       a.textContent = text;
       links.appendChild(a);
@@ -137,26 +132,11 @@ function createPacketItem ({ name, test }) {
  * @returns {HTMLDivElement} a grid column holding a card with the set's packets
  */
 function createSetCard (setName, packets) {
-  const title = document.createElement('h5');
-  title.className = 'mb-0';
-  title.textContent = setName;
-
-  const header = document.createElement('div');
-  header.className = 'card-header d-flex justify-content-between align-items-center gap-2';
-  header.append(title, createExportButton(setName));
-
   const list = document.createElement('ul');
   list.className = 'list-group list-group-flush';
   list.append(...packets.map(createPacketItem));
 
-  const card = document.createElement('div');
-  card.className = 'card h-100';
-  card.append(header, list);
-
-  const col = document.createElement('div');
-  col.className = 'col';
-  col.appendChild(card);
-  return col;
+  return createCollapsibleCard({ title: setName, headerContent: [createExportButton(setName)], content: [list] });
 }
 
 fetch('/api/geoword/admin/packet-list')

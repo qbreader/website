@@ -1,3 +1,4 @@
+import createCollapsibleCard from './create-collapsible-card.js';
 import account from '../../scripts/accounts.js';
 import { titleCase } from '../../../shared/string-utils.js';
 
@@ -36,10 +37,6 @@ function groupBySet (packetList) {
  * @returns {HTMLDivElement}
  */
 function createSetCard (setName, packetList, hasRegistration, onTeam) {
-  const title = document.createElement('h5');
-  title.className = 'card-title';
-  title.textContent = titleCase(setName);
-
   const buttons = document.createElement('div');
   buttons.className = 'd-flex flex-wrap gap-2';
   for (const packet of packetList) {
@@ -62,11 +59,8 @@ function createSetCard (setName, packetList, hasRegistration, onTeam) {
     statsLinks.append(statsLinks.childElementCount > 0 ? ' | ' : '', a);
   }
 
-  cardBody.append(title, buttons, statsLinks);
-
-  const card = document.createElement('div');
-  card.className = 'card h-100';
-  card.appendChild(cardBody);
+  cardBody.append(buttons, statsLinks);
+  const content = [cardBody];
 
   if (hasRegistration) {
     const a = document.createElement('a');
@@ -77,13 +71,10 @@ function createSetCard (setName, packetList, hasRegistration, onTeam) {
     const footer = document.createElement('div');
     footer.className = 'card-footer';
     footer.appendChild(a);
-    card.appendChild(footer);
+    content.push(footer);
   }
 
-  const col = document.createElement('div');
-  col.className = 'col';
-  col.appendChild(card);
-  return col;
+  return createCollapsibleCard({ title: titleCase(setName), content });
 }
 
 Promise.all([
