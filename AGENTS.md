@@ -130,6 +130,8 @@ Runtime testing (running the server, loading pages, driving a browser) is option
 - **Style**: [semistandard](https://github.com/standard/semistandard) — 2-space indent, semicolons, single quotes. CI fails otherwise.
 - **Guard statements**: always use braces, and keep a short `if` guard on one line when it fits, e.g. `if (!user) { return; }` — not `if (!user) return;` and not a multi-line block. Use the multi-line form only when the body has multiple statements or the line would be too long.
 - **Modules**: ESM everywhere (`"type": "module"`). Use explicit file extensions in imports (`./foo.js`).
+- **Import grouping**: keep relative imports on consecutive lines and package imports on consecutive lines, with relative imports first and a single blank line between the two groups.
+- **Named arguments**: when a function takes multiple parameters whose types are not unique (e.g. two strings or two numbers), take them as a single destructured object (`function f ({ username, email })`) instead of positional arguments.
 - **Naming**: kebab-case filenames for modules (`get-random-name.js`); PascalCase filenames for classes (`TossupRoom.js`). A class with a **lowercase name consists of all static methods** (e.g. `api`, `account`); a **capitalized class is meant to be instantiated**.
 - **Client file ordering** (top to bottom): imports → global variables → function definitions → DOM event listeners → other code.
 - **DOM**: use `textContent`, never `innerText`. Think hard before using `innerHTML` with user-influenced input — user-facing multiplayer strings are sanitized with DOMPurify on the server; don't create new unsanitized paths.
