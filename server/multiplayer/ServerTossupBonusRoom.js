@@ -1,10 +1,11 @@
 import { EARLY_CORRECT_CELERITY_THRESHOLD } from './constants.js';
 import ServerMultiplayerRoomMixin from './ServerMultiplayerRoomMixin.js';
+import VotekickMixin from './VotekickMixin.js';
 import TossupBonusRoom from '../../shared/rooms/TossupBonusRoom.js';
 import { QUESTION_TYPE_ENUM, TOSSUP_PROGRESS_ENUM } from '../../shared/constants.js';
 import { QUESTION_CLIENT_MESSAGE_TYPE } from '../../shared/protocol/question-room.js';
 
-export default class ServerTossupBonusRoom extends ServerMultiplayerRoomMixin(TossupBonusRoom) {
+export default class ServerTossupBonusRoom extends VotekickMixin(ServerMultiplayerRoomMixin(TossupBonusRoom)) {
   constructor (name, ownerId, isPermanent, categoryManager, isVerified = false) {
     super(name, ownerId, isPermanent, categoryManager, ['tossups', 'bonuses'], isVerified);
   }
