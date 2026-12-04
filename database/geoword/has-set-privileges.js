@@ -1,12 +1,10 @@
 import { sets } from './collections.js';
-
 import isAdminById from '../account-info/is-admin-by-id.js';
 
 /**
- * Admins and the set's special users (`specialUsers`) have privileges for a set.
  * @param {ObjectId} setId
  * @param {ObjectId} userId
- * @returns {Promise<Boolean>}
+ * @returns {Promise<Boolean>} whether the user is an admin or one of the set's special users
  */
 async function hasSetPrivileges (setId, userId) {
   if (!userId) { return false; }
