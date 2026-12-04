@@ -77,8 +77,7 @@ function createExportButton (setName) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'btn btn-sm btn-outline-primary';
-  button.innerHTML = '<i class="bi bi-download" aria-hidden="true"></i> ';
-  button.append(setName);
+  button.innerHTML = '<i class="bi bi-download" aria-hidden="true"></i> Export buzzpoints';
 
   button.addEventListener('click', async () => {
     button.disabled = true;
@@ -94,61 +93,78 @@ function createExportButton (setName) {
   return button;
 }
 
-fetch('/api/geoword/admin/set-list')
-  .then(response => response.json())
-  .then(({ setList }) => {
-    document.getElementById('set-list').append(...setList.map(createExportButton));
-    document.getElementById('export-section').classList.toggle('d-none', setList.length === 0);
-  });
+/**
+ * @param {{ name: string, test?: boolean }} packet
+ * @returns {HTMLLIElement} the packet's name, visibility control, and tool links
+ */
+function createPacketItem ({ name, test }) {
+  const title = document.createElement('h6');
+  title.className = 'mb-0';
+  title.textContent = titleCase(name);
+
+  const header = document.createElement('div');
+  header.className = 'd-flex justify-content-between align-items-center gap-2';
+  header.append(title, createPublishControl(name, !!test));
+
+  const item = document.createElement('li');
+  item.className = 'list-group-item';
+  item.appendChild(header);
+
+  for (const { label, color, tools } of TOOL_GROUPS) {
+    const groupLabel = document.createElement('div');
+    groupLabel.className = 'text-body-secondary small mt-2 mb-1';
+    groupLabel.textContent = label;
+
+    const links = document.createElement('div');
+    links.className = 'd-flex flex-wrap gap-2';
+    for (const [text, path] of tools) {
+      const a = document.createElement('a');
+      a.className = `btn btn-sm btn-${color}`;
+      a.href = `${path}?packetName=${name}`;
+      a.textContent = text;
+      links.appendChild(a);
+    }
+
+    item.append(groupLabel, links);
+  }
+
+  return item;
+}
+
+/**
+ * @param {string} setName
+ * @param {Array<{ name: string, test?: boolean }>} packets
+ * @returns {HTMLDivElement} a grid column holding a card with the set's packets
+ */
+function createSetCard (setName, packets) {
+  const title = document.createElement('h5');
+  title.className = 'mb-0';
+  title.textContent = setName;
+
+  const header = document.createElement('div');
+  header.className = 'card-header d-flex justify-content-between align-items-center gap-2';
+  header.append(title, createExportButton(setName));
+
+  const list = document.createElement('ul');
+  list.className = 'list-group list-group-flush';
+  list.append(...packets.map(createPacketItem));
+
+  const card = document.createElement('div');
+  card.className = 'card h-100';
+  card.append(header, list);
+
+  const col = document.createElement('div');
+  col.className = 'col';
+  col.appendChild(card);
+  return col;
+}
 
 fetch('/api/geoword/admin/packet-list')
   .then(response => response.json())
-  .then(data => {
-    const { packetList } = data;
-    const container = document.getElementById('packet-list');
-    packetList.forEach(game => {
-      const { name, test } = game;
-
-      const title = document.createElement('h5');
-      title.className = 'card-title';
-      title.textContent = titleCase(name);
-
-      const cardBody = document.createElement('div');
-      cardBody.className = 'card-body';
-      cardBody.appendChild(title);
-
-      for (const { label, color, tools } of TOOL_GROUPS) {
-        const groupLabel = document.createElement('div');
-        groupLabel.className = 'text-body-secondary small mt-2 mb-1';
-        groupLabel.textContent = label;
-
-        const links = document.createElement('div');
-        links.className = 'd-flex flex-wrap gap-2';
-        for (const [text, path] of tools) {
-          const a = document.createElement('a');
-          a.className = `btn btn-sm btn-${color}`;
-          a.href = `${path}?packetName=${name}`;
-          a.textContent = text;
-          links.appendChild(a);
-        }
-
-        cardBody.appendChild(groupLabel);
-        cardBody.appendChild(links);
-      }
-
-      const visibilityLabel = document.createElement('div');
-      visibilityLabel.className = 'text-body-secondary small mt-2 mb-1';
-      visibilityLabel.textContent = 'Visibility';
-      cardBody.append(visibilityLabel, createPublishControl(name, !!test));
-
-      const card = document.createElement('div');
-      card.className = 'card h-100';
-      card.appendChild(cardBody);
-
-      const col = document.createElement('div');
-      col.className = 'col';
-      col.appendChild(card);
-
-      container.appendChild(col);
-    });
+  .then(({ packetList }) => {
+    const packetsBySet = Map.groupBy(packetList, packet => packet.set.name);
+    const container = document.getElementById('set-list');
+    for (const [setName, packets] of packetsBySet) {
+      container.appendChild(createSetCard(setName, packets));
+    }
   });
