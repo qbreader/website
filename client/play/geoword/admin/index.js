@@ -176,7 +176,7 @@ function createSetCard (setName, packets) {
   grid.className = `row row-cols-1 row-cols-lg-${lgColumns} row-cols-xxl-${xxlColumns} g-0 border-top packet-grid`;
   grid.append(...packets.map(createPacketItem));
 
-  const card = createCollapsibleCard(setName, [setLinks, grid]);
+  const card = createCollapsibleCard(titleCase(setName), [setLinks, grid]);
   card.classList.add('packet-grid-card');
 
   const col = document.createElement('div');
@@ -184,6 +184,8 @@ function createSetCard (setName, packets) {
   col.appendChild(card);
   return col;
 }
+
+attachCollapseAllButton({ buttonId: 'collapse-all', containerId: 'set-list' });
 
 fetch('/api/geoword/admin/packet-list')
   .then(response => response.json())
@@ -194,5 +196,3 @@ fetch('/api/geoword/admin/packet-list')
       container.appendChild(createSetCard(setName, packets));
     }
   });
-
-attachCollapseAllButton({ buttonId: 'collapse-all', containerId: 'set-list' });
