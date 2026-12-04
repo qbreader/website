@@ -103,7 +103,7 @@ function createPacketItem ({ name, test }) {
   header.append(title, createPublishControl(name, !!test));
 
   const item = document.createElement('div');
-  item.className = 'border p-2 h-100';
+  item.className = 'col border-top border-end p-2';
   item.appendChild(header);
 
   const query = '?' + new URLSearchParams({ packetName: name });
@@ -153,11 +153,7 @@ function createPacketItem ({ name, test }) {
   lastRow.appendChild(lastPair);
 
   item.append(...rows);
-
-  const col = document.createElement('div');
-  col.className = 'col';
-  col.appendChild(item);
-  return col;
+  return item;
 }
 
 /**
@@ -170,14 +166,11 @@ function createSetCard (setName, packets) {
   setLinks.append(' | ', createExportButton(setName));
 
   const grid = document.createElement('div');
-  grid.className = 'row row-cols-1 row-cols-lg-2 row-cols-xxl-3 g-2';
+  grid.className = 'row row-cols-1 row-cols-lg-2 row-cols-xxl-3 g-0';
+  grid.style.marginRight = '-1px';
   grid.append(...packets.map(createPacketItem));
 
-  const packetBody = document.createElement('div');
-  packetBody.className = 'card-body border-top';
-  packetBody.appendChild(grid);
-
-  return createCollapsibleCard(setName, [setLinks, packetBody]);
+  return createCollapsibleCard(setName, [setLinks, grid]);
 }
 
 fetch('/api/geoword/admin/packet-list')
