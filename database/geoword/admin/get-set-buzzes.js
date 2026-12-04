@@ -1,5 +1,4 @@
 import { buzzes, packets, teams, tossups } from '../collections.js';
-
 import { users } from '../../account-info/collections.js';
 
 /**
