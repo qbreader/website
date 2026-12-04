@@ -197,4 +197,4 @@ fetch('/api/geoword/admin/packet-list')
     }
   });
 
-attachCollapseAllButton({ button: document.getElementById('collapse-all'), container: document.getElementById('set-list') });
+attachCollapseAllButton({ buttonId: 'collapse-all', containerId: 'set-list' });
