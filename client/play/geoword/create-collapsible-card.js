@@ -11,7 +11,7 @@ export default function createCollapsibleCard (title, content) {
   toggle.textContent = title;
 
   const header = document.createElement('div');
-  header.className = 'card-header collapsible-card-header';
+  header.className = 'card-header clickable';
   header.appendChild(toggle);
 
   const body = document.createElement('div');
