@@ -1,9 +1,5 @@
 /**
- * Makes the button collapse every card in the container, or expand them all if none are expanded.
- * @param {object} params
- * @param {string} params.buttonId
- * @param {string} params.containerId - the element holding cards made by createCollapsibleCard
- */
+ * Makes the button collapse every card in the container, or expand them all if none are expanded. */
 export default function attachCollapseAllButton ({ buttonId, containerId }) {
   const button = document.getElementById(buttonId);
   const container = document.getElementById(containerId);
