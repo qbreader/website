@@ -18,8 +18,7 @@ const COLUMNS = {
 };
 
 function toRow (buzz) {
-  const row = { ...buzz, buzzTime: buzz.duration ? getBuzzTime(buzz, buzz.duration)?.toFixed(2) : null };
-  return Object.fromEntries(Object.entries(COLUMNS).map(([field, column]) => [column, row[field]]));
+  return { ...buzz, buzzTime: buzz.duration ? getBuzzTime(buzz, buzz.duration)?.toFixed(2) : null };
 }
 
 /**
@@ -36,7 +35,7 @@ export default async function exportBuzzpoints (setName) {
 
   const zip = new JSZip();
   for (const [packetName, packetBuzzes] of Map.groupBy(buzzes, buzz => buzz.packetName)) {
-    zip.file(`${packetName}.csv`, convertToCSV(Object.values(COLUMNS), packetBuzzes.map(toRow), { neutralizeFormulas: true }));
+    zip.file(`${packetName}.csv`, convertToCSV(Object.keys(COLUMNS), packetBuzzes.map(toRow), { columnNames: Object.values(COLUMNS), neutralizeFormulas: true }));
   }
 
   const a = document.createElement('a');
