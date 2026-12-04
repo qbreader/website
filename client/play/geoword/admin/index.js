@@ -1,4 +1,5 @@
 import exportBuzzpoints from './export-buzzpoints.js';
+import attachCollapseAllButton from '../attach-collapse-all-button.js';
 import createCollapsibleCard from '../create-collapsible-card.js';
 import createSetStatsLinks from '../create-set-stats-links.js';
 import { titleCase } from '../../../../shared/string-utils.js';
@@ -180,3 +181,5 @@ fetch('/api/geoword/admin/packet-list')
       container.appendChild(createSetCard(setName, packets));
     }
   });
+
+attachCollapseAllButton({ button: document.getElementById('collapse-all'), container: document.getElementById('set-list') });

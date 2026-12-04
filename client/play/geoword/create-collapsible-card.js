@@ -16,19 +16,27 @@ export default function createCollapsibleCard (title, content) {
   header.appendChild(toggle);
 
   const body = document.createElement('div');
+  body.className = 'collapse show';
   body.append(...content);
 
   const card = document.createElement('div');
   card.className = 'card h-100';
   card.append(header, body);
 
-  header.addEventListener('click', () => {
-    const expanded = toggle.getAttribute('aria-expanded') !== 'true';
-    toggle.setAttribute('aria-expanded', expanded);
-    header.classList.toggle('border-bottom-0', !expanded);
-    body.classList.toggle('d-none', !expanded);
-    card.classList.toggle('h-100', expanded);
+  header.addEventListener('click', () => bootstrap.Collapse.getOrCreateInstance(body).toggle());
+
+  body.addEventListener('show.bs.collapse', () => {
+    toggle.setAttribute('aria-expanded', 'true');
+    header.classList.remove('border-bottom-0');
+    card.classList.add('h-100');
   });
+
+  body.addEventListener('hide.bs.collapse', () => {
+    toggle.setAttribute('aria-expanded', 'false');
+    card.classList.remove('h-100');
+  });
+
+  body.addEventListener('hidden.bs.collapse', () => header.classList.add('border-bottom-0'));
 
   const col = document.createElement('div');
   col.className = 'col';

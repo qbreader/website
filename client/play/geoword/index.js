@@ -1,3 +1,4 @@
+import attachCollapseAllButton from './attach-collapse-all-button.js';
 import createCollapsibleCard from './create-collapsible-card.js';
 import createSetStatsLinks from './create-set-stats-links.js';
 import account from '../../scripts/accounts.js';
@@ -79,3 +80,5 @@ Promise.all([
     ...[...groupBySet(packetList)].map(([setName, setPackets]) => createSetCard(setName, setPackets, registrationSets.has(setName), teamSets.has(setName)))
   );
 });
+
+attachCollapseAllButton({ button: document.getElementById('collapse-all'), container: document.getElementById('set-list') });
