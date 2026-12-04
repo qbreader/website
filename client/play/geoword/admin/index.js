@@ -183,7 +183,7 @@ function createSetCard (setName, packets) {
   col.className = layout.col;
   const card = col.querySelector('.card');
   card.classList.add('overflow-hidden');
-  card.style.setProperty('--bs-border-color', 'var(--bs-border-color-translucent)');
+  card.style.setProperty('--bs-border-color', 'var(--bs-card-border-color)');
   return col;
 }
 
