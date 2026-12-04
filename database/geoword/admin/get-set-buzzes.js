@@ -4,8 +4,20 @@ import { users } from '../../account-info/collections.js';
 
 /**
  * @param {ObjectId} setId
- * @returns {Promise<Array<{ active: boolean, answer: string | null, celerity: number, division: string, duration: number | null, givenAnswer: string, isCorrect: boolean, packetName: string, points: number, questionNumber: number, teamName: string | null, username: string | null }>>}
- * every buzz on the set's packets, ordered by packet, division, question number and then celerity
+ * @returns {Promise<Array<{
+ *   active: boolean,
+ *   answer: string | null,
+ *   celerity: number,
+ *   division: string,
+ *   duration: number | null,
+ *   givenAnswer: string,
+ *   isCorrect: boolean,
+ *   packetName: string,
+ *   points: number,
+ *   questionNumber: number,
+ *   teamName: string | null,
+ *   username: string | null
+ * }>>} every buzz on the set's packets, ordered by packet, division, question number and then celerity
  */
 async function getSetBuzzes (setId) {
   const packetList = await packets.find({ 'set._id': setId }, { projection: { _id: 0, name: 1 } }).toArray();
