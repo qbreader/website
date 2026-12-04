@@ -47,6 +47,6 @@ export default async function exportBuzzpoints (setName) {
   a.href = URL.createObjectURL(await zip.generateAsync({ type: 'blob' }));
   a.download = `${setName}-buzzpoints.zip`;
   a.click();
-  URL.revokeObjectURL(a.href);
+  setTimeout(() => URL.revokeObjectURL(a.href), 0);
   return true;
 }
