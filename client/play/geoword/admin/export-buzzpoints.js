@@ -35,7 +35,12 @@ export default async function exportBuzzpoints (setName) {
 
   const zip = new JSZip();
   for (const [packetName, packetBuzzes] of Map.groupBy(buzzes, buzz => buzz.packetName)) {
-    zip.file(`${packetName}.csv`, convertToCSV(Object.keys(COLUMNS), packetBuzzes.map(toRow), { columnNames: Object.values(COLUMNS), neutralizeFormulas: true }));
+    const csv = convertToCSV(
+      Object.keys(COLUMNS),
+      packetBuzzes.map(toRow),
+      { columnNames: Object.values(COLUMNS), neutralizeFormulas: true }
+    );
+    zip.file(`${packetName}.csv`, csv);
   }
 
   const a = document.createElement('a');
