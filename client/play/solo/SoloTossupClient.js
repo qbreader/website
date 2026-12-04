@@ -36,13 +36,19 @@ export default class SoloTossupClient extends SoloClientMixin(TossupClient) {
     }
   }
 
+  // previousTossup is about an earlier tossup if nobody has buzzed on this one, and can be about the AI bot
+  buzzedOnCurrentTossup () {
+    const { tossup, userId } = this.room.previousTossup;
+    return userId === this.USER_ID && tossup === this.room.tossup;
+  }
+
   clearStats ({ userId }) {
     this.updateStatDisplay(this.room.players[userId]);
   }
 
   endCurrentTossup ({ isSkip, starred, tossup }) {
     super.endCurrentTossup({ starred, tossup });
-    if (!isSkip && this.room.previousTossup.userId === this.USER_ID && (this.room.mode !== MODE_ENUM.LOCAL)) {
+    if (!isSkip && this.buzzedOnCurrentTossup() && (this.room.mode !== MODE_ENUM.LOCAL)) {
       const previous = this.room.previousTossup;
       const pointValue = previous.isCorrect
         ? (previous.inSuperpower ? previous.superpowerValue : (previous.inPower ? previous.powerValue : 10))
@@ -91,6 +97,7 @@ export default class SoloTossupClient extends SoloClientMixin(TossupClient) {
     document.getElementById('next').disabled = false;
     document.getElementById('next').textContent = 'Next';
 
+    if (!this.buzzedOnCurrentTossup()) { return; }
     document.getElementById('toggle-correct').classList.remove('d-none');
     document.getElementById('toggle-correct').textContent = this.room.previousTossup.isCorrect ? 'I was wrong' : 'I was right';
   }
