@@ -2,24 +2,24 @@
 import { getBuzzTime } from '../buzzpoints/time.js';
 import { convertToCSV } from '../../../scripts/download.js';
 
-const HEADER = ['packet', 'division', 'question_number', 'answer', 'username', 'team', 'buzz_time', 'celerity', 'points', 'correct', 'given_answer', 'active'];
+const COLUMNS = {
+  packetName: 'packet',
+  division: 'division',
+  questionNumber: 'question_number',
+  answer: 'answer',
+  username: 'username',
+  teamName: 'team',
+  buzzTime: 'buzz_time',
+  celerity: 'celerity',
+  points: 'points',
+  isCorrect: 'correct',
+  givenAnswer: 'given_answer',
+  active: 'active'
+};
 
 function toRow (buzz) {
-  const buzzTime = buzz.duration ? getBuzzTime(buzz, buzz.duration) : null;
-  return {
-    packet: buzz.packetName,
-    division: buzz.division,
-    question_number: buzz.questionNumber,
-    answer: buzz.answer,
-    username: buzz.username,
-    team: buzz.teamName,
-    buzz_time: buzzTime?.toFixed(2),
-    celerity: buzz.celerity,
-    points: buzz.points,
-    correct: buzz.isCorrect,
-    given_answer: buzz.givenAnswer,
-    active: buzz.active
-  };
+  const row = { ...buzz, buzzTime: buzz.duration ? getBuzzTime(buzz, buzz.duration)?.toFixed(2) : null };
+  return Object.fromEntries(Object.entries(COLUMNS).map(([field, column]) => [column, row[field]]));
 }
 
 /**
@@ -36,7 +36,7 @@ export default async function exportBuzzpoints (setName) {
 
   const zip = new JSZip();
   for (const [packetName, packetBuzzes] of Map.groupBy(buzzes, buzz => buzz.packetName)) {
-    zip.file(`${packetName}.csv`, convertToCSV(HEADER, packetBuzzes.map(toRow), { neutralizeFormulas: true }));
+    zip.file(`${packetName}.csv`, convertToCSV(Object.values(COLUMNS), packetBuzzes.map(toRow), { neutralizeFormulas: true }));
   }
 
   const a = document.createElement('a');
