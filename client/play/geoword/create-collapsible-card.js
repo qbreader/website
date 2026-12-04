@@ -1,37 +1,34 @@
 /**
- * @param {object} params
- * @param {string} params.title
- * @param {Node[]} [params.headerContent] - shown beside the title; clicking these does not collapse the card
- * @param {Node[]} params.content - card sections hidden while the card is collapsed
+ * @param {string} title
+ * @param {Node[]} content - card sections hidden while the card is collapsed
  * @returns {HTMLDivElement} a grid column holding a card that collapses when its header is clicked
  */
-export default function createCollapsibleCard ({ title, headerContent = [], content }) {
+export default function createCollapsibleCard (title, content) {
   const toggle = document.createElement('button');
   toggle.type = 'button';
-  toggle.className = 'btn p-0 border-0 fs-5 text-start me-auto';
+  toggle.className = 'btn p-0 border-0 fs-5 text-start';
   toggle.setAttribute('aria-expanded', 'true');
   toggle.textContent = title;
 
   const header = document.createElement('div');
-  header.className = 'card-header d-flex align-items-center gap-2';
+  header.className = 'card-header';
   header.style.cursor = 'pointer';
-  header.append(toggle, ...headerContent);
+  header.appendChild(toggle);
 
   const body = document.createElement('div');
   body.append(...content);
 
-  header.addEventListener('click', event => {
-    if (event.target.closest('a, button') && !toggle.contains(event.target)) { return; }
+  const card = document.createElement('div');
+  card.className = 'card h-100';
+  card.append(header, body);
 
+  header.addEventListener('click', () => {
     const expanded = toggle.getAttribute('aria-expanded') !== 'true';
     toggle.setAttribute('aria-expanded', expanded);
     header.classList.toggle('border-bottom-0', !expanded);
     body.classList.toggle('d-none', !expanded);
+    card.classList.toggle('h-100', expanded);
   });
-
-  const card = document.createElement('div');
-  card.className = 'card';
-  card.append(header, body);
 
   const col = document.createElement('div');
   col.className = 'col';

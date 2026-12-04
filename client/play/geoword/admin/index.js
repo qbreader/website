@@ -1,30 +1,26 @@
 import exportBuzzpoints from './export-buzzpoints.js';
 import createCollapsibleCard from '../create-collapsible-card.js';
+import createSetStatsLinks from '../create-set-stats-links.js';
 import { titleCase } from '../../../../shared/string-utils.js';
 
-const TOOL_GROUPS = [
-  {
-    label: 'Results',
-    color: 'primary',
-    tools: [
-      ['Stats', '/play/geoword/admin/stats'],
-      ['Category Stats', '/play/geoword/admin/category-stats'],
-      ['Leaderboard', '/play/geoword/admin/leaderboard'],
-      ['Team Leaderboard', '/play/geoword/results/team-leaderboard'],
-      ['Teams', '/play/geoword/admin/teams'],
-      ['Packet', '/play/geoword/results/packet/', 'secondary']
-    ]
-  },
-  {
-    label: 'Manage',
-    color: 'success',
-    tools: [
-      ['Review buzzes', '/play/geoword/admin/protests'],
-      ['Payments', '/play/geoword/admin/manage-payments'],
-      ['Users', '/play/geoword/admin/users'],
-      ['Control Panel', '/play/geoword/admin/control-panel']
-    ]
-  }
+const TOOLS = [
+  ['Stats', '/play/geoword/admin/stats', 'primary'],
+  ['Leaderboard', '/play/geoword/admin/leaderboard', 'primary'],
+  ['Packet', '/play/geoword/results/packet/', 'secondary'],
+  ['Review buzzes', '/play/geoword/admin/protests', 'success']
+];
+
+const MORE_TOOL_GROUPS = [
+  [
+    ['Category Stats', '/play/geoword/admin/category-stats'],
+    ['Team Leaderboard', '/play/geoword/results/team-leaderboard'],
+    ['Teams', '/play/geoword/admin/teams']
+  ],
+  [
+    ['Payments', '/play/geoword/admin/manage-payments'],
+    ['Users', '/play/geoword/admin/users'],
+    ['Control Panel', '/play/geoword/admin/control-panel']
+  ]
 ];
 
 /**
@@ -71,8 +67,8 @@ function createPublishControl (packetName, hidden) {
 function createExportButton (setName) {
   const button = document.createElement('button');
   button.type = 'button';
-  button.className = 'btn btn-sm btn-outline-primary';
-  button.innerHTML = '<i class="bi bi-download" aria-hidden="true"></i> Export buzzpoints';
+  button.className = 'btn btn-link btn-sm p-0 align-baseline';
+  button.textContent = 'Download buzzpoints';
 
   button.addEventListener('click', async () => {
     button.disabled = true;
@@ -105,24 +101,46 @@ function createPacketItem ({ name, test }) {
   item.className = 'list-group-item';
   item.appendChild(header);
 
-  for (const { label, color, tools } of TOOL_GROUPS) {
-    const groupLabel = document.createElement('div');
-    groupLabel.className = 'text-body-secondary small mt-2 mb-1';
-    groupLabel.textContent = label;
+  const query = '?' + new URLSearchParams({ packetName: name });
 
-    const links = document.createElement('div');
-    links.className = 'd-flex flex-wrap gap-2';
-    for (const [text, path, toolColor = color] of tools) {
-      const a = document.createElement('a');
-      a.className = `btn btn-sm btn-${toolColor}`;
-      a.href = `${path}?packetName=${name}`;
-      a.textContent = text;
-      links.appendChild(a);
-    }
-
-    item.append(groupLabel, links);
+  const links = document.createElement('div');
+  links.className = 'd-flex flex-wrap gap-2 mt-2';
+  for (const [text, path, color] of TOOLS) {
+    const a = document.createElement('a');
+    a.className = `btn btn-sm btn-${color}`;
+    a.href = path + query;
+    a.textContent = text;
+    links.appendChild(a);
   }
 
+  const moreButton = document.createElement('button');
+  moreButton.type = 'button';
+  moreButton.className = 'btn btn-sm btn-outline-secondary dropdown-toggle';
+  moreButton.dataset.bsToggle = 'dropdown';
+  moreButton.setAttribute('aria-expanded', 'false');
+  moreButton.textContent = 'More';
+
+  const menu = document.createElement('ul');
+  menu.className = 'dropdown-menu';
+  MORE_TOOL_GROUPS.forEach((tools, index) => {
+    if (index > 0) { menu.insertAdjacentHTML('beforeend', '<li><hr class="dropdown-divider"></li>'); }
+    for (const [text, path] of tools) {
+      const a = document.createElement('a');
+      a.className = 'dropdown-item';
+      a.href = path + query;
+      a.textContent = text;
+      const li = document.createElement('li');
+      li.appendChild(a);
+      menu.appendChild(li);
+    }
+  });
+
+  const dropdown = document.createElement('div');
+  dropdown.className = 'dropdown';
+  dropdown.append(moreButton, menu);
+  links.appendChild(dropdown);
+
+  item.appendChild(links);
   return item;
 }
 
@@ -132,11 +150,14 @@ function createPacketItem ({ name, test }) {
  * @returns {HTMLDivElement} a grid column holding a card with the set's packets
  */
 function createSetCard (setName, packets) {
+  const setLinks = createSetStatsLinks(setName);
+  setLinks.append(' | ', createExportButton(setName));
+
   const list = document.createElement('ul');
-  list.className = 'list-group list-group-flush';
+  list.className = 'list-group list-group-flush border-top';
   list.append(...packets.map(createPacketItem));
 
-  return createCollapsibleCard({ title: setName, headerContent: [createExportButton(setName)], content: [list] });
+  return createCollapsibleCard(setName, [setLinks, list]);
 }
 
 fetch('/api/geoword/admin/packet-list')
