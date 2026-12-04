@@ -14,7 +14,7 @@ import isAdminById from '../account-info/is-admin-by-id.js';
  */
 async function hasPacketPrivileges (packetName, userId) {
   const packet = await packets.findOne({ name: packetName }, { projection: { set: 1 } });
-  if (!packet?.set) { return !!userId && await isAdminById(userId); }
+  if (!packet?.set) { return await isAdminById(userId); }
 
   return await hasSetPrivileges({ setId: packet.set._id, userId });
 }
