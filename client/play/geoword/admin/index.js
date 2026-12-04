@@ -115,7 +115,7 @@ function createPacketItem ({ name, test }) {
 
   const moreButton = document.createElement('button');
   moreButton.type = 'button';
-  moreButton.className = 'btn btn-sm btn-outline-secondary dropdown-toggle';
+  moreButton.className = 'btn btn-sm btn-secondary dropdown-toggle';
   moreButton.dataset.bsToggle = 'dropdown';
   moreButton.setAttribute('aria-expanded', 'false');
   moreButton.textContent = 'More';
@@ -138,7 +138,10 @@ function createPacketItem ({ name, test }) {
   const dropdown = document.createElement('div');
   dropdown.className = 'dropdown';
   dropdown.append(moreButton, menu);
-  links.appendChild(dropdown);
+  const lastRow = document.createElement('div');
+  lastRow.className = 'd-flex gap-2';
+  lastRow.append(links.lastElementChild, dropdown);
+  links.appendChild(lastRow);
 
   item.appendChild(links);
   return item;
