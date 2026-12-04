@@ -16,7 +16,6 @@ import recordPaymentrouter from './record-payment.js';
 import resolveProtestRouter from './resolve-protest.js';
 import revertOverrideRouter from './revert-override.js';
 import setBuzzesRouter from './set-buzzes.js';
-import setListRouter from './set-list.js';
 import statsRouter from './stats.js';
 import teamListRouter from './team-list.js';
 import teamRouter from './team.js';
@@ -31,7 +30,7 @@ import { Router } from 'express';
 
 const router = Router();
 
-const PACKETLESS_PATHS = ['/packet-list', '/set-buzzes', '/set-list'];
+const PACKETLESS_PATHS = ['/packet-list', '/set-buzzes'];
 
 router.use(async (req, res, next) => {
   const { username, token } = req.session;
@@ -77,7 +76,6 @@ router.use('/record-payment', recordPaymentrouter);
 router.use('/resolve-protest', resolveProtestRouter);
 router.use('/revert-override', revertOverrideRouter);
 router.use('/set-buzzes', setBuzzesRouter);
-router.use('/set-list', setListRouter);
 router.use('/stats', statsRouter);
 router.use('/team', teamRouter);
 router.use('/team-list', teamListRouter);
