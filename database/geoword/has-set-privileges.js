@@ -9,14 +9,8 @@ import isAdminById from '../account-info/is-admin-by-id.js';
  * @returns {Promise<Boolean>}
  */
 async function hasSetPrivileges (setId, userId) {
-  if (!userId) {
-    return false;
-  }
-
-  if (await isAdminById(userId)) {
-    return true;
-  }
-
+  if (!userId) { return false; }
+  if (await isAdminById(userId)) { return true; }
   return !!await sets.findOne({ _id: setId, specialUsers: userId }, { projection: { _id: 1 } });
 }
 
