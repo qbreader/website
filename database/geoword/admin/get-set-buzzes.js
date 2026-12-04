@@ -1,6 +1,6 @@
 import { buzzes, packets, teams, tossups } from '../collections.js';
 
-import getUsername from '../../account-info/get-username.js';
+import { users } from '../../account-info/collections.js';
 
 /**
  * @param {ObjectId} setId
@@ -20,17 +20,17 @@ async function getSetBuzzes (setId) {
   const tossupsById = new Map(tossupList.map(tossup => [String(tossup._id), tossup]));
   const teamNames = new Map(teamList.flatMap(({ teamName, members }) => members.map(id => [String(id), teamName])));
 
-  const userIds = new Map(buzzList.map(buzz => [String(buzz.user_id), buzz.user_id]));
-  const usernames = new Map(await Promise.all([...userIds].map(async ([key, userId]) => [key, await getUsername(userId)])));
+  const userList = await users.find({ _id: { $in: buzzList.map(buzz => buzz.user_id) } }, { projection: { username: 1 } }).toArray();
+  const usernames = new Map(userList.map(user => [String(user._id), user.username]));
 
-  return buzzList.map(({ packet, division, questionNumber, tossup_id: tossupId, user_id: userId, celerity, points, isCorrect, givenAnswer, active }) => {
-    const tossup = tossupsById.get(String(tossupId));
-    return {
+  return buzzList
+    .map(buzz => ({ ...buzz, tossup: tossupsById.get(String(buzz.tossup_id)) }))
+    .map(({ packet, division, questionNumber, tossup, user_id: userId, celerity, points, isCorrect, givenAnswer, active }) => ({
       packetName: packet.name,
       division,
       questionNumber,
       answer: tossup?.answer_sanitized ?? null,
-      username: usernames.get(String(userId)),
+      username: usernames.get(String(userId)) ?? null,
       teamName: teamNames.get(String(userId)) ?? null,
       celerity,
       duration: tossup?.duration ?? null,
@@ -38,8 +38,7 @@ async function getSetBuzzes (setId) {
       isCorrect,
       givenAnswer,
       active
-    };
-  });
+    }));
 }
 
 export default getSetBuzzes;
