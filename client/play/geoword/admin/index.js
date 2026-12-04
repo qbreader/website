@@ -6,14 +6,14 @@ import { titleCase } from '../../../../shared/string-utils.js';
 const TOOL_ROWS = [
   [
     ['Stats', '/play/geoword/admin/stats', 'primary'],
+    ['Category Stats', '/play/geoword/admin/category-stats', 'primary'],
     ['Leaderboard', '/play/geoword/admin/leaderboard', 'primary'],
-    ['Team Leaderboard', '/play/geoword/results/team-leaderboard', 'primary'],
-    ['Packet', '/play/geoword/results/packet/', 'secondary']
+    ['Team Leaderboard', '/play/geoword/results/team-leaderboard', 'primary']
   ],
   [
-    ['Category Stats', '/play/geoword/admin/category-stats', 'primary'],
     ['Protests', '/play/geoword/admin/protests', 'success'],
-    ['Payments', '/play/geoword/admin/manage-payments', 'success']
+    ['Payments', '/play/geoword/admin/manage-payments', 'success'],
+    ['Packet', '/play/geoword/results/packet/', 'secondary']
   ]
 ];
 
