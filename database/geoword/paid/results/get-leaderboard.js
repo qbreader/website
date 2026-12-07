@@ -20,6 +20,7 @@ function getAggregation ({ division, includeInactive, packetName }) {
         _id: '$user_id',
         active: { $first: '$active' },
         numberCorrect: { $sum: { $cond: [{ $gt: ['$points', 0] }, 1, 0] } },
+        tossupsHeard: { $sum: 1 },
         points: { $sum: '$points' },
         pointsPerTossup: { $avg: '$points' },
         averageCorrectCelerity: { $avg: { $cond: [{ $gt: ['$points', 0] }, '$celerity', undefined] } }
@@ -29,7 +30,7 @@ function getAggregation ({ division, includeInactive, packetName }) {
   ];
 }
 
-export default async function getLeaderboard ({ packetName, includeInactive = false, limit = 100 }) {
+export default async function getLeaderboard ({ packetName, viewerId, includeInactive = false, limit = 100 }) {
   const divisions = await getDivisions(packetName);
   if (!divisions || divisions.length === 0) {
     return {};
@@ -49,6 +50,7 @@ export default async function getLeaderboard ({ packetName, includeInactive = fa
       const userId = result[index]._id;
       result[index].username = await getUsername(userId);
       result[index].pointsPerGame = pointsPerGame.get(String(userId)) ?? null;
+      result[index].isYou = Boolean(viewerId) && userId.equals(viewerId);
     }
   }
 

@@ -53,8 +53,8 @@ router.get('/category-stats', async (req, res) => {
 });
 
 router.get('/leaderboard', async (req, res) => {
-  const { packetNames } = res.locals;
-  const leaderboard = await getSetLeaderboard({ packetNames });
+  const { packetNames, userId } = res.locals;
+  const leaderboard = await getSetLeaderboard({ packetNames, viewerId: userId });
   res.json({ leaderboard, packetNames });
 });
 
