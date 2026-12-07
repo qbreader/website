@@ -20,11 +20,10 @@ import statsRouter from './stats.js';
 import teamListRouter from './team-list.js';
 import teamRouter from './team.js';
 import usersRouter from './users.js';
+import requireUser from '../require-user.js';
 
-import getUserId from '../../../../database/account-info/get-user-id.js';
 import hasAnyPacketPrivileges from '../../../../database/geoword/has-any-packet-privileges.js';
 import hasPacketPrivileges from '../../../../database/geoword/has-packet-privileges.js';
-import { checkToken } from '../../../../server/authentication.js';
 
 import { Router } from 'express';
 
@@ -32,14 +31,10 @@ const router = Router();
 
 const PACKETLESS_PATHS = ['/packet-list', '/set-buzzes'];
 
-router.use(async (req, res, next) => {
-  const { username, token } = req.session;
-  if (!checkToken(username, token)) {
-    delete req.session;
-    return res.sendStatus(401);
-  }
+router.use(requireUser);
 
-  const userId = await getUserId(username);
+router.use(async (req, res, next) => {
+  const { userId } = res.locals;
   const packetName = req.query.packetName ?? req.body?.packetName;
 
   if (packetName === undefined && !PACKETLESS_PATHS.includes(req.path)) {
@@ -54,7 +49,6 @@ router.use(async (req, res, next) => {
     return res.sendStatus(403);
   }
 
-  res.locals.userId = userId;
   next();
 });
 
