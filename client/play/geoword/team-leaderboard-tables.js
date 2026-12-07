@@ -1,8 +1,8 @@
 import getMatchList from './results/team-matches.js';
+import createSortableTable from './create-sortable-table.js';
 import createTabs from '../../scripts/utilities/create-tabs.js';
 import { kebabCase } from '../../shared/string-utils.js';
 import formatCelerity from '../../scripts/utilities/format-celerity.js';
-import sortTable from '../../scripts/utilities/tables.js';
 
 /**
  * Builds the team standings tabs, one table per division.
@@ -14,22 +14,9 @@ export default function showTeamLeaderboard (teamLeaderboard, packetName) {
 
   for (const division of Object.keys(teamLeaderboard)) {
     const kebabed = kebabCase(division);
-    const table = document.createElement('table');
-    table.className = 'table table-hover team-standings';
-    table.id = `${kebabed}-table`;
-    const thead = table.createTHead();
-    const theadRow = thead.insertRow();
     const labels = ['#', 'Team', 'Players', 'W-L-T', 'Pct', 'Celerity', 'Correct', 'TUH', 'Points', 'PPTU', 'PPG'];
     const numeric = [true, false, true, false, true, true, true, true, true, true, true];
-    for (const index in labels) {
-      const label = labels[index];
-      const cell = document.createElement('th');
-      cell.textContent = label;
-      cell.scope = 'col';
-      cell.className = 'text-nowrap';
-      cell.addEventListener('click', () => sortTable(index, numeric[index], table.id, 1, 0));
-      theadRow.appendChild(cell);
-    }
+    const table = createSortableTable({ className: 'table table-hover team-standings', id: `${kebabed}-table`, labels, numeric });
     const tbody = table.createTBody();
     for (const index in teamLeaderboard[division]) {
       const { teamName, memberCount, wins, losses, ties, winPercentage, pointsPerGame, numberCorrect, points, pointsPerTossup, tossupsHeard, averageCorrectCelerity, isYourTeam } = teamLeaderboard[division][index];
