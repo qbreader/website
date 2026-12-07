@@ -32,6 +32,8 @@ These are the principles this codebase is built on. Work within them rather than
 
 7. **Verify in proportion, and report honestly.** There is no automated test suite. Lint and build every code change; run the app when it's worth the time (see Verification expectations). Say what you did and didn't verify.
 
+8. **One source of truth, loosely coupled pieces.** Before writing logic, find the function that already makes that decision and call it, rather than reimplementing it somewhere convenient (a Mongo pipeline, the client, another module). If two places must agree, changing one should never require remembering to change the other: derive one from the other, or have both call a shared function. Prefer pure functions that take data and return data (e.g. `server/geoword/merge-buzzes.js`, `shared/geoword-scoring.js`), and keep database reads, network calls and DOM writes out of functions that contain logic: read the data first, pass it to the logic, then write the result. Compose small functions instead of adding flags or branches to large ones. The exception is the room and client class hierarchies, which are built on inheritance and mixins on purpose: extend them in that style (e.g. a new mixin like `VotekickMixin`) rather than restructuring them.
+
 ## Repository Layout
 
 ```
