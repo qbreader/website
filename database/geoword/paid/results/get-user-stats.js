@@ -34,21 +34,16 @@ async function getUserStats (packetName, userId) {
 
     if (question) {
       question.bestUsername = await getUsername(question.bestUserId);
-      question.rank = 1 + await buzzes.countDocuments({
-        'packet.name': packetName,
-        questionNumber: question._id,
-        division,
-        active: true,
-        $or: [
-          {
-            $and: [
-              { celerity: { $gt: buzzArray[index].celerity } },
-              { points: { $eq: buzzArray[index].points } }
-            ]
-          },
-          { points: { $gt: buzzArray[index].points } }
-        ]
-      });
+      question.rank = buzzArray[index].points > 0
+        ? 1 + await buzzes.countDocuments({
+          'packet.name': packetName,
+          questionNumber: question._id,
+          division,
+          active: true,
+          points: { $gt: 0 },
+          celerity: { $gt: buzzArray[index].celerity }
+        })
+        : null;
     } else {
       leaderboard[index] = {
         _id: index,
@@ -56,7 +51,7 @@ async function getUserStats (packetName, userId) {
         bestUsername: '',
         averageCorrectCelerity: 0,
         averagePoints: 0,
-        rank: 1
+        rank: buzzArray[index].points > 0 ? 1 : null
       };
     }
   }

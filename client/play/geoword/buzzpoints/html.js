@@ -69,10 +69,11 @@ export function getCluesHTML (tossup, buzzpoints) {
 export function getBuzzTableHTML (tossup, buzzpoints, { extraHeader, renderExtraCell } = {}) {
   let rows = '';
   // Every rank gets the width of the longest one, so that usernames line up
-  const rankWidth = String(buzzpoints.length).length;
+  const correctBuzzpoints = buzzpoints.filter(buzz => buzz.points > 0);
+  const rankWidth = String(correctBuzzpoints.length).length;
   for (const buzz of buzzpoints) {
-    // Tied buzzes share the number of the first of them
-    const rank = buzzpoints.findIndex(other => other.celerity === buzz.celerity) + 1;
+    // Only correct buzzes are ranked, and tied buzzes share a rank
+    const rank = buzz.points > 0 ? 1 + correctBuzzpoints.filter(other => other.celerity > buzz.celerity).length : '';
     let data = '';
     if (tossup.duration) {
       const time = getBuzzTime(buzz, tossup.duration);
@@ -86,7 +87,7 @@ export function getBuzzTableHTML (tossup, buzzpoints, { extraHeader, renderExtra
       <tr ${data} ${who ? `class="buzz-table-${who}"` : ''}>
         <td class="text-break">
           <div class="d-flex align-items-baseline gap-2">
-            <small class="flex-shrink-0 text-end text-body-secondary" style="min-width: ${rankWidth}ch"><span class="visually-hidden">Rank </span>${rank}</small>
+            <small class="flex-shrink-0 text-end text-body-secondary" style="min-width: ${rankWidth}ch">${rank && `<span class="visually-hidden">Rank </span>${rank}`}</small>
             <div>
               <span class="d-block ${buzz.isYou ? 'fw-bold' : ''}">${escapeHTML(buzz.username)}${who ? `<span class="visually-hidden"> (${who})</span>` : ''}</span>
               ${buzz.teamName ? `<small class="d-block opacity-75">${escapeHTML(buzz.teamName)}</small>` : ''}

@@ -41,7 +41,7 @@ fetch('/api/geoword/paid/results/stats?' + new URLSearchParams({ packetName }))
             <div class="row mb-3">
                 <div class="col-6">
                     <div><b>#${buzzArray[i].questionNumber}</b> <span id="protest-status-${buzzArray[i].questionNumber}">${pendingString}</span></div>
-                    <div><b>Your rank:</b> ${leaderboard[i].rank}</div>
+                    <div><b>Your rank:</b> ${leaderboard[i].rank ?? '—'}</div>
                     <div><b>Celerity:</b> ${formatCelerity(buzzArray[i].celerity ?? 0)}</div>
                     <div><b>Points:</b> ${buzzArray[i].points}</div>
                     <div><b>Given answer:</b> ${escapeHTML(buzzArray[i].givenAnswer)} ${getPromptString(buzzArray[i])}</div>
