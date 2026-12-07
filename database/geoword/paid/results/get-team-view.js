@@ -2,6 +2,7 @@ import getUsername from '../../../account-info/get-username.js';
 import getQuestionCount from '../../get-question-count.js';
 import getTeamBuzzes from './get-team-buzzes.js';
 import hasFinished from '../../../../server/geoword/has-finished.js';
+import mergeBuzzes from '../../../../server/geoword/merge-buzzes.js';
 
 /**
  * @param {Object} options
@@ -26,14 +27,16 @@ async function getTeamView ({ packetName, division, team, viewerId, includeInact
     finished: hasFinished({ buzzes: allBuzzes.filter(buzz => buzz.user_id.equals(member)), questionCount })
   })));
 
+  const countedBuzzes = new Set(mergeBuzzes(allBuzzes));
   const questions = await Promise.all(teamBuzzes.map(async question => ({
     questionNumber: question.questionNumber,
-    answer: question.answer_sanitized,
+    answer: question.answer,
     buzzes: await Promise.all(question.buzzes.map(async buzz => ({
-      username: await getUsername(buzz.user_id),
+      celerity: buzz.celerity,
+      counted: countedBuzzes.has(buzz),
       givenAnswer: buzz.givenAnswer,
       points: buzz.points,
-      celerity: buzz.celerity
+      username: await getUsername(buzz.user_id)
     })))
   })));
 
