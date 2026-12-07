@@ -19,17 +19,18 @@ function getAggregation ({ division, includeInactive, packetName }) {
       $group: {
         _id: '$user_id',
         active: { $first: '$active' },
+        averageCorrectCelerity: { $avg: { $cond: [{ $gt: ['$points', 0] }, '$celerity', undefined] } },
         numberCorrect: { $sum: { $cond: [{ $gt: ['$points', 0] }, 1, 0] } },
         points: { $sum: '$points' },
         pointsPerTossup: { $avg: '$points' },
-        averageCorrectCelerity: { $avg: { $cond: [{ $gt: ['$points', 0] }, '$celerity', undefined] } }
+        tossupsHeard: { $sum: 1 }
       }
     }
     // Sorted and limited in getLeaderboard, since PPG comes from the team standings
   ];
 }
 
-export default async function getLeaderboard ({ packetName, includeInactive = false, limit = 100 }) {
+export default async function getLeaderboard ({ includeInactive = false, limit = 100, packetName, viewerId }) {
   const divisions = await getDivisions(packetName);
   if (!divisions || divisions.length === 0) {
     return {};
@@ -47,8 +48,9 @@ export default async function getLeaderboard ({ packetName, includeInactive = fa
     const pointsPerGame = getPlayerPointsPerGame(teamLeaderboard[divisions[divisionIndex]] ?? []);
     for (const index in result) {
       const userId = result[index]._id;
-      result[index].username = await getUsername(userId);
+      result[index].isYou = Boolean(viewerId) && userId.equals(viewerId);
       result[index].pointsPerGame = pointsPerGame.get(String(userId)) ?? null;
+      result[index].username = await getUsername(userId);
     }
   }
 

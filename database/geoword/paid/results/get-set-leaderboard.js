@@ -5,32 +5,32 @@ import { comparePlayers } from '../../../../server/geoword/player-standings.js';
 import { getPlayerPointsPerGame } from '../../../../server/geoword/play-round-robin.js';
 import getUsername from '../../../account-info/get-username.js';
 
-function getAggregation ({ packetNames }) {
-  return [
-    { $match: { 'packet.name': { $in: packetNames }, active: true } },
-    {
-      $group: {
-        _id: { division: '$division', user_id: '$user_id' },
-        numberCorrect: { $sum: { $cond: [{ $gt: ['$points', 0] }, 1, 0] } },
-        points: { $sum: '$points' },
-        pointsPerTossup: { $avg: '$points' },
-        averageCorrectCelerity: { $avg: { $cond: [{ $gt: ['$points', 0] }, '$celerity', undefined] } }
-      }
-    }
-  ];
-}
-
 /**
  * Individual standings added up across packets. A player's points are totaled over every
  * packet in `packetNames`, and PPG comes from the cumulative team standings.
  * @param {Object} options
- * @param {String[]} options.packetNames
  * @param {Number} [options.limit] - players to return per division
+ * @param {String[]} options.packetNames
+ * @param {ObjectId} [options.viewerId] - marks the viewer with `isYou`
  * @returns {Promise<Object<string, Object[]>>} division name -> players, best first
  */
-export default async function getSetLeaderboard ({ packetNames, limit = 100 }) {
+export default async function getSetLeaderboard ({ limit = 100, packetNames, viewerId }) {
+  const aggregation = [
+    { $match: { 'packet.name': { $in: packetNames }, active: true } },
+    {
+      $group: {
+        _id: { division: '$division', user_id: '$user_id' },
+        averageCorrectCelerity: { $avg: { $cond: [{ $gt: ['$points', 0] }, '$celerity', undefined] } },
+        numberCorrect: { $sum: { $cond: [{ $gt: ['$points', 0] }, 1, 0] } },
+        points: { $sum: '$points' },
+        pointsPerTossup: { $avg: '$points' },
+        tossupsHeard: { $sum: 1 }
+      }
+    }
+  ];
+
   const [results, teamLeaderboard] = await Promise.all([
-    buzzes.aggregate(getAggregation({ packetNames })).toArray(),
+    buzzes.aggregate(aggregation).toArray(),
     getSetTeamLeaderboard({ packetNames })
   ]);
 
@@ -44,8 +44,9 @@ export default async function getSetLeaderboard ({ packetNames, limit = 100 }) {
       return {
         ...stats,
         _id: userId,
-        username: await getUsername(userId),
-        pointsPerGame: pointsPerGame.get(String(userId)) ?? null
+        isYou: Boolean(viewerId) && userId.equals(viewerId),
+        pointsPerGame: pointsPerGame.get(String(userId)) ?? null,
+        username: await getUsername(userId)
       };
     }));
 
