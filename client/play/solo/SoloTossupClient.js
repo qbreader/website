@@ -42,7 +42,7 @@ export default class SoloTossupClient extends SoloClientMixin(TossupClient) {
 
   endCurrentTossup ({ isSkip, starred, tossup }) {
     super.endCurrentTossup({ starred, tossup });
-    if (!isSkip && this.room.previousTossup.userId === this.USER_ID && (this.room.mode !== MODE_ENUM.LOCAL)) {
+    if (!isSkip && this.userBuzzedOnCurrentTossup() && (this.room.mode !== MODE_ENUM.LOCAL)) {
       const previous = this.room.previousTossup;
       const pointValue = previous.isCorrect
         ? (previous.inSuperpower ? previous.superpowerValue : (previous.inPower ? previous.powerValue : 10))
@@ -91,6 +91,7 @@ export default class SoloTossupClient extends SoloClientMixin(TossupClient) {
     document.getElementById('next').disabled = false;
     document.getElementById('next').textContent = 'Next';
 
+    if (!this.userBuzzedOnCurrentTossup()) { return; }
     document.getElementById('toggle-correct').classList.remove('d-none');
     document.getElementById('toggle-correct').textContent = this.room.previousTossup.isCorrect ? 'I was wrong' : 'I was right';
   }
@@ -124,6 +125,11 @@ export default class SoloTossupClient extends SoloClientMixin(TossupClient) {
 
     // disable clear stats button if no stats
     document.getElementById('clear-stats').disabled = (tuh === 0);
+  }
+
+  userBuzzedOnCurrentTossup () {
+    const { tossup, userId } = this.room.previousTossup;
+    return userId === this.USER_ID && tossup === this.room.tossup;
   }
 }
 
