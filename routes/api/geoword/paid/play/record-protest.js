@@ -1,16 +1,22 @@
 import getUserId from '../../../../../database/account-info/get-user-id.js';
 import recordProtest from '../../../../../database/geoword/paid/play/record-protest.js';
+import validateString from '../../../../validators/string.js';
 
 import { Router } from 'express';
+
+const MAX_EXPLANATION_LENGTH = 1000;
 
 const router = Router();
 
 router.put('/', async (req, res) => {
   const { username } = req.session;
   req.query.questionNumber = parseInt(req.query.questionNumber);
-  const { packetName, questionNumber } = req.query;
+  validateString(req.query, 'explanation');
+  const { packetName, questionNumber, explanation } = req.query;
+  if (explanation.length > MAX_EXPLANATION_LENGTH) { return res.status(400).send(`Explanation must be at most ${MAX_EXPLANATION_LENGTH} characters`); }
+
   const userId = await getUserId(username);
-  const result = await recordProtest(packetName, questionNumber, userId);
+  const result = await recordProtest({ packetName, questionNumber, userId, explanation });
 
   if (result.matchedCount > 0) {
     res.sendStatus(200);
