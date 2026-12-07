@@ -1,4 +1,5 @@
 import { titleCase } from '../../../../shared/string-utils.js';
+import formatCelerity from '../../../scripts/utilities/format-celerity.js';
 
 const search = new URLSearchParams(window.location.search);
 const packetName = search.get('packetName');
@@ -20,14 +21,28 @@ function createCell (text, tag = 'td') {
 }
 
 /**
- * @param {object} buzz
- * @returns {HTMLTableCellElement}
+ * @param {{ givenAnswer: string, points: number, celerity: number, counted: boolean } | undefined} buzz
+ * @returns {HTMLTableCellElement} the buzz and what it scored, boxed if it counted for the team
  */
 function createBuzzCell (buzz) {
   if (!buzz) { return createCell('—'); }
 
-  const cell = createCell(`${buzz.givenAnswer} (${buzz.points > 0 ? '+' : ''}${buzz.points})`);
-  cell.className = buzz.points > 0 ? 'table-success' : buzz.points < 0 ? 'table-danger' : '';
+  const { givenAnswer, points, celerity, counted } = buzz;
+  const cell = createCell(givenAnswer);
+  const color = points > 0 ? 'table-success' : points < 0 ? 'table-danger' : '';
+  cell.className = `text-break ${color} ${counted ? 'border border-3 border-primary' : ''}`;
+
+  const details = document.createElement('small');
+  details.className = 'd-block text-body-secondary';
+  details.textContent = `${formatCelerity(celerity ?? 0)} ${points > 0 ? '+' : ''}${points}`;
+  cell.appendChild(details);
+
+  if (counted) {
+    const label = document.createElement('span');
+    label.className = 'visually-hidden';
+    label.textContent = 'Counted for the team';
+    cell.appendChild(label);
+  }
   return cell;
 }
 
