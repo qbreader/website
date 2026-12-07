@@ -29,5 +29,6 @@ export default async function paidMiddleware (req, res, next) {
     return res.redirect(`/play/geoword/payment?packetName=${packetName}`);
   }
 
+  res.locals.userId = userId;
   next();
 }
