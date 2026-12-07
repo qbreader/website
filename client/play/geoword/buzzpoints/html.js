@@ -34,6 +34,16 @@ export function getCluesHTML (tossup, buzzpoints) {
           <span class="ms-auto small text-nowrap opacity-75">${count}</span>
         </button>`;
     });
+    const correct = counts.reduce((sum, count) => sum + count.correct, 0);
+    const total = counts.reduce((sum, count) => sum + count.total, 0);
+    if (total > 0) {
+      html += `
+        <div class="list-group-item d-flex align-items-baseline gap-3">
+          <span class="font-monospace invisible" aria-hidden="true">-:--</span>
+          <span style="font-variant-caps: all-small-caps">Total</span>
+          <span class="ms-auto small text-nowrap opacity-75" title="${correct} of ${total} buzzes correct" aria-label="${correct} of ${total} buzzes correct">${correct}/${total} (${Math.round(100 * correct / total)}%)</span>
+        </div>`;
+    }
     return html + '</div>';
   }
 
@@ -76,7 +86,7 @@ export function getBuzzTableHTML (tossup, buzzpoints, { extraHeader, renderExtra
       <tr ${data} ${who ? `class="buzz-table-${who}"` : ''}>
         <td class="text-break">
           <div class="d-flex align-items-baseline gap-2">
-            <small class="d-none d-md-block flex-shrink-0 text-end text-body-secondary" style="min-width: ${rankWidth}ch"><span class="visually-hidden">Rank </span>${rank}</small>
+            <small class="flex-shrink-0 text-end text-body-secondary" style="min-width: ${rankWidth}ch"><span class="visually-hidden">Rank </span>${rank}</small>
             <div>
               <span class="d-block ${buzz.isYou ? 'fw-bold' : ''}">${escapeHTML(buzz.username)}${who ? `<span class="visually-hidden"> (${who})</span>` : ''}</span>
               ${buzz.teamName ? `<small class="d-block opacity-75">${escapeHTML(buzz.teamName)}</small>` : ''}
