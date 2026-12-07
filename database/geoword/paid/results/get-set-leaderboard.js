@@ -5,8 +5,17 @@ import { comparePlayers } from '../../../../server/geoword/player-standings.js';
 import { getPlayerPointsPerGame } from '../../../../server/geoword/play-round-robin.js';
 import getUsername from '../../../account-info/get-username.js';
 
-function getAggregation ({ packetNames }) {
-  return [
+/**
+ * Individual standings added up across packets. A player's points are totaled over every
+ * packet in `packetNames`, and PPG comes from the cumulative team standings.
+ * @param {Object} options
+ * @param {Number} [options.limit] - players to return per division
+ * @param {String[]} options.packetNames
+ * @param {ObjectId} [options.viewerId] - marks the viewer with `isYou`
+ * @returns {Promise<Object<string, Object[]>>} division name -> players, best first
+ */
+export default async function getSetLeaderboard ({ limit = 100, packetNames, viewerId }) {
+  const aggregation = [
     { $match: { 'packet.name': { $in: packetNames }, active: true } },
     {
       $group: {
@@ -19,20 +28,9 @@ function getAggregation ({ packetNames }) {
       }
     }
   ];
-}
 
-/**
- * Individual standings added up across packets. A player's points are totaled over every
- * packet in `packetNames`, and PPG comes from the cumulative team standings.
- * @param {Object} options
- * @param {Number} [options.limit] - players to return per division
- * @param {String[]} options.packetNames
- * @param {ObjectId} [options.viewerId] - marks the viewer with `isYou`
- * @returns {Promise<Object<string, Object[]>>} division name -> players, best first
- */
-export default async function getSetLeaderboard ({ limit = 100, packetNames, viewerId }) {
   const [results, teamLeaderboard] = await Promise.all([
-    buzzes.aggregate(getAggregation({ packetNames })).toArray(),
+    buzzes.aggregate(aggregation).toArray(),
     getSetTeamLeaderboard({ packetNames })
   ]);
 
