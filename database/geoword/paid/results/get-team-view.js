@@ -32,11 +32,11 @@ async function getTeamView ({ packetName, division, team, viewerId, includeInact
     questionNumber: question.questionNumber,
     answer: question.answer,
     buzzes: await Promise.all(question.buzzes.map(async buzz => ({
-      username: await getUsername(buzz.user_id),
+      celerity: buzz.celerity,
+      counted: countedBuzzes.has(buzz),
       givenAnswer: buzz.givenAnswer,
       points: buzz.points,
-      celerity: buzz.celerity,
-      counted: countedBuzzes.has(buzz)
+      username: await getUsername(buzz.user_id)
     })))
   })));
 
