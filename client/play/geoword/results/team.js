@@ -76,7 +76,9 @@ if (!response.ok) {
 
   document.getElementById('team-table-body').replaceChildren(...questions.map(question => {
     const row = document.createElement('tr');
-    row.append(createCell(question.questionNumber), createCell(question.answer));
+    const answerCell = document.createElement('td');
+    answerCell.innerHTML = question.answer;
+    row.append(createCell(question.questionNumber), answerCell);
     for (const member of members) {
       row.appendChild(createBuzzCell(question.buzzes.find(buzz => buzz.username === member.username)));
     }

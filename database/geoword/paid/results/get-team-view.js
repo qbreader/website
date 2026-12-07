@@ -30,7 +30,7 @@ async function getTeamView ({ packetName, division, team, viewerId, includeInact
   const countedBuzzes = new Set(mergeBuzzes(allBuzzes));
   const questions = await Promise.all(teamBuzzes.map(async question => ({
     questionNumber: question.questionNumber,
-    answer: question.answer_sanitized,
+    answer: question.answer,
     buzzes: await Promise.all(question.buzzes.map(async buzz => ({
       username: await getUsername(buzz.user_id),
       givenAnswer: buzz.givenAnswer,
