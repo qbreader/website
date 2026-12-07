@@ -134,6 +134,7 @@ Runtime testing (running the server, loading pages, driving a browser) is option
 - **Modules**: ESM everywhere (`"type": "module"`). Use explicit file extensions in imports (`./foo.js`).
 - **Import grouping**: keep relative imports on consecutive lines and package imports on consecutive lines, with relative imports first and a single blank line between the two groups.
 - **Named arguments**: when a function takes multiple parameters whose types are not unique (e.g. two strings or two numbers), take them as a single destructured object (`function f ({ username, email })`) instead of positional arguments.
+- **Alphabetical order**: list object fields, destructured parameters and function arguments alphabetically when no other order is more meaningful. A natural order wins when there is one, such as an identifier first or a large nested field last.
 - **Naming**: kebab-case filenames for modules (`get-random-name.js`); PascalCase filenames for classes (`TossupRoom.js`). A class with a **lowercase name consists of all static methods** (e.g. `api`, `account`); a **capitalized class is meant to be instantiated**.
 - **Client file ordering** (top to bottom): imports → global variables → function definitions → DOM event listeners → other code.
 - **DOM**: use `textContent`, never `innerText`. Think hard before using `innerHTML` with user-influenced input — user-facing multiplayer strings are sanitized with DOMPurify on the server; don't create new unsanitized paths.
