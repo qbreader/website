@@ -5,8 +5,9 @@ import sortTable from '../../scripts/utilities/tables.js';
 
 /**
  * Builds the category leaderboard tabs and fills them in.
+ * Players with `active: false` are highlighted and left out of the ranking.
  * @param {Object<string, Object[]>} leaderboards - division name -> each category's leaderboard
- * @param {string} myUsername - the viewer, whose row is highlighted
+ * @param {string} [myUsername] - the viewer, whose row is highlighted
  */
 export default function showCategoryLeaderboards (leaderboards, myUsername) {
   const divs = createTabs({ tabNames: Object.keys(leaderboards) });
@@ -51,14 +52,15 @@ export default function showCategoryLeaderboards (leaderboards, myUsername) {
       const leaderboard = leaderboards[division];
       const users = leaderboard[index].users;
 
+      let numberSkipped = 0;
       let innerHTML = '';
       for (const index in users) {
-        const user = users[index].user;
-        const { username, numberCorrect, points, pointsPerTossup, averageCorrectCelerity } = user;
+        const { active, averageCorrectCelerity, numberCorrect, points, pointsPerTossup, username } = users[index].user;
+        const inactive = active === false;
 
         innerHTML += `
-      <tr ${username === myUsername && 'class="table-info"'}>
-          <td>${parseInt(index) + 1}</td>
+      <tr ${username === myUsername || inactive ? 'class="table-info"' : ''}>
+          <td>${inactive ? '' : parseInt(index) + 1 - numberSkipped}</td>
           <th scope="row">${escapeHTML(username)}</th>
           <td>${formatCelerity(averageCorrectCelerity ?? 0)}</td>
           <td>${numberCorrect}</td>
@@ -66,6 +68,8 @@ export default function showCategoryLeaderboards (leaderboards, myUsername) {
           <td>${(pointsPerTossup ?? 0.0).toFixed(2)}</td>
       </tr>
     `;
+
+        if (inactive) { numberSkipped++; }
       }
 
       document.getElementById(`${kebabed}-leaderboard-body`).innerHTML = innerHTML;
