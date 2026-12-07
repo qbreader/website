@@ -36,11 +36,6 @@ export default class SoloTossupClient extends SoloClientMixin(TossupClient) {
     }
   }
 
-  userBuzzedOnCurrentTossup () {
-    const { tossup, userId } = this.room.previousTossup;
-    return userId === this.USER_ID && tossup === this.room.tossup;
-  }
-
   clearStats ({ userId }) {
     this.updateStatDisplay(this.room.players[userId]);
   }
@@ -130,6 +125,11 @@ export default class SoloTossupClient extends SoloClientMixin(TossupClient) {
 
     // disable clear stats button if no stats
     document.getElementById('clear-stats').disabled = (tuh === 0);
+  }
+
+  userBuzzedOnCurrentTossup () {
+    const { tossup, userId } = this.room.previousTossup;
+    return userId === this.USER_ID && tossup === this.room.tossup;
   }
 }
 
