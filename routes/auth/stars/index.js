@@ -11,22 +11,13 @@ import tossupsRouter from './tossups.js';
 import unstarBonusRouter from './unstar-bonus.js';
 import unstarTossupRouter from './unstar-tossup.js';
 
-import { checkToken } from '../../../server/authentication.js';
+import requireUser from '../../require-user.js';
 
 import { Router } from 'express';
 
 const router = Router();
 
-router.use((req, res, next) => {
-  const { username, token } = req.session;
-  if (!checkToken(username, token)) {
-    delete req.session;
-    res.sendStatus(401);
-    return;
-  }
-
-  next();
-});
+router.use(requireUser);
 
 router.use('/bonus-ids', bonusIdsRouter);
 router.use('/bonuses', bonusesRouter);

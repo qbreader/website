@@ -20,7 +20,7 @@ import statsRouter from './stats.js';
 import teamListRouter from './team-list.js';
 import teamRouter from './team.js';
 import usersRouter from './users.js';
-import requireUser from '../require-user.js';
+import requireUser from '../../../require-user.js';
 
 import hasAnyPacketPrivileges from '../../../../database/geoword/has-any-packet-privileges.js';
 import hasPacketPrivileges from '../../../../database/geoword/has-packet-privileges.js';

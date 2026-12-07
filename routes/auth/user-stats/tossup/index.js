@@ -1,7 +1,6 @@
 import allRouter from './all.js';
 import graphRouter from './graph.js';
 
-import getUserId from '../../../../database/account-info/get-user-id.js';
 import getBestBuzz from '../../../../database/account-info/user-stats/get-best-buzz.js';
 import getSummaryTossupStats from '../../../../database/account-info/user-stats/get-summary-tossup-stats.js';
 import replaceSetIdsWithNames from '../../../../database/qbreader/replace-set-ids-with-names.js';
@@ -10,8 +9,7 @@ import { Router } from 'express';
 const router = Router();
 
 router.get('/', async (req, res) => {
-  const { username } = req.session;
-  const userId = await getUserId(username);
+  const { userId } = res.locals;
   const { difficulties, setName, includeMultiplayer, includeSingleplayer, startDate, endDate } = req.query;
   const query = { difficulties, setName, includeMultiplayer, includeSingleplayer, startDate, endDate };
 

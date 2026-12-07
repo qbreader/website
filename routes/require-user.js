@@ -1,5 +1,5 @@
-import getUserId from '../../../database/account-info/get-user-id.js';
-import { checkToken } from '../../../server/authentication.js';
+import getUserId from '../database/account-info/get-user-id.js';
+import { checkToken } from '../server/authentication.js';
 
 /** Rejects requests that aren't logged in, and stores the user's id and username in `res.locals`. */
 export default async function requireUser (req, res, next) {
