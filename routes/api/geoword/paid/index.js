@@ -27,6 +27,7 @@ router.use(async (req, res, next) => {
     return res.status(403).send('Payment required');
   }
 
+  res.locals.userId = userId;
   next();
 });
 

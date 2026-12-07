@@ -1,4 +1,3 @@
-import getUserId from '../../../../../database/account-info/get-user-id.js';
 import getAnswer from '../../../../../database/geoword/paid/play/get-answer.js';
 import logPlayEvent from '../../../../../database/geoword/paid/play/log-play-event.js';
 import recordBuzz from '../../../../../database/geoword/paid/play/record-buzz.js';
@@ -13,7 +12,7 @@ router.get('/', async (req, res) => {
   const answer = await getAnswer(packetName, division, questionNumber);
   const { directive, directedPrompt } = checkAnswer(answer, givenAnswer);
 
-  const userId = await getUserId(req.session.username);
+  const { userId } = res.locals;
   logPlayEvent({ type: 'check-answer', packetName, questionNumber, userId, givenAnswer, directive }).catch(console.error);
 
   if (directive === 'prompt') {

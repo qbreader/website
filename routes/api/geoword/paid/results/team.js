@@ -1,4 +1,3 @@
-import getUserId from '../../../../../database/account-info/get-user-id.js';
 import getBuzzCount from '../../../../../database/geoword/get-buzz-count.js';
 import getDivisionChoice from '../../../../../database/geoword/get-division-choice.js';
 import getPacketSet from '../../../../../database/geoword/get-packet-set.js';
@@ -12,7 +11,7 @@ const router = Router();
 
 router.get('/', async (req, res) => {
   const { packetName } = req.query;
-  const userId = await getUserId(req.session.username);
+  const { userId } = res.locals;
 
   const set = await getPacketSet(packetName);
   const team = set && await getTeam(set._id, userId);
