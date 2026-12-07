@@ -6,7 +6,7 @@ import { buzzes } from '../../collections.js';
  * @param {String} options.division
  * @param {Object} options.team
  * @param {Boolean} [options.includeInactive] - count buzzes excluded from rankings
- * @returns {Promise<Array<{ questionNumber: number, answer_sanitized: string, buzzes: Array<{ user_id: ObjectId, givenAnswer: string, points: number, celerity: number }> }>>}
+ * @returns {Promise<Array<{ questionNumber: number, answer_sanitized: string, buzzes: Array<{ questionNumber: number, user_id: ObjectId, givenAnswer: string, points: number, celerity: number }> }>>}
  */
 async function getTeamBuzzes ({ packetName, division, team, includeInactive = false }) {
   return await buzzes.aggregate([
@@ -32,7 +32,7 @@ async function getTeamBuzzes ({ packetName, division, team, includeInactive = fa
       $group: {
         _id: '$questionNumber',
         answer_sanitized: { $first: '$tossup.answer_sanitized' },
-        buzzes: { $push: { user_id: '$user_id', givenAnswer: '$givenAnswer', points: '$points', celerity: '$celerity' } }
+        buzzes: { $push: { questionNumber: '$questionNumber', user_id: '$user_id', givenAnswer: '$givenAnswer', points: '$points', celerity: '$celerity' } }
       }
     },
     { $sort: { _id: 1 } },
