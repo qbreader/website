@@ -30,7 +30,7 @@ export default function showLeaderboard (leaderboard) {
     }
     const tbody = table.createTBody();
     for (const index in leaderboard[division]) {
-      const { username, numberCorrect, tossupsHeard, points, pointsPerTossup, pointsPerGame, averageCorrectCelerity, isYou } = leaderboard[division][index];
+      const { averageCorrectCelerity, isYou, numberCorrect, points, pointsPerGame, pointsPerTossup, tossupsHeard, username } = leaderboard[division][index];
 
       const row = tbody.insertRow();
       if (isYou) { row.classList.add('player-standings-you'); }
