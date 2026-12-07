@@ -1,7 +1,7 @@
+import createSortableTable from './create-sortable-table.js';
 import createTabs from '../../scripts/utilities/create-tabs.js';
 import { escapeHTML, kebabCase } from '../../shared/string-utils.js';
 import formatCelerity from '../../scripts/utilities/format-celerity.js';
-import sortTable from '../../scripts/utilities/tables.js';
 
 /**
  * Builds the category leaderboard tabs and fills them in.
@@ -13,22 +13,10 @@ export default function showCategoryLeaderboards (leaderboards, myUsername) {
 
   for (const division of Object.keys(leaderboards)) {
     const kebabed = kebabCase(division);
-    const table = document.createElement('table');
-    table.className = 'table table-hover';
-    table.id = `${kebabed}-table`;
-    const thead = table.createTHead();
-    const theadRow = thead.insertRow();
     const labels = ['#', 'Username', 'Celerity', 'Correct', 'Points', 'PPTU'];
     const numeric = [true, false, true, true, true, true];
-    for (const index in labels) {
-      const label = labels[index];
-      const cell = document.createElement('th');
-      cell.textContent = label;
-      cell.scope = 'col';
-      cell.addEventListener('click', () => sortTable(index, numeric[index], table.id, 2, 0));
-      theadRow.appendChild(cell);
-    }
-    const averageRow = thead.insertRow();
+    const table = createSortableTable({ className: 'table table-hover', headerRows: 2, id: `${kebabed}-table`, labels, numeric });
+    const averageRow = table.tHead.insertRow();
     averageRow.id = `${kebabed}-leaderboard-average`;
     averageRow.className = 'table-active';
     const tbody = table.createTBody();
