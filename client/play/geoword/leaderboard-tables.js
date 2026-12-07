@@ -5,6 +5,7 @@ import sortTable from '../../scripts/utilities/tables.js';
 
 /**
  * Builds the individual leaderboard tabs, one table per division.
+ * Players with `active: false` are highlighted and left out of the ranking.
  * @param {Object<string, Object[]>} leaderboard - division name -> each player's stats
  */
 export default function showLeaderboard (leaderboard) {
@@ -29,12 +30,13 @@ export default function showLeaderboard (leaderboard) {
       theadRow.appendChild(cell);
     }
     const tbody = table.createTBody();
+    let numberSkipped = 0;
     for (const index in leaderboard[division]) {
-      const { averageCorrectCelerity, isYou, numberCorrect, points, pointsPerGame, pointsPerTossup, tossupsHeard, username } = leaderboard[division][index];
+      const { active, averageCorrectCelerity, isYou, numberCorrect, points, pointsPerGame, pointsPerTossup, tossupsHeard, username } = leaderboard[division][index];
 
       const row = tbody.insertRow();
       if (isYou) { row.classList.add('player-standings-you'); }
-      row.insertCell().textContent = parseInt(index) + 1;
+      row.insertCell().textContent = parseInt(index) + 1 - numberSkipped;
       const name = row.insertCell();
       name.textContent = username;
       if (isYou) {
@@ -50,6 +52,11 @@ export default function showLeaderboard (leaderboard) {
       row.insertCell().textContent = points;
       row.insertCell().textContent = (pointsPerTossup ?? 0.0).toFixed(2);
       row.insertCell().textContent = pointsPerGame === null ? '–' : pointsPerGame.toFixed(2);
+
+      if (active === false) {
+        row.classList.add('table-info');
+        numberSkipped++;
+      }
     }
     if (leaderboard[division].some(({ pointsPerGame }) => pointsPerGame !== null)) {
       const note = document.createElement('p');

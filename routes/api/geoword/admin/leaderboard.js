@@ -6,8 +6,8 @@ const router = Router();
 
 router.get('/', async (req, res) => {
   req.query.includeInactive = req.query.includeInactive === 'true';
-  const { packetName, includeInactive } = req.query;
-  const leaderboard = await getLeaderboard({ packetName, includeInactive });
+  const { includeInactive, packetName } = req.query;
+  const leaderboard = await getLeaderboard({ includeInactive, packetName, viewerId: res.locals.userId });
   res.json({ leaderboard });
 });
 
