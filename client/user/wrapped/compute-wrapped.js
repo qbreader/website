@@ -3,8 +3,8 @@
  * Nothing in this file touches the DOM, so it can be run (and tested) in Node as well as in the browser.
  */
 
-// Daily stats are bucketed by the server in this time zone (see get-tossup-graph-stats.js).
-const STATS_TIME_ZONE = 'America/New_York';
+import { STATS_TIME_ZONE } from '../../../shared/stats-time.js';
+
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
 
 // Categories with fewer tossups than this are ignored when picking strongest / weakest categories.

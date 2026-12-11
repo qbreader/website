@@ -4,7 +4,8 @@ import getBonusGraphStats from '../../../database/account-info/user-stats/get-bo
 import getSummaryBonusStats from '../../../database/account-info/user-stats/get-summary-bonus-stats.js';
 import getSummaryTossupStats from '../../../database/account-info/user-stats/get-summary-tossup-stats.js';
 import getTossupGraphStats from '../../../database/account-info/user-stats/get-tossup-graph-stats.js';
-import { sets } from '../../../database/qbreader/collections.js';
+import nameSetStats from '../../../database/qbreader/name-set-stats.js';
+import { getStatsYear, getStatsYearRange } from '../../../shared/stats-time.js';
 import validateInt from '../../validators/int.js';
 
 import { Router } from 'express';
@@ -12,21 +13,6 @@ import { Router } from 'express';
 const router = Router();
 
 const MIN_WRAPPED_YEAR = 2000;
-
-const setsById = {};
-for (const set of await sets.find({}).toArray()) {
-  setsById[set._id] = set.name;
-}
-
-/**
- * Renames the `_id` of each set stat from a set id to a set name.
- * @param {Object[]} setStats
- */
-function nameSets (setStats) {
-  for (const stat of setStats) {
-    stat._id = setsById[stat._id] || null;
-  }
-}
 
 /**
  * Trims a best buzz down to the fields that the wrapped page displays.
@@ -52,19 +38,17 @@ function trimBestBuzz (bestBuzz) {
 
 /**
  * Query parameters:
- * - `year`: a calendar year (UTC), or `all` for all time. Defaults to the current year.
+ * - `year`: a calendar year (in the stats time zone), or `all` for all time. Defaults to the current year.
  */
 router.get('/', async (req, res) => {
-  const currentYear = new Date().getUTCFullYear();
+  const currentYear = getStatsYear();
   const allTime = req.query.year === 'all';
   const { year } = validateInt({ year: req.query.year }, 'year', { defaultValue: currentYear, lowerBound: MIN_WRAPPED_YEAR, upperBound: currentYear });
 
   const query = {
     includeMultiplayer: true,
     includeSingleplayer: true,
-    startDate: allTime ? null : new Date(Date.UTC(year, 0, 1)),
-    // `endDate` is inclusive, so this covers all of December 31
-    endDate: allTime ? null : new Date(Date.UTC(year, 11, 31))
+    ...(allTime ? { endDate: null, startDate: null } : getStatsYearRange(year))
   };
 
   const userId = await getUserId(req.session.username);
@@ -84,8 +68,8 @@ router.get('/', async (req, res) => {
     getBonusGraphStats(userId, query)
   ]);
 
-  nameSets(tossupSets);
-  nameSets(bonusSets);
+  nameSetStats(tossupSets);
+  nameSetStats(bonusSets);
 
   res.json({
     year: allTime ? null : year,

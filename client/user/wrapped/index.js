@@ -1,11 +1,12 @@
 import { buildShareText, computeWrapped } from './compute-wrapped.js';
 import { buildSlides, formatNumber, usesTouch } from './slides.js';
+import { getStatsYear } from '../../../shared/stats-time.js';
 
 const YEARS_OFFERED = 5;
 const COUNT_UP_DURATION_MS = 900;
 const COPIED_LABEL_DURATION_MS = 2000;
 
-const currentYear = new Date().getFullYear();
+const currentYear = getStatsYear();
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 const yearSelect = document.getElementById('wrapped-year');
