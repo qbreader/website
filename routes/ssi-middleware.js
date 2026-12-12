@@ -12,12 +12,9 @@ const ssiFiles = ssiFileNames.map(fileName => fs.readFileSync(`${ssiDirectory}/$
 
 export function replaceSSI (html) {
   for (let i = 0; i < ssiFileNames.length; i++) {
-    const include = `<!--#include virtual="/ssi/${ssiFileNames[i]}" -->`;
-    if (wrappedFileNames.has(ssiFileNames[i]) && !isWrappedSeason()) {
-      html = html.replace(include, '');
-      continue;
-    }
-    html = html.replace(include, ssiFiles[i]);
+    if (wrappedFileNames.has(ssiFileNames[i]) && !isWrappedSeason()) { continue; }
+
+    html = html.replace(`<!--#include virtual="/ssi/${ssiFileNames[i]}" -->`, ssiFiles[i]);
   }
   return html;
 }
