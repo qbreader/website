@@ -54,15 +54,24 @@ fetch('/api/geoword/paid/results/stats?' + new URLSearchParams({ packetName }))
     document.getElementById('stats').innerHTML = innerHTML;
   });
 
+const justificationInput = document.getElementById('protest-justification');
+
+function updateJustificationCount () {
+  document.getElementById('protest-justification-count').textContent = `${justificationInput.value.length} / ${justificationInput.maxLength}`;
+}
+
+justificationInput.addEventListener('input', updateJustificationCount);
+
 protestModal.addEventListener('show.bs.modal', event => {
   protestModal.dataset.questionNumber = event.relatedTarget.dataset.questionNumber;
   document.getElementById('protest-question-number').textContent = protestModal.dataset.questionNumber;
-  document.getElementById('protest-justification').value = '';
+  justificationInput.value = '';
+  updateJustificationCount();
 });
 
 document.getElementById('protest-submit').addEventListener('click', async () => {
   const { questionNumber } = protestModal.dataset;
-  const justification = document.getElementById('protest-justification').value.trim();
+  const justification = justificationInput.value.trim();
 
   const status = document.getElementById(`protest-status-${questionNumber}`);
   status.textContent = 'Submitting protest...';
