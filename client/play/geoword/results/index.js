@@ -6,6 +6,7 @@ const search = new URLSearchParams(window.location.search);
 const packetName = search.get('packetName');
 const packetTitle = titleCase(packetName);
 const protestModal = document.getElementById('protest-modal');
+const justificationInput = document.getElementById('protest-justification');
 
 document.getElementById('compare-link').href = `./compare?packetName=${packetName}`;
 document.getElementById('category-stats-link').href = `./category-stats?packetName=${packetName}`;
@@ -53,8 +54,6 @@ fetch('/api/geoword/paid/results/stats?' + new URLSearchParams({ packetName }))
     }
     document.getElementById('stats').innerHTML = innerHTML;
   });
-
-const justificationInput = document.getElementById('protest-justification');
 
 function updateJustificationCount () {
   document.getElementById('protest-justification-count').textContent = `${justificationInput.value.length} / ${justificationInput.maxLength}`;
