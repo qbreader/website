@@ -241,7 +241,7 @@ document.getElementById('play-sample').addEventListener('click', function () {
 });
 
 document.getElementById('record-protest').addEventListener('click', async () => {
-  if (await recordProtest(packetName, questionNumber)) {
+  if (await recordProtest({ packetName, questionNumber })) {
     document.getElementById('record-protest-confirmation').classList.remove('d-none');
   }
 });

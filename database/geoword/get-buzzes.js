@@ -23,6 +23,7 @@ async function getBuzzes (packetName, division, userId, protests = false) {
     projection.pendingProtest = 1;
     projection.decision = 1;
     projection.reason = 1;
+    projection.protestExplanation = 1;
   }
 
   return await buzzes.aggregate([
