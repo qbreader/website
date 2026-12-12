@@ -8,7 +8,7 @@ const MAX_EXPLANATION_LENGTH = 250;
 const router = Router();
 
 router.put('/', async (req, res) => {
-  const { packetName, questionNumber, explanation } = validate(req.query, {
+  const { packetName, questionNumber, explanation } = validate(req.body, {
     packetName: rules.string(),
     questionNumber: rules.int({ defaultValue: 1, lowerBound: 1 }),
     explanation: rules.string({ maxLength: MAX_EXPLANATION_LENGTH })
