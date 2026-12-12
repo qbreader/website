@@ -142,7 +142,7 @@ async function loadYear (year) {
   showMessage('info', 'Loading your stats...');
 
   try {
-    const response = await fetch('/auth/user-stats/wrapped?' + new URLSearchParams({ year }));
+    const response = await fetch('/auth/user-stats/wrapped?' + new URLSearchParams(year === 'all' ? { allTime: 'true' } : { year }));
     if (load !== latestLoad) { return; }
 
     if (response.status === 401) {
