@@ -108,7 +108,7 @@ export function getBuzzTableHTML (tossup, buzzpoints, { extraHeader, renderExtra
       <div class="buzz-table" tabindex="0" aria-label="Buzzes on question ${tossup.questionNumber}">
         <table class="table table-hover mb-0 buzz-table-fixed">
           <thead>
-            <tr><th scope="col">Player</th><th scope="col" class="text-end buzz-table-celerity">Celerity</th><th scope="col" class="text-end buzz-table-points">Pts</th><th scope="col">Answer</th>${renderExtraCell ? `<th scope="col">${extraHeader}</th>` : ''}</tr>
+            <tr><th scope="col">Player</th><th scope="col" class="text-end buzz-table-celerity">Celerity</th><th scope="col" class="text-end buzz-table-points">Pts</th><th scope="col" class="buzz-table-answer">Answer</th>${renderExtraCell ? `<th scope="col">${extraHeader}</th>` : ''}</tr>
           </thead>
           <tbody>${rows}</tbody>
         </table>
