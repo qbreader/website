@@ -54,21 +54,17 @@ fetch('/api/geoword/paid/results/stats?' + new URLSearchParams({ packetName }))
     document.getElementById('stats').innerHTML = innerHTML;
   });
 
-document.getElementById('stats').addEventListener('click', async event => {
-  const link = event.target.closest('.record-protest');
-  if (!link) { return; }
+let protestQuestionNumber;
 
-  event.preventDefault();
-  protestModal.dataset.questionNumber = link.dataset.questionNumber;
-  document.getElementById('protest-question-number').textContent = link.dataset.questionNumber;
+protestModal.addEventListener('show.bs.modal', event => {
+  protestQuestionNumber = event.relatedTarget.dataset.questionNumber;
+  document.getElementById('protest-question-number').textContent = protestQuestionNumber;
   document.getElementById('protest-explanation').value = '';
-  bootstrap.Modal.getOrCreateInstance(protestModal).show();
 });
 
 document.getElementById('protest-submit').addEventListener('click', async () => {
-  const { questionNumber } = protestModal.dataset;
+  const questionNumber = protestQuestionNumber;
   const explanation = document.getElementById('protest-explanation').value.trim();
-  bootstrap.Modal.getInstance(protestModal).hide();
 
   const status = document.getElementById(`protest-status-${questionNumber}`);
   status.textContent = 'Submitting protest...';
@@ -110,7 +106,7 @@ function getPromptString (buzz) {
 }
 
 function getProtestLinkString (buzz) {
-  return `<a href="#" class="record-protest" data-question-number="${Number(buzz.questionNumber)}">Submit protest</a>`;
+  return `<a href="#" data-bs-toggle="modal" data-bs-target="#protest-modal" data-question-number="${Number(buzz.questionNumber)}">Submit protest</a>`;
 }
 
 function getProtestStatusHTML (buzz) {
