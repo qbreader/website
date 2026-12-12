@@ -24,6 +24,8 @@ fetch('/api/geoword/paid/results/stats?' + new URLSearchParams({ packetName }))
     const pointsPerTossup = (tossupsHeard === 0 ? 0 : points / tossupsHeard).toFixed(2);
     document.getElementById('statline').textContent = `${pointsPerTossup} points per question (${points} points / ${tossupsHeard} TUH), celerity: ${averageCorrectCelerity}`;
 
+    document.getElementById('rank-note').classList.toggle('d-none', numberCorrect === tossupsHeard);
+
     let innerHTML = '<hr>';
 
     for (const i in buzzArray) {
@@ -41,7 +43,7 @@ fetch('/api/geoword/paid/results/stats?' + new URLSearchParams({ packetName }))
             <div class="row mb-3">
                 <div class="col-6">
                     <div><b>#${buzzArray[i].questionNumber}</b> <span id="protest-status-${buzzArray[i].questionNumber}">${pendingString}</span></div>
-                    <div><b>Your rank:</b> ${leaderboard[i].rank ?? '—'}</div>
+                    <div><b>Your rank:</b> ${formatRank(leaderboard[i].rank, buzzArray[i].points)}</div>
                     <div><b>Celerity:</b> ${formatCelerity(buzzArray[i].celerity ?? 0)}</div>
                     <div><b>Points:</b> ${buzzArray[i].points}</div>
                     <div><b>Given answer:</b> ${escapeHTML(buzzArray[i].givenAnswer)} ${getPromptString(buzzArray[i])}</div>
@@ -85,6 +87,11 @@ fetch('/api/geoword/paid/results/has-team?' + new URLSearchParams({ packetName }
   .then(response => response.json())
   .then(({ hasTeam }) => document.getElementById('team-link-container').classList.toggle('d-none', !hasTeam));
 document.getElementById('packet-link').href = `./packet/?packetName=${packetName}`;
+
+function formatRank (rank, points) {
+  if (rank == null) { return '—'; }
+  return points > 0 ? rank : `(${rank})`;
+}
 
 function getPromptString (buzz) {
   if (!buzz?.prompts) {

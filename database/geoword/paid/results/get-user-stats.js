@@ -1,7 +1,7 @@
 import { buzzes } from '../../collections.js';
 import getDivisionChoice from '../../get-division-choice.js';
 import getBuzzes from '../../get-buzzes.js';
-import rankBuzz from '../../../../shared/geoword-rank.js';
+import { rankCelerity } from '../../../../shared/geoword-rank.js';
 
 import getUsername from '../../../account-info/get-username.js';
 
@@ -35,7 +35,7 @@ async function getUserStats (packetName, userId) {
   ).toArray();
 
   const leaderboard = await Promise.all(buzzArray.map(async buzz => {
-    const rank = rankBuzz(buzz, divisionBuzzes.filter(other => other.questionNumber === buzz.questionNumber));
+    const rank = buzz.celerity == null ? null : rankCelerity(buzz, divisionBuzzes.filter(other => other.questionNumber === buzz.questionNumber));
     const question = questionStats.find(stats => stats._id === buzz.questionNumber);
     if (!question) {
       return { _id: buzz.questionNumber, bestCelerity: 0, bestUsername: '', averageCorrectCelerity: 0, averagePoints: 0, rank };
