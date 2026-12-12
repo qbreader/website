@@ -1,9 +1,8 @@
 import { buzzes } from '../../collections.js';
 
+import getTopPlayersWithUsernames from './get-top-players-with-usernames.js';
+import { playerStatsFields } from './player-stats-fields.js';
 import getSetTeamLeaderboard from './get-set-team-leaderboard.js';
-import { comparePlayers } from '../../../../server/geoword/player-standings.js';
-import { getPlayerPointsPerGame } from '../../../../server/geoword/play-round-robin.js';
-import getUsername from '../../../account-info/get-username.js';
 
 /**
  * Individual standings added up across packets. A player's points are totaled over every
@@ -17,16 +16,7 @@ import getUsername from '../../../account-info/get-username.js';
 export default async function getSetLeaderboard ({ limit = 100, packetNames, viewerId }) {
   const aggregation = [
     { $match: { 'packet.name': { $in: packetNames }, active: true } },
-    {
-      $group: {
-        _id: { division: '$division', user_id: '$user_id' },
-        averageCorrectCelerity: { $avg: { $cond: [{ $gt: ['$points', 0] }, '$celerity', undefined] } },
-        numberCorrect: { $sum: { $cond: [{ $gt: ['$points', 0] }, 1, 0] } },
-        points: { $sum: '$points' },
-        pointsPerTossup: { $avg: '$points' },
-        tossupsHeard: { $sum: 1 }
-      }
-    }
+    { $group: { _id: { division: '$division', user_id: '$user_id' }, ...playerStatsFields } }
   ];
 
   const [results, teamLeaderboard] = await Promise.all([
@@ -36,22 +26,10 @@ export default async function getSetLeaderboard ({ limit = 100, packetNames, vie
 
   const divisions = new Set([...results.map(result => result._id.division), ...Object.keys(teamLeaderboard)]);
   const entries = await Promise.all([...divisions].map(async division => {
-    const divisionResults = results.filter(result => result._id.division === division);
-    const pointsPerGame = getPlayerPointsPerGame(teamLeaderboard[division] ?? []);
-
-    const players = await Promise.all(divisionResults.map(async stats => {
-      const userId = stats._id.user_id;
-      return {
-        ...stats,
-        _id: userId,
-        isYou: Boolean(viewerId) && userId.equals(viewerId),
-        pointsPerGame: pointsPerGame.get(String(userId)) ?? null,
-        username: await getUsername(userId)
-      };
-    }));
-
-    const topPlayers = players.sort(comparePlayers).slice(0, limit);
-    return [division, topPlayers];
+    const players = results
+      .filter(result => result._id.division === division)
+      .map(result => ({ ...result, _id: result._id.user_id }));
+    return [division, await getTopPlayersWithUsernames({ limit, players, teamRecords: teamLeaderboard[division] ?? [], viewerId })];
   }));
 
   return Object.fromEntries(entries);
