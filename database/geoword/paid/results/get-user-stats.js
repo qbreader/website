@@ -1,6 +1,7 @@
 import { buzzes } from '../../collections.js';
 import getDivisionChoice from '../../get-division-choice.js';
 import getBuzzes from '../../get-buzzes.js';
+import { getRankAssumingCorrect } from '../../../../shared/geoword-rank.js';
 
 import getUsername from '../../../account-info/get-username.js';
 
@@ -12,7 +13,7 @@ async function getUserStats (packetName, userId) {
   const division = await getDivisionChoice(packetName, userId);
   const buzzArray = await getBuzzes(packetName, division, userId, true);
 
-  const leaderboard = await buzzes.aggregate([
+  const questionStats = await buzzes.aggregate([
     { $match: { 'packet.name': packetName, division, active: true } },
     { $addFields: { isCorrect: { $gt: ['$points', 0] } } },
     { $addFields: { correctCelerity: { $cond: ['$isCorrect', '$celerity', undefined] } } },
@@ -25,41 +26,22 @@ async function getUserStats (packetName, userId) {
         averagePoints: { $avg: '$points' },
         bestUserId: { $first: '$user_id' }
       }
-    },
-    { $sort: { _id: 1 } }
+    }
   ]).toArray();
 
-  for (const index in buzzArray) {
-    const question = leaderboard[index];
+  const divisionBuzzes = await buzzes.find(
+    { 'packet.name': packetName, division, active: true },
+    { projection: { _id: 0, questionNumber: 1, celerity: 1, points: 1 } }
+  ).toArray();
 
-    if (question) {
-      question.bestUsername = await getUsername(question.bestUserId);
-      question.rank = 1 + await buzzes.countDocuments({
-        'packet.name': packetName,
-        questionNumber: question._id,
-        division,
-        active: true,
-        $or: [
-          {
-            $and: [
-              { celerity: { $gt: buzzArray[index].celerity } },
-              { points: { $eq: buzzArray[index].points } }
-            ]
-          },
-          { points: { $gt: buzzArray[index].points } }
-        ]
-      });
-    } else {
-      leaderboard[index] = {
-        _id: index,
-        bestCelerity: 0,
-        bestUsername: '',
-        averageCorrectCelerity: 0,
-        averagePoints: 0,
-        rank: 1
-      };
+  const leaderboard = await Promise.all(buzzArray.map(async buzz => {
+    const rank = buzz.celerity == null ? null : getRankAssumingCorrect(buzz, divisionBuzzes.filter(other => other.questionNumber === buzz.questionNumber));
+    const question = questionStats.find(stats => stats._id === buzz.questionNumber);
+    if (!question) {
+      return { _id: buzz.questionNumber, bestCelerity: 0, bestUsername: '', averageCorrectCelerity: 0, averagePoints: 0, rank };
     }
-  }
+    return { ...question, bestUsername: await getUsername(question.bestUserId), rank };
+  }));
 
   return { buzzArray, division, leaderboard };
 }
