@@ -48,7 +48,7 @@ router.get('/', async (req, res) => {
   const query = {
     includeMultiplayer: true,
     includeSingleplayer: true,
-    ...(allTime ? { endDate: null, startDate: null } : getStatsYearRange(year))
+    ...(allTime ? { startDate: null, endDate: null } : getStatsYearRange(year))
   };
 
   const userId = await getUserId(req.session.username);
