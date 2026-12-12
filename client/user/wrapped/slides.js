@@ -334,7 +334,7 @@ export function buildSlides (wrapped, actions) {
   if (wrapped.topSubcategory || wrapped.topSet) {
     slides.push(favoritesSlide(wrapped));
   }
-  if (wrapped.bestBuzz) {
+  if (wrapped.bestBuzz?.tossup) {
     slides.push(bestBuzzSlide(wrapped));
   }
   if (wrapped.bonuses.count > 0) {
