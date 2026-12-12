@@ -21,7 +21,10 @@ async function recordProtest ({ packetName, questionNumber, userId, explanation 
       override: { $exists: false }
     },
     {
-      $set: { pendingProtest: true, ...(explanation && { protestExplanation: explanation }) }
+      $set: {
+        pendingProtest: true,
+        ...(explanation && { protestExplanation: explanation })
+      }
     }
   );
 }
