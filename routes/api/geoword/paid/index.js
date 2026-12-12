@@ -16,10 +16,7 @@ router.use(requireUser);
 
 router.use(async (req, res, next) => {
   const paid = await checkPayment(req.query.packetName, res.locals.userId);
-  if (!paid) {
-    return res.status(403).send('Payment required');
-  }
-
+  if (!paid) { return res.status(403).send('Payment required'); }
   next();
 });
 
