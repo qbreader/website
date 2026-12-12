@@ -14,7 +14,7 @@ export function comparePlayers (a, b) {
     (b.averageCorrectCelerity ?? -1) - (a.averageCorrectCelerity ?? -1);
 }
 
-export function rankPlayers ({ limit, players, teamRecords, viewerId }) {
+export function rankPlayers ({ players, teamRecords, viewerId }) {
   const pointsPerGame = getPlayerPointsPerGame(teamRecords);
   return players
     .map(player => ({
@@ -22,6 +22,5 @@ export function rankPlayers ({ limit, players, teamRecords, viewerId }) {
       isYou: Boolean(viewerId) && player._id.equals(viewerId),
       pointsPerGame: pointsPerGame.get(String(player._id)) ?? null
     }))
-    .sort(comparePlayers)
-    .slice(0, limit);
+    .sort(comparePlayers);
 }
