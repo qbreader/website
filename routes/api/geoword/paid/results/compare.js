@@ -5,10 +5,8 @@ import { Router } from 'express';
 const router = Router();
 
 router.get('/', async (req, res) => {
-  const { username } = req.session;
-
   const { packetName, division, opponent } = req.query;
-  const myBuzzes = await getBuzzes(packetName, division, await getUserId(username));
+  const myBuzzes = await getBuzzes(packetName, division, res.locals.userId);
   const opponentBuzzes = (await getBuzzes(packetName, division, await getUserId(opponent))).slice(0, myBuzzes.length);
 
   res.json({ myBuzzes, opponentBuzzes });

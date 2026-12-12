@@ -1,4 +1,3 @@
-import getUserId from '../../../../../database/account-info/get-user-id.js';
 import getAudio from '../../../../../database/geoword/get-audio.js';
 import getSampleAudio from '../../../../../database/geoword/paid/play/get-sample-audio.js';
 import logPlayEvent from '../../../../../database/geoword/paid/play/log-play-event.js';
@@ -12,7 +11,7 @@ router.get('/question.mp3', async (req, res) => {
   try {
     const audio = await getAudio({ packetName, division, questionNumber });
 
-    const userId = await getUserId(req.session.username);
+    const { userId } = res.locals;
     logPlayEvent({ type: 'audio', packetName, questionNumber, userId }).catch(console.error);
 
     res.send(audio);
