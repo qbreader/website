@@ -4,15 +4,10 @@ import graphRouter from './graph.js';
 import getUserId from '../../../../database/account-info/get-user-id.js';
 import getBestBuzz from '../../../../database/account-info/user-stats/get-best-buzz.js';
 import getSummaryTossupStats from '../../../../database/account-info/user-stats/get-summary-tossup-stats.js';
-import { sets } from '../../../../database/qbreader/collections.js';
+import nameSetStats from '../../../../database/qbreader/name-set-stats.js';
 
 import { Router } from 'express';
 const router = Router();
-
-const setsById = {};
-for (const set of await sets.find({}).toArray()) {
-  setsById[set._id] = set.name;
-}
 
 router.get('/', async (req, res) => {
   const { username } = req.session;
@@ -28,9 +23,7 @@ router.get('/', async (req, res) => {
     await getSummaryTossupStats(userId, 'set_id', query)
   ]);
 
-  for (const stat of setStats) {
-    stat._id = setsById[stat._id] || null;
-  }
+  nameSetStats(setStats);
 
   res.json({
     'best-buzz': bestBuzz,
