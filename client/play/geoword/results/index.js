@@ -5,6 +5,7 @@ import recordProtest from '../record-protest.js';
 const search = new URLSearchParams(window.location.search);
 const packetName = search.get('packetName');
 const packetTitle = titleCase(packetName);
+const protestModal = document.getElementById('protest-modal');
 
 document.getElementById('compare-link').href = `./compare?packetName=${packetName}`;
 document.getElementById('category-stats-link').href = `./category-stats?packetName=${packetName}`;
@@ -58,14 +59,24 @@ document.getElementById('stats').addEventListener('click', async event => {
   if (!link) { return; }
 
   event.preventDefault();
-  const { questionNumber } = link.dataset;
+  protestModal.dataset.questionNumber = link.dataset.questionNumber;
+  document.getElementById('protest-question-number').textContent = link.dataset.questionNumber;
+  document.getElementById('protest-explanation').value = '';
+  bootstrap.Modal.getOrCreateInstance(protestModal).show();
+});
+
+document.getElementById('protest-submit').addEventListener('click', async () => {
+  const { questionNumber } = protestModal.dataset;
+  const explanation = document.getElementById('protest-explanation').value.trim();
+  bootstrap.Modal.getInstance(protestModal).hide();
+
   const status = document.getElementById(`protest-status-${questionNumber}`);
   status.textContent = 'Submitting protest...';
 
-  const recorded = await recordProtest(packetName, questionNumber);
+  const recorded = await recordProtest({ packetName, questionNumber, explanation });
 
   if (recorded) {
-    status.innerHTML = getProtestStatusHTML({ pendingProtest: true });
+    status.innerHTML = getProtestStatusHTML({ pendingProtest: true, protestExplanation: explanation });
   } else {
     status.innerHTML = `Your protest could not be recorded. ${getProtestLinkString({ questionNumber })}`;
   }
@@ -107,7 +118,11 @@ function getProtestStatusHTML (buzz) {
     return buzz.points <= 0 ? getProtestLinkString(buzz) : '';
   }
 
-  return buzz.pendingProtest
+  let html = buzz.pendingProtest
     ? '<div><b>Protest:</b> pending review</div>'
     : `<div><b>Protest resolution:</b> ${escapeHTML(buzz.decision)}${buzz.reason ? ` (reason: ${escapeHTML(buzz.reason)})` : ''}</div>`;
+  if (buzz.protestExplanation) {
+    html += `<div><b>Your explanation:</b> ${escapeHTML(buzz.protestExplanation)}</div>`;
+  }
+  return html;
 }
