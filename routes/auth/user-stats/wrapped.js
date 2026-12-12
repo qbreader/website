@@ -7,11 +7,6 @@ import { Router } from 'express';
 
 const router = Router();
 
-/**
- * Query parameters:
- * - `allTime`: `true` to cover all time, ignoring `year`.
- * - `year`: a calendar year (in the stats time zone). Defaults to the current year.
- */
 router.get('/', async (req, res) => {
   const currentYear = getStatsYear();
   const { allTime, year } = validate(req.query, {
