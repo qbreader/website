@@ -61,6 +61,7 @@ $form-switch-checked-bg-image-night: url("data:image/svg+xml,<svg xmlns='http://
     --user-score-background: #4A90E2;
     --buzz-graph-correct: #1fae84;
     --buzz-graph-wrong: #e2681f;
+    --buzz-graph-yours: #{$purple-300};
 
     .dropdown-checklist button {
         --dropdown-checklist-border-color: #{$border-color-night};

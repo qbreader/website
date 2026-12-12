@@ -7,6 +7,7 @@ $link-color: #003399;
     --user-score-background: #FFF9C4;
     --buzz-graph-correct: #009e73;
     --buzz-graph-wrong: #d55e00;
+    --buzz-graph-yours: #{$purple};
 
     .dropdown-checklist button {
         --dropdown-checklist-border-color: #{$gray-400};
