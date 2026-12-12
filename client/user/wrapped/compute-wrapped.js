@@ -11,6 +11,20 @@ const MS_PER_DAY = 1000 * 60 * 60 * 24;
 const MIN_CATEGORY_SAMPLE = 10;
 // Fewer tossups than this and we don't try to guess a personality.
 const MIN_PERSONA_SAMPLE = 25;
+const GAMBLER_NEG_RATE = 0.1;
+const SNIPER_POWER_RATE = 0.35;
+const SPECIALIST_CATEGORY_SHARE = 0.4;
+const REGULAR_STREAK_DAYS = 7;
+
+/** Every personality, in the order that `getPersona` checks them. `icon` is a Bootstrap Icons class. */
+export const PERSONAS = {
+  newcomer: { title: 'The Newcomer', icon: 'bi-stars', requirement: `Under ${MIN_PERSONA_SAMPLE} tossups heard` },
+  gambler: { title: 'The Gambler', icon: 'bi-dice-5', requirement: `Negs on ${GAMBLER_NEG_RATE * 100}%+ of tossups` },
+  sniper: { title: 'The Sniper', icon: 'bi-bullseye', requirement: `Powers on ${SNIPER_POWER_RATE * 100}%+ of tossups` },
+  specialist: { title: 'The Specialist', icon: 'bi-mortarboard', requirement: `${SPECIALIST_CATEGORY_SHARE * 100}%+ of questions in one category` },
+  regular: { title: 'The Regular', icon: 'bi-calendar-check', requirement: `A streak of ${REGULAR_STREAK_DAYS}+ days` },
+  generalist: { title: 'The Generalist', icon: 'bi-compass', requirement: 'Everyone else' }
+};
 
 const dayFormatter = new Intl.DateTimeFormat('en-US', { timeZone: STATS_TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' });
 
@@ -136,26 +150,26 @@ export function computeActivity (tossupDaily, bonusDaily) {
  */
 export function getPersona ({ tossups, topCategories, activity }) {
   if (tossups.count < MIN_PERSONA_SAMPLE) {
-    return { title: 'The Newcomer', blurb: 'Every great buzzer starts somewhere. Play more and your personality will reveal itself.', icon: 'bi-stars' };
+    return { ...PERSONAS.newcomer, blurb: 'Every great buzzer starts somewhere. Play more and your personality will reveal itself.' };
   }
 
-  if (tossups.negRate >= 0.1) {
-    return { title: 'The Gambler', blurb: 'You buzz first and worry later. Fortune favors the bold (and sometimes costs five points).', icon: 'bi-dice-5' };
+  if (tossups.negRate >= GAMBLER_NEG_RATE) {
+    return { ...PERSONAS.gambler, blurb: 'You buzz first and worry later. Fortune favors the bold (and sometimes costs five points).' };
   }
 
-  if (tossups.powerRate >= 0.35) {
-    return { title: 'The Sniper', blurb: 'You buzz early and you are rarely wrong. Most of your answers land in power.', icon: 'bi-bullseye' };
+  if (tossups.powerRate >= SNIPER_POWER_RATE) {
+    return { ...PERSONAS.sniper, blurb: 'You buzz early and you are rarely wrong. Most of your answers land in power.' };
   }
 
-  if (topCategories[0]?.share >= 0.4) {
-    return { title: 'The Specialist', blurb: `${topCategories[0].name} is your whole thing, and you are not sorry about it.`, icon: 'bi-mortarboard' };
+  if (topCategories[0]?.share >= SPECIALIST_CATEGORY_SHARE) {
+    return { ...PERSONAS.specialist, blurb: `${topCategories[0].name} is your whole thing, and you are not sorry about it.` };
   }
 
-  if (activity.longestStreak >= 7) {
-    return { title: 'The Regular', blurb: 'You show up, day after day. Consistency is a superpower.', icon: 'bi-calendar-check' };
+  if (activity.longestStreak >= REGULAR_STREAK_DAYS) {
+    return { ...PERSONAS.regular, blurb: 'You show up, day after day. Consistency is a superpower.' };
   }
 
-  return { title: 'The Generalist', blurb: 'A little of everything. You are ready for whatever the packet throws at you.', icon: 'bi-compass' };
+  return { ...PERSONAS.generalist, blurb: 'A little of everything. You are ready for whatever the packet throws at you.' };
 }
 
 /**
@@ -235,6 +249,6 @@ export function buildShareText (wrapped) {
     lines.push(`${activity.activeDays} active days, longest streak ${activity.longestStreak}`);
   }
 
-  lines.push('qbreader.org/user/wrapped');
+  lines.push('https://www.qbreader.org/user/wrapped/');
   return lines.join('\n');
 }

@@ -1,5 +1,7 @@
 import { buildShareText, computeWrapped } from './compute-wrapped.js';
+import { renderSummaryImage } from './summary-image.js';
 import { buildSlides, formatNumber, usesTouch } from './slides.js';
+import { markWrappedViewed } from '../../scripts/wrapped-viewed.js';
 import { getStatsYear } from '../../../shared/stats-time.js';
 
 const YEARS_OFFERED = 5;
@@ -21,7 +23,7 @@ const announcer = document.getElementById('wrapped-announcer');
 
 let slides = [];
 let currentIndex = 0;
-let shareText = '';
+let currentWrapped = null;
 // incremented on every load, so that a slow response for an old year cannot overwrite a newer one
 let latestLoad = 0;
 
@@ -63,6 +65,7 @@ function showMessage (variant, text, links = []) {
   alert.append(text);
   for (const { text, href } of links) {
     const link = document.createElement('a');
+    link.className = 'alert-link';
     link.href = href;
     link.textContent = text;
     alert.append(' ', link);
@@ -110,9 +113,29 @@ function goTo (index) {
   startCountUps(node);
 }
 
+/**
+ * Copies a picture of the summary together with its text, so that apps that take images get the picture
+ * and the rest get the text. Without clipboard image support, only the text is copied.
+ */
+async function copyImageAndText () {
+  const text = buildShareText(currentWrapped);
+  if (window.ClipboardItem) {
+    try {
+      await navigator.clipboard.write([new window.ClipboardItem({
+        'image/png': renderSummaryImage(currentWrapped),
+        'text/plain': new window.Blob([text], { type: 'text/plain' })
+      })]);
+      return;
+    } catch (error) {
+      console.error(error);
+    }
+  }
+  await navigator.clipboard.writeText(text);
+}
+
 async function copySummary (button) {
   try {
-    await navigator.clipboard.writeText(shareText);
+    await copyImageAndText();
     button.textContent = 'Copied!';
   } catch {
     button.textContent = 'Could not copy';
@@ -121,7 +144,8 @@ async function copySummary (button) {
 }
 
 function render (wrapped) {
-  shareText = buildShareText(wrapped);
+  currentWrapped = wrapped;
+  if (!wrapped.allTime && wrapped.year === currentYear) { markWrappedViewed(); }
   slides = buildSlides(wrapped, { onCopy: copySummary, onReplay: () => goTo(0) });
 
   slidesContainer.replaceChildren(...slides.map(({ node }) => node));
