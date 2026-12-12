@@ -1,5 +1,5 @@
 import { formatTime, getBuzzClue, getBuzzTime, hasClueTimes } from './time.js';
-import rankBuzz from '../../../../shared/geoword-rank.js';
+import { getRank } from '../../../../shared/geoword-rank.js';
 import { escapeHTML } from '../../../../shared/string-utils.js';
 import formatCelerity from '../../../scripts/utilities/format-celerity.js';
 
@@ -72,7 +72,7 @@ export function getBuzzTableHTML (tossup, buzzpoints, { extraHeader, renderExtra
   // Every rank gets the width of the longest one, so that usernames line up
   const rankWidth = String(buzzpoints.filter(buzz => buzz.points > 0).length).length;
   for (const buzz of buzzpoints) {
-    const rank = rankBuzz(buzz, buzzpoints) ?? '';
+    const rank = getRank(buzz, buzzpoints) ?? '';
     let data = '';
     if (tossup.duration) {
       const time = getBuzzTime(buzz, tossup.duration);
