@@ -3,7 +3,7 @@ import joinRouter from './join.js';
 import leaveRouter from './leave.js';
 import mineRouter from './mine.js';
 import ownerRouter from './owner/index.js';
-import requireUser from '../require-user.js';
+import requireUser from '../../../require-user.js';
 
 import getSet from '../../../../database/geoword/get-set.js';
 import validate, { rules } from '../../../validators/schema.js';

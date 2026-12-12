@@ -6,7 +6,7 @@ import getSet from '../../../../database/geoword/get-set.js';
 import getSetLeaderboard from '../../../../database/geoword/paid/results/get-set-leaderboard.js';
 import getSetTeamLeaderboard from '../../../../database/geoword/paid/results/get-set-team-leaderboard.js';
 import hasPacketPrivileges from '../../../../database/geoword/has-packet-privileges.js';
-import requireUser from '../require-user.js';
+import requireUser from '../../../require-user.js';
 import validate, { rules } from '../../../validators/schema.js';
 
 import { Router } from 'express';
