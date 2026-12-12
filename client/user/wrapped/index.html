@@ -11,7 +11,7 @@
     <!--#include virtual="/ssi/nav.html" -->
 
     <div class="container-xl mt-3 mb-5 pb-5">
-        <div class="wrapped-header d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div class="wrapped-column mx-auto d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
             <h1 class="h3 mb-0">QBReader Wrapped</h1>
             <div class="d-flex align-items-center gap-2">
                 <label class="form-label mb-0" for="wrapped-year">Year</label>
@@ -21,16 +21,16 @@
 
         <div id="wrapped-message" aria-live="polite"></div>
 
-        <div class="wrapped-stage d-none" id="wrapped-stage" role="region" aria-roledescription="carousel"
+        <div class="wrapped-stage wrapped-column position-relative w-100 mx-auto overflow-hidden rounded-4 text-white shadow d-none" id="wrapped-stage" role="region" aria-roledescription="carousel"
             aria-label="QBReader Wrapped">
-            <div class="wrapped-progress" id="wrapped-progress" aria-hidden="true"></div>
+            <div class="wrapped-progress position-absolute top-0 start-0 end-0 z-3 d-flex gap-1 mt-2 px-3" id="wrapped-progress" aria-hidden="true"></div>
             <div id="wrapped-slides"></div>
-            <button class="wrapped-tap wrapped-tap-prev" id="wrapped-prev" type="button"
+            <button class="wrapped-tap wrapped-tap-prev position-absolute top-0 bottom-0 start-0 z-1 p-0 border-0 bg-transparent" id="wrapped-prev" type="button"
                 aria-label="Previous slide"></button>
-            <button class="wrapped-tap wrapped-tap-next" id="wrapped-next" type="button"
+            <button class="wrapped-tap wrapped-tap-next position-absolute top-0 bottom-0 end-0 z-1 p-0 border-0 bg-transparent" id="wrapped-next" type="button"
                 aria-label="Next slide"></button>
         </div>
-        <p class="wrapped-hint d-none text-body-secondary text-center small mt-2" id="wrapped-hint"></p>
+        <p class="wrapped-column mx-auto d-none text-body-secondary text-center small mt-2" id="wrapped-hint"></p>
         <div class="visually-hidden" id="wrapped-announcer" aria-live="polite"></div>
     </div>
 

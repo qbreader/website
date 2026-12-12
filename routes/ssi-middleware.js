@@ -6,7 +6,7 @@ import { isWrappedSeason } from '../shared/stats-time.js';
 const ssiDirectory = './ssi';
 const ssiFileNames = fs.readdirSync(ssiDirectory).filter(fileName => path.extname(fileName) === '.html');
 
-const wrappedFileNames = new Set(['wrapped-banner.html']);
+const wrappedFileNames = new Set(['wrapped-banner.html', 'wrapped-link.html']);
 
 const ssiFiles = ssiFileNames.map(fileName => fs.readFileSync(`${ssiDirectory}/${fileName}`, 'utf8'));
 

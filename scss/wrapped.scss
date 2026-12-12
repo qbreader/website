@@ -21,50 +21,24 @@ $wrapped-themes: (
     "night": (#161d29, #0a3d7a)
 );
 
-.wrapped-header {
+.wrapped-column {
     max-width: $wrapped-stage-width;
-    margin-left: auto;
-    margin-right: auto;
-}
-
-.wrapped-hint {
-    max-width: $wrapped-stage-width;
-    margin-left: auto;
-    margin-right: auto;
 }
 
 .wrapped-stage {
-    position: relative;
-    width: 100%;
-    max-width: $wrapped-stage-width;
     height: min(78vh, 720px);
     min-height: 600px;
-    margin: 0 auto;
-    overflow: hidden;
-    border-radius: 1.25rem;
-    color: #fff;
     background: #0a2f6b;
-    box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.25);
 }
 
-.wrapped-progress {
-    position: absolute;
-    top: 0.75rem;
-    left: 1rem;
-    right: 1rem;
-    z-index: 3;
-    display: flex;
-    gap: 4px;
+.wrapped-progress div {
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.35);
+    transition: background-color 0.3s;
 
-    div {
-        flex: 1;
-        height: 4px;
-        border-radius: 2px;
-        background: rgba(255, 255, 255, 0.35);
-        transition: background-color 0.3s;
-    }
-
-    .is-done {
+    &.is-done {
         background: #fff;
     }
 }
@@ -72,15 +46,10 @@ $wrapped-themes: (
 // The slides do not capture clicks, so a click on a slide falls through to the tap buttons below it.
 // Only interactive parts of a slide (`.wrapped-actions`) opt back in.
 .wrapped-slide {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
     display: none;
-    flex-direction: column;
     justify-content: safe center;
     gap: 0.75rem;
     padding: 3.5rem 1.75rem 2rem;
-    pointer-events: none;
 
     &.is-active {
         display: flex;
@@ -94,13 +63,6 @@ $wrapped-themes: (
 }
 
 .wrapped-tap {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    z-index: 1;
-    padding: 0;
-    border: 0;
-    background: transparent;
     cursor: pointer;
 
     &:focus-visible {
@@ -114,163 +76,61 @@ $wrapped-themes: (
 }
 
 .wrapped-tap-prev {
-    left: 0;
     width: 30%;
 }
 
 .wrapped-tap-next {
-    right: 0;
     width: 70%;
 }
 
 // Type
 
 .wrapped-eyebrow {
-    font-size: 0.85rem;
-    font-weight: 600;
     letter-spacing: 0.12em;
-    text-transform: uppercase;
-    opacity: 0.85;
 }
 
 .wrapped-giant {
     font-size: clamp(4rem, 22vw, 6.5rem);
-    font-weight: 800;
     line-height: 1;
 }
 
 .wrapped-big {
     font-size: clamp(3.25rem, 17vw, 5rem);
-    font-weight: 800;
     line-height: 1;
     font-variant-numeric: tabular-nums;
 }
 
 .wrapped-title {
     font-size: clamp(1.9rem, 9vw, 2.5rem);
-    font-weight: 800;
     line-height: 1.1;
-    overflow-wrap: anywhere;
 }
 
-.wrapped-headline {
-    font-size: 1.5rem;
-    font-weight: 700;
-    line-height: 1.2;
-}
-
-.wrapped-sub {
-    font-size: 1rem;
-    opacity: 0.9;
-}
-
-.wrapped-icon {
-    font-size: 4.5rem;
-    line-height: 1;
+.wrapped-numeric {
+    font-variant-numeric: tabular-nums;
 }
 
 // Bars
 
-.wrapped-bars {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    margin: 0.25rem 0 0;
-    padding: 0;
-    list-style: none;
+.wrapped-bars .progress {
+    --bs-progress-height: 8px;
+    --bs-progress-bg: rgba(255, 255, 255, 0.25);
+    --bs-progress-bar-bg: #fff;
 }
 
-.wrapped-bar-text {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    font-size: 0.95rem;
-    font-weight: 600;
-}
-
-.wrapped-bar-value {
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-}
-
-.wrapped-bar-track {
-    height: 8px;
-    margin-top: 0.2rem;
-    border-radius: 4px;
-    background: rgba(255, 255, 255, 0.25);
-}
-
-.wrapped-bar-fill {
+.wrapped-bars .progress-bar {
     width: 0;
-    height: 100%;
-    border-radius: 4px;
-    background: #fff;
     transition: width 0.8s ease-out calc(400ms + var(--row, 0) * #{$wrapped-reveal-step});
 }
 
-.is-active .wrapped-bar-fill {
+.is-active .progress-bar {
     width: var(--w);
 }
 
 // Best buzz
 
 .wrapped-quote {
-    margin: 0;
-    padding-left: 0.9rem;
-    border-left: 3px solid rgba(255, 255, 255, 0.6);
     font-family: "Times New Roman", serif;
-    font-size: 1.05rem;
     line-height: 1.45;
-}
-
-.wrapped-chip {
-    padding: 0.1rem 0.45rem;
-    border-radius: 0.4rem;
-    background: #fff;
-    color: #2a1370;
-    font-family: system-ui, sans-serif;
-    font-size: 0.75rem;
-    font-weight: 700;
-}
-
-.wrapped-answer {
-    font-size: 1.6rem;
-    font-weight: 800;
-    line-height: 1.15;
-    overflow-wrap: anywhere;
-}
-
-// Summary
-
-.wrapped-summary {
-    margin: 0;
-
-    dt,
-    dd {
-        display: inline-block;
-        width: 50%;
-        margin: 0;
-        padding: 0.35rem 0;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-        vertical-align: top;
-    }
-
-    dt {
-        font-weight: 400;
-        opacity: 0.8;
-    }
-
-    dd {
-        font-weight: 700;
-        text-align: right;
-    }
-}
-
-.wrapped-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    pointer-events: auto;
 }
 
 // Motion: slide content fades in one piece after another.
@@ -297,7 +157,7 @@ $wrapped-themes: (
         animation: none;
     }
 
-    .wrapped-bar-fill,
+    .wrapped-bars .progress-bar,
     .wrapped-progress div {
         transition: none;
     }
@@ -308,7 +168,5 @@ $wrapped-themes: (
 
 .wrapped-banner {
     max-width: $wrapped-stage-width;
-    border: 0;
-    color: #fff;
     background: linear-gradient(160deg, #2a1370, #0066cc);
 }

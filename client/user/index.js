@@ -1,5 +1,7 @@
 import account from '../scripts/accounts.js';
 
+document.getElementById('wrapped-banner')?.classList.remove('d-none');
+
 fetch('/auth/get-profile')
   .then(response => response.json())
   .then(data => {

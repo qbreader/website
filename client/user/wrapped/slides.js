@@ -1,4 +1,4 @@
-import { formatDayKey } from './compute-wrapped.js';
+import { formatDayKey, PERSONAS } from './compute-wrapped.js';
 
 // how much of the question (in characters) to show leading up to the best buzz
 const BEST_BUZZ_CONTEXT_LENGTH = 220;
@@ -15,6 +15,10 @@ function el (tag, className, text) {
   if (text !== undefined) { node.textContent = text; }
   return node;
 }
+
+const eyebrow = text => el('div', 'wrapped-eyebrow small fw-semibold text-uppercase opacity-75', text);
+const headline = text => el('div', 'fs-4 fw-bold lh-sm', text);
+const sub = text => el('div', 'opacity-75', text);
 
 /**
  * Whether the main way of pointing is a finger, so that the copy says "tap" instead of "click".
@@ -48,7 +52,7 @@ function plural (count, noun, pluralNoun = noun + 's') {
  * @param {{ decimals?: number, suffix?: string }} [options]
  */
 function bigNumber (value, { decimals = 0, suffix = '' } = {}) {
-  const node = el('div', 'wrapped-big', formatNumber(value, decimals) + suffix);
+  const node = el('div', 'wrapped-big fw-bold', formatNumber(value, decimals) + suffix);
   node.dataset.countTo = String(value);
   node.dataset.decimals = String(decimals);
   node.dataset.suffix = suffix;
@@ -59,16 +63,16 @@ function bigNumber (value, { decimals = 0, suffix = '' } = {}) {
  * @param {Array<{ label: string, value: string, fraction: number }>} rows - `fraction` (0 to 1) is the width of the bar
  */
 function barList (rows) {
-  const list = el('ol', 'wrapped-bars');
+  const list = el('ol', 'wrapped-bars list-unstyled d-flex flex-column gap-2 mt-1 mb-0 p-0');
   rows.forEach(({ label, value, fraction }, row) => {
-    const item = el('li', 'wrapped-bar-row');
+    const item = el('li');
     item.style.setProperty('--row', row);
 
-    const text = el('div', 'wrapped-bar-text');
-    text.append(el('span', 'wrapped-bar-label', label), el('span', 'wrapped-bar-value', value));
+    const text = el('div', 'd-flex justify-content-between gap-3 fw-semibold');
+    text.append(el('span', '', label), el('span', 'wrapped-numeric text-nowrap', value));
 
-    const track = el('div', 'wrapped-bar-track');
-    const fill = el('div', 'wrapped-bar-fill');
+    const track = el('div', 'progress mt-1');
+    const fill = el('div', 'progress-bar');
     fill.style.setProperty('--w', `${Math.max(fraction, 0.02) * 100}%`);
     track.append(fill);
 
@@ -85,7 +89,7 @@ function barList (rows) {
  * @param {HTMLElement[]} children
  */
 function createSlide (id, theme, children) {
-  const node = el('section', `wrapped-slide wrapped-theme-${theme}`);
+  const node = el('section', `wrapped-slide wrapped-theme-${theme} position-absolute top-0 bottom-0 start-0 end-0 z-2 flex-column pe-none`);
   children.forEach((child, i) => {
     child.classList.add('wrapped-reveal');
     child.style.setProperty('--i', i);
@@ -96,31 +100,31 @@ function createSlide (id, theme, children) {
 
 function introSlide ({ allTime, year }) {
   return createSlide('intro', 'blue', [
-    el('div', 'wrapped-eyebrow', 'QBReader Wrapped'),
-    el('div', 'wrapped-giant', allTime ? 'All time' : String(year)),
-    el('div', 'wrapped-headline', allTime ? 'Your quizbowl career so far.' : 'Your year in quizbowl.'),
-    el('div', 'wrapped-sub', `${usesTouch() ? 'Tap' : 'Click'} to see how you did.`)
+    eyebrow('QBReader Wrapped'),
+    el('div', 'wrapped-giant fw-bold', allTime ? 'All time' : String(year)),
+    headline(allTime ? 'Your quizbowl career so far.' : 'Your year in quizbowl.'),
+    sub(`${usesTouch() ? 'Tap' : 'Click'} to see how you did.`)
   ]);
 }
 
 function questionsSlide ({ tossups, bonuses, activity }) {
-  const children = [el('div', 'wrapped-eyebrow', 'You played')];
+  const children = [eyebrow('You played')];
   if (tossups.count > 0) {
-    children.push(bigNumber(tossups.count), el('div', 'wrapped-headline', tossups.count === 1 ? 'tossup' : 'tossups'));
+    children.push(bigNumber(tossups.count), headline(tossups.count === 1 ? 'tossup' : 'tossups'));
   }
   if (bonuses.count > 0) {
-    children.push(bigNumber(bonuses.count), el('div', 'wrapped-headline', bonuses.count === 1 ? 'bonus' : 'bonuses'));
+    children.push(bigNumber(bonuses.count), headline(bonuses.count === 1 ? 'bonus' : 'bonuses'));
   }
-  children.push(el('div', 'wrapped-sub', `across ${plural(activity.activeDays, 'day')}`));
+  children.push(sub(`across ${plural(activity.activeDays, 'day')}`));
   return createSlide('questions', 'green', children);
 }
 
 function pointsSlide ({ tossups }) {
   return createSlide('points', 'purple', [
-    el('div', 'wrapped-eyebrow', 'You scored'),
+    eyebrow('You scored'),
     bigNumber(tossups.points),
-    el('div', 'wrapped-headline', 'points on tossups'),
-    el('div', 'wrapped-sub', `That is ${formatNumber(tossups.pptu, 2)} points for every tossup you heard.`)
+    headline('points on tossups'),
+    sub(`That is ${formatNumber(tossups.pptu, 2)} points for every tossup you heard.`)
   ]);
 }
 
@@ -135,15 +139,15 @@ function buzzesSlide ({ tossups }) {
   const largest = Math.max(...rows.map(row => row.count), 1);
 
   const children = [
-    el('div', 'wrapped-eyebrow', 'You got'),
+    eyebrow('You got'),
     bigNumber(tossups.correct / tossups.count * 100, { suffix: '%' }),
-    el('div', 'wrapped-headline', 'of tossups right'),
+    headline('of tossups right'),
     barList(rows.map(row => ({ label: row.label, value: formatNumber(row.count), fraction: row.count / largest })))
   ];
 
   if (tossups.correct > 0) {
     const heard = Math.round((1 - tossups.averageCelerity) * 100);
-    children.push(el('div', 'wrapped-sub', `On average, you buzzed correctly after ${heard}% of the question.`));
+    children.push(sub(`On average, you buzzed correctly after ${heard}% of the question.`));
   }
 
   return createSlide('buzzes', 'orange', children);
@@ -152,8 +156,8 @@ function buzzesSlide ({ tossups }) {
 function categoriesSlide ({ topCategories }) {
   const [top] = topCategories;
   return createSlide('categories', 'red', [
-    el('div', 'wrapped-eyebrow', 'Your top categories'),
-    el('div', 'wrapped-headline', `${top.name} was your number one.`),
+    eyebrow('Your top categories'),
+    headline(`${top.name} was your number one.`),
     barList(topCategories.map(category => ({
       label: category.name,
       value: `${formatNumber(category.count)} (${formatPercent(category.share)})`,
@@ -164,36 +168,36 @@ function categoriesSlide ({ topCategories }) {
 
 function strengthsSlide ({ strongestCategory, weakestCategory }) {
   const children = [
-    el('div', 'wrapped-eyebrow', 'Your strongest category'),
-    el('div', 'wrapped-title', strongestCategory.name),
+    eyebrow('Your strongest category'),
+    el('div', 'wrapped-title display-6 fw-bold text-break', strongestCategory.name),
     bigNumber(strongestCategory.pptu, { decimals: 2 }),
-    el('div', 'wrapped-headline', 'points per tossup'),
-    el('div', 'wrapped-sub', `across ${plural(strongestCategory.count, 'tossup')}`)
+    headline('points per tossup'),
+    sub(`across ${plural(strongestCategory.count, 'tossup')}`)
   ];
 
   if (weakestCategory) {
-    children.push(el('div', 'wrapped-sub', `Room to grow: ${weakestCategory.name} (${formatNumber(weakestCategory.pptu, 2)} PPTU).`));
+    children.push(sub(`Room to grow: ${weakestCategory.name} (${formatNumber(weakestCategory.pptu, 2)} PPTU).`));
   }
 
   return createSlide('strengths', 'indigo', children);
 }
 
 function favoritesSlide ({ topSubcategory, topSet }) {
-  const children = [el('div', 'wrapped-eyebrow', 'Your favorites')];
+  const children = [eyebrow('Your favorites')];
 
   if (topSubcategory) {
     children.push(
-      el('div', 'wrapped-sub', 'Most played subcategory'),
-      el('div', 'wrapped-title', topSubcategory.name),
-      el('div', 'wrapped-sub', plural(topSubcategory.count, 'tossup'))
+      sub('Most played subcategory'),
+      el('div', 'wrapped-title display-6 fw-bold text-break', topSubcategory.name),
+      sub(plural(topSubcategory.count, 'tossup'))
     );
   }
 
   if (topSet) {
     children.push(
-      el('div', 'wrapped-sub', 'Most played set'),
-      el('div', 'wrapped-title', topSet.name),
-      el('div', 'wrapped-sub', plural(topSet.count, 'tossup'))
+      sub('Most played set'),
+      el('div', 'wrapped-title display-6 fw-bold text-break', topSet.name),
+      sub(plural(topSet.count, 'tossup'))
     );
   }
 
@@ -215,30 +219,30 @@ function bestBuzzSlide ({ bestBuzz }) {
     ? '…' + heard.slice(heard.indexOf(' ', heard.length - BEST_BUZZ_CONTEXT_LENGTH) + 1)
     : heard;
 
-  const quote = el('p', 'wrapped-quote');
-  quote.append(excerpt + ' ', el('span', 'wrapped-chip', 'BUZZ'));
+  const quote = el('p', 'wrapped-quote fs-6 mb-0 ps-3 border-start border-3 border-light border-opacity-75');
+  quote.append(excerpt + ' ', el('span', 'badge text-bg-light', 'BUZZ'));
 
   const children = [
-    el('div', 'wrapped-eyebrow', 'Your best buzz'),
-    el('div', 'wrapped-headline', `You got it after only ${Math.round((1 - celerity) * 100)}% of the question.`)
+    eyebrow('Your best buzz'),
+    headline(`You got it after only ${Math.round((1 - celerity) * 100)}% of the question.`)
   ];
   if (excerpt) { children.push(quote); }
-  children.push(el('div', 'wrapped-answer', tossup.answer_sanitized));
-  if (tossup.set?.name) { children.push(el('div', 'wrapped-sub', tossup.set.name)); }
+  children.push(el('div', 'fs-3 fw-bold lh-sm text-break', tossup.answer_sanitized));
+  if (tossup.set?.name) { children.push(sub(tossup.set.name)); }
 
   return createSlide('best-buzz', 'violet', children);
 }
 
 function bonusesSlide ({ bonuses, topBonusCategory }) {
   const children = [
-    el('div', 'wrapped-eyebrow', 'On the bonus side'),
+    eyebrow('On the bonus side'),
     bigNumber(bonuses.ppb, { decimals: 2 }),
-    el('div', 'wrapped-headline', 'points per bonus'),
-    el('div', 'wrapped-sub', `${plural(bonuses.count, 'bonus', 'bonuses')}, including ${plural(bonuses.thirties, 'perfect 30')}.`)
+    headline('points per bonus'),
+    sub(`${plural(bonuses.count, 'bonus', 'bonuses')}, including ${plural(bonuses.thirties, 'perfect 30')}.`)
   ];
 
   if (topBonusCategory) {
-    children.push(el('div', 'wrapped-sub', `Most played: ${topBonusCategory.name}.`));
+    children.push(sub(`Most played: ${topBonusCategory.name}.`));
   }
 
   return createSlide('bonuses', 'cyan', children);
@@ -247,33 +251,48 @@ function bonusesSlide ({ bonuses, topBonusCategory }) {
 function activitySlide ({ activity }) {
   const { busiestDay, longestStreak, activeDays } = activity;
   return createSlide('activity', 'lime', [
-    el('div', 'wrapped-eyebrow', 'Your busiest day'),
-    el('div', 'wrapped-title', formatDayKey(busiestDay.dayKey)),
-    el('div', 'wrapped-sub', `${plural(busiestDay.count, 'question')} in one day.`),
+    eyebrow('Your busiest day'),
+    el('div', 'wrapped-title display-6 fw-bold text-break', formatDayKey(busiestDay.dayKey)),
+    sub(`${plural(busiestDay.count, 'question')} in one day.`),
     bigNumber(longestStreak),
-    el('div', 'wrapped-headline', longestStreak === 1 ? 'day: your longest streak' : 'days in a row: your longest streak'),
-    el('div', 'wrapped-sub', `You showed up on ${plural(activeDays, 'day')} in total.`)
+    headline(longestStreak === 1 ? 'day: your longest streak' : 'days in a row: your longest streak'),
+    sub(`You showed up on ${plural(activeDays, 'day')} in total.`)
   ]);
 }
 
+/**
+ * Every personality, with the user's own highlighted.
+ * @param {{ title: string }} persona
+ */
+function personaList (persona) {
+  const list = el('ul', 'list-unstyled small mt-2 mb-0');
+  for (const { title, icon, requirement } of Object.values(PERSONAS)) {
+    const item = el('li', `d-flex align-items-center gap-2 px-2 py-1 rounded-2 ${title === persona.title ? 'bg-white bg-opacity-25 fw-semibold' : 'opacity-75'}`);
+    const symbol = el('i', `bi ${icon}`);
+    symbol.setAttribute('aria-hidden', 'true');
+    item.append(symbol, el('span', '', title), el('span', 'ms-auto text-end', requirement));
+    list.append(item);
+  }
+  return list;
+}
+
 function personaSlide ({ persona }) {
-  const icon = el('i', `bi ${persona.icon} wrapped-icon`);
+  const icon = el('i', `bi ${persona.icon} display-2 lh-1`);
   icon.setAttribute('aria-hidden', 'true');
   return createSlide('persona', 'indigo-blue', [
-    el('div', 'wrapped-eyebrow', 'Your quizbowl personality'),
+    eyebrow('Your quizbowl personality'),
     icon,
-    el('div', 'wrapped-title', persona.title),
-    el('div', 'wrapped-sub', persona.blurb)
+    el('div', 'wrapped-title display-6 fw-bold text-break', persona.title),
+    sub(persona.blurb),
+    personaList(persona)
   ]);
 }
 
 /**
  * @param {ReturnType<import('./compute-wrapped.js').computeWrapped>} wrapped
- * @param {{ onCopy: (button: HTMLButtonElement) => void, onReplay: () => void }} actions
+ * @returns {Array<[string, string]>} label and value pairs
  */
-function summarySlide (wrapped, { onCopy, onReplay }) {
-  const { allTime, year, tossups, bonuses, topCategories, persona } = wrapped;
-
+export function summaryRows ({ tossups, bonuses, topCategories, persona }) {
   const rows = [['Personality', persona.title]];
   if (tossups.count > 0) {
     rows.push(['Tossups', formatNumber(tossups.count)], ['Points', formatNumber(tossups.points)], ['PPTU', formatNumber(tossups.pptu, 2)]);
@@ -284,10 +303,27 @@ function summarySlide (wrapped, { onCopy, onReplay }) {
   if (topCategories.length > 0) {
     rows.push(['Top category', topCategories[0].name]);
   }
+  return rows;
+}
 
-  const list = el('dl', 'wrapped-summary');
-  for (const [label, value] of rows) {
-    list.append(el('dt', '', label), el('dd', '', value));
+/**
+ * @param {{ allTime: boolean, year: number }} wrapped
+ */
+export function summaryHeadline ({ allTime, year }) {
+  return allTime ? 'Your career in review' : `Your ${year} in review`;
+}
+
+/**
+ * @param {ReturnType<import('./compute-wrapped.js').computeWrapped>} wrapped
+ * @param {{ onCopy: (button: HTMLButtonElement) => void, onReplay: () => void }} actions
+ */
+function summarySlide (wrapped, { onCopy, onReplay }) {
+  const list = el('dl', 'row mb-0');
+  for (const [label, value] of summaryRows(wrapped)) {
+    list.append(
+      el('dt', 'col-6 py-1 fw-normal opacity-75 border-bottom border-light border-opacity-25', label),
+      el('dd', 'col-6 py-1 mb-0 fw-bold text-end border-bottom border-light border-opacity-25', value)
+    );
   }
 
   const copyButton = el('button', 'btn btn-light', 'Copy summary');
@@ -301,12 +337,12 @@ function summarySlide (wrapped, { onCopy, onReplay }) {
   const statsLink = el('a', 'btn btn-outline-light', 'Full stats');
   statsLink.href = '/user/stats/tossup/';
 
-  const actionRow = el('div', 'wrapped-actions');
+  const actionRow = el('div', 'd-flex flex-wrap gap-2 pe-auto');
   actionRow.append(copyButton, replayButton, statsLink);
 
   return createSlide('summary', 'night', [
-    el('div', 'wrapped-eyebrow', 'QBReader Wrapped'),
-    el('div', 'wrapped-headline', allTime ? 'Your career in review' : `Your ${year} in review`),
+    eyebrow('QBReader Wrapped'),
+    headline(summaryHeadline(wrapped)),
     list,
     actionRow
   ]);
