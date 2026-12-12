@@ -9,12 +9,15 @@ const router = Router();
 
 /**
  * Query parameters:
- * - `year`: a calendar year (in the stats time zone), or `all` for all time. Defaults to the current year.
+ * - `allTime`: `true` to cover all time, ignoring `year`.
+ * - `year`: a calendar year (in the stats time zone). Defaults to the current year.
  */
 router.get('/', async (req, res) => {
   const currentYear = getStatsYear();
-  const allTime = req.query.year === 'all';
-  const { year } = validate(req.query, { year: rules.int({ defaultValue: currentYear, lowerBound: 2000, upperBound: currentYear }) });
+  const { allTime, year } = validate(req.query, {
+    allTime: rules.boolean(),
+    year: rules.int({ defaultValue: currentYear, lowerBound: 2000, upperBound: currentYear })
+  });
 
   const userId = await getUserId(req.session.username);
   const dateRange = allTime ? { startDate: null, endDate: null } : getStatsYearRange(year);
