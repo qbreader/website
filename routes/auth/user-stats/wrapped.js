@@ -1,6 +1,6 @@
 import getUserId from '../../../database/account-info/get-user-id.js';
 import getWrappedStats from '../../../database/account-info/user-stats/get-wrapped-stats.js';
-import { getStatsYear, getStatsYearRange } from '../../../shared/stats-time.js';
+import { getStatsYear, getStatsYearRange, isWrappedSeason } from '../../../shared/stats-time.js';
 import validate, { rules } from '../../validators/schema.js';
 
 import { Router } from 'express';
@@ -8,6 +8,8 @@ import { Router } from 'express';
 const router = Router();
 
 router.get('/', async (req, res) => {
+  if (!isWrappedSeason()) { return res.sendStatus(404); }
+
   const currentYear = getStatsYear();
   const { allTime, year } = validate(req.query, {
     allTime: rules.boolean(),
