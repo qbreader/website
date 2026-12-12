@@ -1,6 +1,6 @@
 import { buzzes } from '../../collections.js';
 
-import getPlayerStandings from './get-player-standings.js';
+import getTopPlayersWithUsernames from './get-top-players-with-usernames.js';
 import { playerStatsFields } from './player-stats-fields.js';
 import getSetTeamLeaderboard from './get-set-team-leaderboard.js';
 
@@ -29,7 +29,7 @@ export default async function getSetLeaderboard ({ limit = 100, packetNames, vie
     const players = results
       .filter(result => result._id.division === division)
       .map(result => ({ ...result, _id: result._id.user_id }));
-    return [division, await getPlayerStandings({ limit, players, teamRecords: teamLeaderboard[division] ?? [], viewerId })];
+    return [division, await getTopPlayersWithUsernames({ limit, players, teamRecords: teamLeaderboard[division] ?? [], viewerId })];
   }));
 
   return Object.fromEntries(entries);

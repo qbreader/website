@@ -1,7 +1,7 @@
 import { buzzes } from '../../collections.js';
 
 import getDivisions from '../../get-divisions.js';
-import getPlayerStandings from './get-player-standings.js';
+import getTopPlayersWithUsernames from './get-top-players-with-usernames.js';
 import { playerStatsFields } from './player-stats-fields.js';
 import getTeamLeaderboard from './get-team-leaderboard.js';
 
@@ -24,7 +24,7 @@ export default async function getLeaderboard ({ includeInactive = false, limit =
   ]);
 
   const entries = await Promise.all(divisions.map(async (division, index) => {
-    const players = await getPlayerStandings({ limit, players: results[index], teamRecords: teamLeaderboard[division] ?? [], viewerId });
+    const players = await getTopPlayersWithUsernames({ limit, players: results[index], teamRecords: teamLeaderboard[division] ?? [], viewerId });
     return [division, players];
   }));
   return Object.fromEntries(entries);
