@@ -34,18 +34,14 @@ async function getUserStats (packetName, userId) {
     { projection: { _id: 0, questionNumber: 1, celerity: 1, points: 1 } }
   ).toArray();
 
-  const leaderboard = await Promise.all(buzzArray
-    .map(buzz => {
-      const rank = rankBuzz(buzz, divisionBuzzes.filter(other => other.questionNumber === buzz.questionNumber));
-      const question = questionStats.find(stats => stats._id === buzz.questionNumber);
-      return question
-        ? { ...question, rank }
-        : { _id: buzz.questionNumber, bestCelerity: 0, averageCorrectCelerity: 0, averagePoints: 0, rank };
-    })
-    .map(async question => ({
-      ...question,
-      bestUsername: question.bestUserId ? await getUsername(question.bestUserId) : ''
-    })));
+  const leaderboard = await Promise.all(buzzArray.map(async buzz => {
+    const rank = rankBuzz(buzz, divisionBuzzes.filter(other => other.questionNumber === buzz.questionNumber));
+    const question = questionStats.find(stats => stats._id === buzz.questionNumber);
+    if (!question) {
+      return { _id: buzz.questionNumber, bestCelerity: 0, bestUsername: '', averageCorrectCelerity: 0, averagePoints: 0, rank };
+    }
+    return { ...question, bestUsername: await getUsername(question.bestUserId), rank };
+  }));
 
   return { buzzArray, division, leaderboard };
 }
