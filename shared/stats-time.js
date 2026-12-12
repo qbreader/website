@@ -1,13 +1,10 @@
 export const STATS_TIME_ZONE = 'America/New_York';
 
-const yearFormatter = new Intl.DateTimeFormat('en-US', { timeZone: STATS_TIME_ZONE, year: 'numeric' });
-
 /**
- * @param {Date} [date]
- * @returns {number} the year that `date` falls in, in the stats time zone
+ * @example getStatsYear(new Date('2027-01-01T03:00:00Z')) // 2026
  */
 export function getStatsYear (date = new Date()) {
-  return Number(yearFormatter.format(date));
+  return Number(date.toLocaleString('en-US', { timeZone: STATS_TIME_ZONE, year: 'numeric' }));
 }
 
 /**
