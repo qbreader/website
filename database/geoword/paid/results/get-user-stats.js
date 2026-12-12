@@ -11,28 +11,28 @@ import getUsername from '../../../account-info/get-username.js';
  */
 async function getUserStats (packetName, userId) {
   const division = await getDivisionChoice(packetName, userId);
-  const [buzzArray, questionStats, divisionBuzzes] = await Promise.all([
-    getBuzzes(packetName, division, userId, true),
-    buzzes.aggregate([
-      { $match: { 'packet.name': packetName, division, active: true } },
-      { $addFields: { isCorrect: { $gt: ['$points', 0] } } },
-      { $addFields: { correctCelerity: { $cond: ['$isCorrect', '$celerity', undefined] } } },
-      { $sort: { correctCelerity: -1 } },
-      {
-        $group: {
-          _id: '$questionNumber',
-          bestCelerity: { $max: '$correctCelerity' },
-          averageCorrectCelerity: { $avg: '$correctCelerity' },
-          averagePoints: { $avg: '$points' },
-          bestUserId: { $first: '$user_id' }
-        }
+  const buzzArray = await getBuzzes(packetName, division, userId, true);
+
+  const questionStats = await buzzes.aggregate([
+    { $match: { 'packet.name': packetName, division, active: true } },
+    { $addFields: { isCorrect: { $gt: ['$points', 0] } } },
+    { $addFields: { correctCelerity: { $cond: ['$isCorrect', '$celerity', undefined] } } },
+    { $sort: { correctCelerity: -1 } },
+    {
+      $group: {
+        _id: '$questionNumber',
+        bestCelerity: { $max: '$correctCelerity' },
+        averageCorrectCelerity: { $avg: '$correctCelerity' },
+        averagePoints: { $avg: '$points' },
+        bestUserId: { $first: '$user_id' }
       }
-    ]).toArray(),
-    buzzes.find(
-      { 'packet.name': packetName, division, active: true },
-      { projection: { _id: 0, questionNumber: 1, celerity: 1, points: 1 } }
-    ).toArray()
-  ]);
+    }
+  ]).toArray();
+
+  const divisionBuzzes = await buzzes.find(
+    { 'packet.name': packetName, division, active: true },
+    { projection: { _id: 0, questionNumber: 1, celerity: 1, points: 1 } }
+  ).toArray();
 
   const leaderboard = await Promise.all(buzzArray.map(async buzz => {
     const rank = rankBuzz(buzz, divisionBuzzes.filter(other => other.questionNumber === buzz.questionNumber));
