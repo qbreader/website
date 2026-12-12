@@ -32,20 +32,18 @@ export default async function getWrappedStats (userId, { startDate, endDate }) {
     getBonusGraphStats(userId, query)
   ]);
 
-  const [namedTossupSets, namedBonusSets] = await Promise.all([replaceSetIdsWithNames(tossupSets), replaceSetIdsWithNames(bonusSets)]);
-
   return {
     tossups: {
       bestBuzz,
       categories: tossupCategories,
       subcategories: tossupSubcategories,
-      sets: namedTossupSets,
+      sets: await replaceSetIdsWithNames(tossupSets),
       daily: tossupDaily
     },
     bonuses: {
       categories: bonusCategories,
       subcategories: bonusSubcategories,
-      sets: namedBonusSets,
+      sets: await replaceSetIdsWithNames(bonusSets),
       daily: bonusDaily
     }
   };
