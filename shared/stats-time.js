@@ -1,7 +1,7 @@
 export const STATS_TIME_ZONE = 'America/New_York';
 
 /**
- * @example getStatsYear(new Date('2027-01-01T03:00:00Z')) // 2026
+ * @example getStatsYear(new Date('2026-12-31T22:00:00-05:00')) // 2026
  */
 export function getStatsYear (date = new Date()) {
   return Number(date.toLocaleString('en-US', { timeZone: STATS_TIME_ZONE, year: 'numeric' }));
