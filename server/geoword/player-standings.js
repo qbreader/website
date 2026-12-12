@@ -14,15 +14,6 @@ export function comparePlayers (a, b) {
     (b.averageCorrectCelerity ?? -1) - (a.averageCorrectCelerity ?? -1);
 }
 
-/**
- * Ranks one division's players best first, keeping the top `limit`.
- * @param {Object} options
- * @param {number} options.limit - players to return
- * @param {Object[]} options.players - each player's stats, with `_id` their user id
- * @param {Object[]} options.teamRecords - the division's team standings, for each player's PPG
- * @param {ObjectId} [options.viewerId] - marks the viewer with `isYou`
- * @returns {Object[]} the top players with `isYou` and `pointsPerGame`, best first
- */
 export function rankPlayers ({ limit, players, teamRecords, viewerId }) {
   const pointsPerGame = getPlayerPointsPerGame(teamRecords);
   return players

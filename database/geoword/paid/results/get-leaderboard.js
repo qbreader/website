@@ -2,7 +2,7 @@ import { buzzes } from '../../collections.js';
 
 import getDivisions from '../../get-divisions.js';
 import getPlayerStandings from './get-player-standings.js';
-import getPlayerStatsAggregation from './get-player-stats-aggregation.js';
+import { playerStatsFields } from './player-stats-fields.js';
 import getTeamLeaderboard from './get-team-leaderboard.js';
 
 export default async function getLeaderboard ({ includeInactive = false, limit = 100, packetName, viewerId }) {
@@ -11,8 +11,11 @@ export default async function getLeaderboard ({ includeInactive = false, limit =
     return {};
   }
   const queries = divisions.map(division => {
-    const match = { division, 'packet.name': packetName, ...(!includeInactive && { active: true }) };
-    return buzzes.aggregate(getPlayerStatsAggregation({ groupBy: '$user_id', match })).toArray();
+    const aggregation = [
+      { $match: { division, 'packet.name': packetName, ...(!includeInactive && { active: true }) } },
+      { $group: { _id: '$user_id', ...playerStatsFields } }
+    ];
+    return buzzes.aggregate(aggregation).toArray();
   });
 
   const [results, teamLeaderboard] = await Promise.all([

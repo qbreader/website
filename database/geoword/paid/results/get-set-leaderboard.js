@@ -1,7 +1,7 @@
 import { buzzes } from '../../collections.js';
 
 import getPlayerStandings from './get-player-standings.js';
-import getPlayerStatsAggregation from './get-player-stats-aggregation.js';
+import { playerStatsFields } from './player-stats-fields.js';
 import getSetTeamLeaderboard from './get-set-team-leaderboard.js';
 
 /**
@@ -14,10 +14,10 @@ import getSetTeamLeaderboard from './get-set-team-leaderboard.js';
  * @returns {Promise<Object<string, Object[]>>} division name -> players, best first
  */
 export default async function getSetLeaderboard ({ limit = 100, packetNames, viewerId }) {
-  const aggregation = getPlayerStatsAggregation({
-    groupBy: { division: '$division', user_id: '$user_id' },
-    match: { active: true, 'packet.name': { $in: packetNames } }
-  });
+  const aggregation = [
+    { $match: { 'packet.name': { $in: packetNames }, active: true } },
+    { $group: { _id: { division: '$division', user_id: '$user_id' }, ...playerStatsFields } }
+  ];
 
   const [results, teamLeaderboard] = await Promise.all([
     buzzes.aggregate(aggregation).toArray(),
