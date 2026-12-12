@@ -3,7 +3,7 @@ import graphRouter from './graph.js';
 
 import getUserId from '../../../../database/account-info/get-user-id.js';
 import getSummaryBonusStats from '../../../../database/account-info/user-stats/get-summary-bonus-stats.js';
-import nameSetStats from '../../../../database/qbreader/name-set-stats.js';
+import replaceSetIdsWithNames from '../../../../database/qbreader/replace-set-ids-with-names.js';
 
 import { Router } from 'express';
 const router = Router();
@@ -21,7 +21,7 @@ router.get('/', async (req, res) => {
     await getSummaryBonusStats(userId, 'set_id', query)
   ]);
 
-  nameSetStats(setStats);
+  await replaceSetIdsWithNames(setStats);
 
   res.json({
     'category-stats': categoryStats,

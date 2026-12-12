@@ -4,7 +4,7 @@ import getBonusGraphStats from '../../../database/account-info/user-stats/get-bo
 import getSummaryBonusStats from '../../../database/account-info/user-stats/get-summary-bonus-stats.js';
 import getSummaryTossupStats from '../../../database/account-info/user-stats/get-summary-tossup-stats.js';
 import getTossupGraphStats from '../../../database/account-info/user-stats/get-tossup-graph-stats.js';
-import nameSetStats from '../../../database/qbreader/name-set-stats.js';
+import replaceSetIdsWithNames from '../../../database/qbreader/replace-set-ids-with-names.js';
 import { getStatsYear, getStatsYearRange } from '../../../shared/stats-time.js';
 import validateInt from '../../validators/int.js';
 
@@ -68,8 +68,7 @@ router.get('/', async (req, res) => {
     getBonusGraphStats(userId, query)
   ]);
 
-  nameSetStats(tossupSets);
-  nameSetStats(bonusSets);
+  await Promise.all([replaceSetIdsWithNames(tossupSets), replaceSetIdsWithNames(bonusSets)]);
 
   res.json({
     year: allTime ? null : year,

@@ -4,7 +4,7 @@ import graphRouter from './graph.js';
 import getUserId from '../../../../database/account-info/get-user-id.js';
 import getBestBuzz from '../../../../database/account-info/user-stats/get-best-buzz.js';
 import getSummaryTossupStats from '../../../../database/account-info/user-stats/get-summary-tossup-stats.js';
-import nameSetStats from '../../../../database/qbreader/name-set-stats.js';
+import replaceSetIdsWithNames from '../../../../database/qbreader/replace-set-ids-with-names.js';
 
 import { Router } from 'express';
 const router = Router();
@@ -23,7 +23,7 @@ router.get('/', async (req, res) => {
     await getSummaryTossupStats(userId, 'set_id', query)
   ]);
 
-  nameSetStats(setStats);
+  await replaceSetIdsWithNames(setStats);
 
   res.json({
     'best-buzz': bestBuzz,
