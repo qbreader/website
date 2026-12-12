@@ -68,7 +68,7 @@ router.get('/', async (req, res) => {
     getBonusGraphStats(userId, query)
   ]);
 
-  await Promise.all([replaceSetIdsWithNames(tossupSets), replaceSetIdsWithNames(bonusSets)]);
+  const [namedTossupSets, namedBonusSets] = await Promise.all([replaceSetIdsWithNames(tossupSets), replaceSetIdsWithNames(bonusSets)]);
 
   res.json({
     year: allTime ? null : year,
@@ -76,13 +76,13 @@ router.get('/', async (req, res) => {
       bestBuzz: trimBestBuzz(bestBuzz),
       categories: tossupCategories,
       subcategories: tossupSubcategories,
-      sets: tossupSets,
+      sets: namedTossupSets,
       daily: tossupDaily
     },
     bonuses: {
       categories: bonusCategories,
       subcategories: bonusSubcategories,
-      sets: bonusSets,
+      sets: namedBonusSets,
       daily: bonusDaily
     }
   });

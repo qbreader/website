@@ -23,14 +23,12 @@ router.get('/', async (req, res) => {
     await getSummaryTossupStats(userId, 'set_id', query)
   ]);
 
-  await replaceSetIdsWithNames(setStats);
-
   res.json({
     'best-buzz': bestBuzz,
     'category-stats': categoryStats,
     'subcategory-stats': subcategoryStats,
     'alternate-subcategory-stats': alternateSubcategoryStats,
-    'set-stats': setStats
+    'set-stats': await replaceSetIdsWithNames(setStats)
   });
 });
 

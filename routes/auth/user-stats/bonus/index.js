@@ -21,13 +21,11 @@ router.get('/', async (req, res) => {
     await getSummaryBonusStats(userId, 'set_id', query)
   ]);
 
-  await replaceSetIdsWithNames(setStats);
-
   res.json({
     'category-stats': categoryStats,
     'subcategory-stats': subcategoryStats,
     'alternate-subcategory-stats': alternateSubcategoryStats,
-    'set-stats': setStats
+    'set-stats': await replaceSetIdsWithNames(setStats)
   });
 });
 
