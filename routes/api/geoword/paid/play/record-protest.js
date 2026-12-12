@@ -3,7 +3,7 @@ import validate, { rules } from '../../../../validators/schema.js';
 
 import { Router } from 'express';
 
-const MAX_EXPLANATION_LENGTH = 250;
+const MAX_JUSTIFICATION_LENGTH = 250;
 
 const router = Router();
 
@@ -12,10 +12,10 @@ router.put('/', async (req, res) => {
     packetName: rules.string(),
     questionNumber: rules.int({ defaultValue: 1, lowerBound: 1 })
   });
-  const { explanation } = validate(req.body, { explanation: rules.string({ maxLength: MAX_EXPLANATION_LENGTH }) });
+  const { justification } = validate(req.body, { justification: rules.string({ maxLength: MAX_JUSTIFICATION_LENGTH }) });
 
   const { userId } = res.locals;
-  const result = await recordProtest({ packetName, questionNumber, userId, explanation });
+  const result = await recordProtest({ packetName, questionNumber, userId, justification });
 
   if (result.matchedCount > 0) {
     res.sendStatus(200);

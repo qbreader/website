@@ -57,20 +57,20 @@ fetch('/api/geoword/paid/results/stats?' + new URLSearchParams({ packetName }))
 protestModal.addEventListener('show.bs.modal', event => {
   protestModal.dataset.questionNumber = event.relatedTarget.dataset.questionNumber;
   document.getElementById('protest-question-number').textContent = protestModal.dataset.questionNumber;
-  document.getElementById('protest-explanation').value = '';
+  document.getElementById('protest-justification').value = '';
 });
 
 document.getElementById('protest-submit').addEventListener('click', async () => {
   const { questionNumber } = protestModal.dataset;
-  const explanation = document.getElementById('protest-explanation').value.trim();
+  const justification = document.getElementById('protest-justification').value.trim();
 
   const status = document.getElementById(`protest-status-${questionNumber}`);
   status.textContent = 'Submitting protest...';
 
-  const recorded = await recordProtest({ packetName, questionNumber, explanation });
+  const recorded = await recordProtest({ packetName, questionNumber, justification });
 
   if (recorded) {
-    status.innerHTML = getProtestStatusHTML({ pendingProtest: true, protestExplanation: explanation });
+    status.innerHTML = getProtestStatusHTML({ pendingProtest: true, protestJustification: justification });
   } else {
     status.innerHTML = `Your protest could not be recorded. ${getProtestLinkString({ questionNumber })}`;
   }
@@ -115,8 +115,8 @@ function getProtestStatusHTML (buzz) {
   let html = buzz.pendingProtest
     ? '<div><b>Protest:</b> pending review</div>'
     : `<div><b>Protest resolution:</b> ${escapeHTML(buzz.decision)}${buzz.reason ? ` (reason: ${escapeHTML(buzz.reason)})` : ''}</div>`;
-  if (buzz.protestExplanation) {
-    html += `<div><b>Your explanation:</b> ${escapeHTML(buzz.protestExplanation)}</div>`;
+  if (buzz.protestJustification) {
+    html += `<div><b>Your justification:</b> ${escapeHTML(buzz.protestJustification)}</div>`;
   }
   return html;
 }
