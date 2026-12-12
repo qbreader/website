@@ -18,7 +18,7 @@ router.get('/', async (req, res) => {
   const dateRange = allTime ? { startDate: null, endDate: null } : getStatsYearRange(year);
   const stats = await getWrappedStats(userId, dateRange);
 
-  res.json({ year: allTime ? null : year, ...stats });
+  res.json({ allTime, year, ...stats });
 });
 
 export default router;
