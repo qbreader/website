@@ -7,6 +7,6 @@ export default async function useDivisionChoice (req, res, next) {
     return res.status(400).send('Choose a division first');
   }
 
-  req.query.division = division;
+  res.locals.division = division;
   next();
 }

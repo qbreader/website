@@ -7,11 +7,11 @@ import { Router } from 'express';
 const router = Router();
 
 router.get('/question.mp3', async (req, res) => {
-  const { packetName, division, questionNumber } = req.query;
+  const { packetName, questionNumber } = req.query;
+  const { division, userId } = res.locals;
   try {
     const audio = await getAudio({ packetName, division, questionNumber });
 
-    const { userId } = res.locals;
     logPlayEvent({ type: 'audio', packetName, questionNumber, userId }).catch(console.error);
 
     res.send(audio);
