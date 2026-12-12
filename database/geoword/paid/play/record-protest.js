@@ -3,12 +3,14 @@ import { buzzes } from '../../collections.js';
 /**
  * Marks an incorrect buzz as protested. Buzzes that are correct, that have
  * already been protested (pending or resolved), or that an admin has overridden are left untouched.
- * @param {String} packetName
- * @param {Number} questionNumber
- * @param {ObjectId} userId
+ * @param {object} params
+ * @param {string} params.packetName
+ * @param {number} params.questionNumber
+ * @param {ObjectId} params.userId
+ * @param {string} params.justification - the player's justification of why their answer should count; empty if none was given
  * @returns {Promise<import('mongodb').UpdateResult>} `matchedCount` is 0 if the buzz cannot be protested.
  */
-async function recordProtest (packetName, questionNumber, userId) {
+async function recordProtest ({ packetName, questionNumber, userId, justification }) {
   return await buzzes.updateOne(
     {
       'packet.name': packetName,
@@ -18,7 +20,12 @@ async function recordProtest (packetName, questionNumber, userId) {
       pendingProtest: { $exists: false },
       override: { $exists: false }
     },
-    { $set: { pendingProtest: true } }
+    {
+      $set: {
+        pendingProtest: true,
+        ...(justification && { protestJustification: justification })
+      }
+    }
   );
 }
 

@@ -5,6 +5,8 @@ import recordProtest from '../record-protest.js';
 const search = new URLSearchParams(window.location.search);
 const packetName = search.get('packetName');
 const packetTitle = titleCase(packetName);
+const protestModal = document.getElementById('protest-modal');
+const justificationInput = document.getElementById('protest-justification');
 
 document.getElementById('compare-link').href = `./compare?packetName=${packetName}`;
 document.getElementById('category-stats-link').href = `./category-stats?packetName=${packetName}`;
@@ -53,19 +55,30 @@ fetch('/api/geoword/paid/results/stats?' + new URLSearchParams({ packetName }))
     document.getElementById('stats').innerHTML = innerHTML;
   });
 
-document.getElementById('stats').addEventListener('click', async event => {
-  const link = event.target.closest('.record-protest');
-  if (!link) { return; }
+function updateJustificationCount () {
+  document.getElementById('protest-justification-count').textContent = `${justificationInput.value.length} / ${justificationInput.maxLength}`;
+}
 
-  event.preventDefault();
-  const { questionNumber } = link.dataset;
+justificationInput.addEventListener('input', updateJustificationCount);
+
+protestModal.addEventListener('show.bs.modal', event => {
+  protestModal.dataset.questionNumber = event.relatedTarget.dataset.questionNumber;
+  document.getElementById('protest-question-number').textContent = protestModal.dataset.questionNumber;
+  justificationInput.value = '';
+  updateJustificationCount();
+});
+
+document.getElementById('protest-submit').addEventListener('click', async () => {
+  const { questionNumber } = protestModal.dataset;
+  const justification = justificationInput.value.trim();
+
   const status = document.getElementById(`protest-status-${questionNumber}`);
   status.textContent = 'Submitting protest...';
 
-  const recorded = await recordProtest(packetName, questionNumber);
+  const recorded = await recordProtest({ packetName, questionNumber, justification });
 
   if (recorded) {
-    status.innerHTML = getProtestStatusHTML({ pendingProtest: true });
+    status.innerHTML = getProtestStatusHTML({ pendingProtest: true, protestJustification: justification });
   } else {
     status.innerHTML = `Your protest could not be recorded. ${getProtestLinkString({ questionNumber })}`;
   }
@@ -99,7 +112,7 @@ function getPromptString (buzz) {
 }
 
 function getProtestLinkString (buzz) {
-  return `<a href="#" class="record-protest" data-question-number="${Number(buzz.questionNumber)}">Submit protest</a>`;
+  return `<a href="#" data-bs-toggle="modal" data-bs-target="#protest-modal" data-question-number="${Number(buzz.questionNumber)}">Submit protest</a>`;
 }
 
 function getProtestStatusHTML (buzz) {
@@ -107,7 +120,11 @@ function getProtestStatusHTML (buzz) {
     return buzz.points <= 0 ? getProtestLinkString(buzz) : '';
   }
 
-  return buzz.pendingProtest
+  let html = buzz.pendingProtest
     ? '<div><b>Protest:</b> pending review</div>'
     : `<div><b>Protest resolution:</b> ${escapeHTML(buzz.decision)}${buzz.reason ? ` (reason: ${escapeHTML(buzz.reason)})` : ''}</div>`;
+  if (buzz.protestJustification) {
+    html += `<div><b>Your justification:</b> ${escapeHTML(buzz.protestJustification)}</div>`;
+  }
+  return html;
 }

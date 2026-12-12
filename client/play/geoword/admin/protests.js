@@ -50,6 +50,7 @@ function getReviewHTML (buzz) {
 
   let badges = '';
   let details = '';
+  if (buzz.protestJustification) { details += `<small class="d-block">Justification: ${escapeHTML(buzz.protestJustification)}</small>`; }
   if (buzz.pendingProtest) {
     badges += '<span class="badge bg-warning text-dark">protest pending</span>';
   } else if (buzz.pendingProtest === false) {
@@ -211,6 +212,7 @@ tabContent.addEventListener('click', async event => {
     document.getElementById('resolve-protest-id').value = buzzId;
     document.getElementById('resolve-protest-given-answer').value = buzz.givenAnswer;
     document.getElementById('resolve-protest-actual-answer').innerHTML = tossup.answer;
+    document.getElementById('resolve-protest-justification').textContent = buzz.protestJustification || '(none)';
     document.getElementById('resolve-protest-reason').value = '';
   } else if (action === 'override') {
     document.getElementById('override-given-answer').value = buzz.givenAnswer;
