@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>QBReader - User - Wrapped</title>
+    <!--#include virtual="/ssi/head.html" -->
+    <meta name="description" content="Your year of quizbowl on QBReader, in review.">
+</head>
+
+<body>
+    <!--#include virtual="/ssi/nav.html" -->
+
+    <div class="container-xl mt-3 mb-5 pb-5">
+        <div class="wrapped-header d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <h1 class="h3 mb-0">QBReader Wrapped</h1>
+            <div class="d-flex align-items-center gap-2">
+                <label class="form-label mb-0" for="wrapped-year">Year</label>
+                <select class="form-select form-select-sm w-auto" id="wrapped-year"></select>
+            </div>
+        </div>
+
+        <div id="wrapped-message" aria-live="polite"></div>
+
+        <div class="wrapped-stage d-none" id="wrapped-stage" role="region" aria-roledescription="carousel"
+            aria-label="QBReader Wrapped">
+            <div class="wrapped-progress" id="wrapped-progress" aria-hidden="true"></div>
+            <div id="wrapped-slides"></div>
+            <button class="wrapped-tap wrapped-tap-prev" id="wrapped-prev" type="button"
+                aria-label="Previous slide"></button>
+            <button class="wrapped-tap wrapped-tap-next" id="wrapped-next" type="button"
+                aria-label="Next slide"></button>
+        </div>
+        <p class="wrapped-hint d-none text-body-secondary text-center small mt-2" id="wrapped-hint"></p>
+        <div class="visually-hidden" id="wrapped-announcer" aria-live="polite"></div>
+    </div>
+
+    <script type="module" src="./index.js"></script>
+</body>
+
+</html>

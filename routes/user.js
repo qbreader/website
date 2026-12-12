@@ -28,5 +28,6 @@ router.get('/stats/bonus/', getPageSecurely);
 router.get('/stats/bonus/graph', getPageSecurely);
 router.get('/stats/tossup/', getPageSecurely);
 router.get('/stats/tossup/graph', getPageSecurely);
+router.get('/wrapped/', getPageSecurely);
 
 export default router;
