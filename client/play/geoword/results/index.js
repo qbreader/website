@@ -29,24 +29,15 @@ fetch('/api/geoword/paid/results/stats?' + new URLSearchParams({ packetName }))
     let innerHTML = '<hr>';
 
     for (const i in buzzArray) {
-      let pendingString = '';
-
-      if (buzzArray[i].pendingProtest === true) {
-        pendingString = '(pending review)';
-      } else if (buzzArray[i].pendingProtest === false) {
-        pendingString = `(protest resolution: ${buzzArray[i].decision}) ${getProtestReasonString(buzzArray[i])}`;
-      } else if (buzzArray[i].points <= 0) {
-        pendingString = getProtestLinkString(buzzArray[i]);
-      }
-
       innerHTML += `
             <div class="row mb-3">
                 <div class="col-6">
-                    <div><b>#${buzzArray[i].questionNumber}</b> <span id="protest-status-${buzzArray[i].questionNumber}">${pendingString}</span></div>
+                    <div><b>#${buzzArray[i].questionNumber}</b></div>
                     <div><b>Your rank:</b> ${formatRank(leaderboard[i].rank, buzzArray[i].points)}</div>
                     <div><b>Celerity:</b> ${formatCelerity(buzzArray[i].celerity ?? 0)}</div>
                     <div><b>Points:</b> ${buzzArray[i].points}</div>
                     <div><b>Given answer:</b> ${escapeHTML(buzzArray[i].givenAnswer)} ${getPromptString(buzzArray[i])}</div>
+                    <div id="protest-status-${buzzArray[i].questionNumber}">${getProtestStatusHTML(buzzArray[i])}</div>
                 </div>
                 <div class="col-6">
                     <div><b>Best buzz:</b> ${leaderboard[i].bestUsername}</div>
@@ -69,14 +60,14 @@ document.getElementById('stats').addEventListener('click', async event => {
   event.preventDefault();
   const { questionNumber } = link.dataset;
   const status = document.getElementById(`protest-status-${questionNumber}`);
-  status.textContent = '(submitting protest...)';
+  status.textContent = 'Submitting protest...';
 
   const recorded = await recordProtest(packetName, questionNumber);
 
   if (recorded) {
-    status.textContent = '(pending review)';
+    status.innerHTML = getProtestStatusHTML({ pendingProtest: true });
   } else {
-    status.innerHTML = `(your protest could not be recorded) ${getProtestLinkString({ questionNumber })}`;
+    status.innerHTML = `Your protest could not be recorded. ${getProtestLinkString({ questionNumber })}`;
   }
 });
 
@@ -111,10 +102,12 @@ function getProtestLinkString (buzz) {
   return `<a href="#" class="record-protest" data-question-number="${Number(buzz.questionNumber)}">Submit protest</a>`;
 }
 
-function getProtestReasonString (buzz) {
-  if (!buzz?.reason || buzz.reason === '') {
-    return '';
+function getProtestStatusHTML (buzz) {
+  if (buzz.pendingProtest === undefined) {
+    return buzz.points <= 0 ? getProtestLinkString(buzz) : '';
   }
 
-  return `(reason: ${buzz.reason})`;
+  return buzz.pendingProtest
+    ? '<div><b>Protest:</b> pending review</div>'
+    : `<div><b>Protest resolution:</b> ${escapeHTML(buzz.decision)}${buzz.reason ? ` (reason: ${escapeHTML(buzz.reason)})` : ''}</div>`;
 }
