@@ -4,7 +4,7 @@ import authRouter from './auth/index.js';
 import dbRouter from './db/index.js';
 import homeRouter from './home.js';
 import playRouter from './play/index.js';
-import userRouter from './user.js';
+import userRouter from './user/index.js';
 
 import notFound from './not-found.js';
 import redirectsRouter from './redirects.js';
