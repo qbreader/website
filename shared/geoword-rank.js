@@ -4,7 +4,7 @@
  * @param {{ celerity: number, points: number }[]} questionBuzzes - every buzz to rank against on the same question
  * @returns {number}
  */
-export function getRankIfCorrect (buzz, questionBuzzes) {
+export function getRankAssumingCorrect (buzz, questionBuzzes) {
   return 1 + questionBuzzes.filter(other => other.points > 0 && other.celerity > buzz.celerity).length;
 }
 
@@ -16,5 +16,5 @@ export function getRankIfCorrect (buzz, questionBuzzes) {
  */
 export function getRank (buzz, questionBuzzes) {
   if (buzz.points <= 0) { return null; }
-  return getRankIfCorrect(buzz, questionBuzzes);
+  return getRankAssumingCorrect(buzz, questionBuzzes);
 }
