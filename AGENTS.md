@@ -140,6 +140,7 @@ Runtime testing (running the server, loading pages, driving a browser) is option
 - **DOM**: use `textContent`, never `innerText`. Think hard before using `innerHTML` with user-influenced input — user-facing multiplayer strings are sanitized with DOMPurify on the server; don't create new unsanitized paths.
 - **Styling**: prefer native Bootstrap 5 components and utility classes (`d-none d-md-block`, `flex-shrink-0`, `text-body-secondary`, `table-active`) over custom CSS. Before adding a rule to `scss/`, check that no Bootstrap class or existing rule (including inherited ones) already does it. For responsive behavior, use Bootstrap's breakpoints rather than custom media or container queries. If custom CSS is still needed, use Bootstrap's variables and mixins, and add a comment saying why a class wasn't enough.
 - **Routes**: validate every query param through `routes/validators/` helpers (they coerce, clamp, and default rather than reject where sensible). Return proper status codes: 400 for invalid input, 404 for not found, JSON bodies for data.
+- **Responses**: `return` whenever you send a response in Express code (`return res.sendStatus(404);`, `return res.json(data);`), so that nothing runs after the response is sent and a later `res.send` cannot throw "headers already sent".
 - **Database**: one exported function per file; JSDoc the parameters and return type; get collections from the folder's `collections.js`.
 
 ## Boundaries and Cautions
