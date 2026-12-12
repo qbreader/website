@@ -94,11 +94,11 @@ function createSlide (id, theme, children) {
   return { id, theme, node };
 }
 
-function introSlide ({ year }) {
+function introSlide ({ allTime, year }) {
   return createSlide('intro', 'blue', [
     el('div', 'wrapped-eyebrow', 'QBReader Wrapped'),
-    el('div', 'wrapped-giant', year ? String(year) : 'All time'),
-    el('div', 'wrapped-headline', year ? 'Your year in quizbowl.' : 'Your quizbowl career so far.'),
+    el('div', 'wrapped-giant', allTime ? 'All time' : String(year)),
+    el('div', 'wrapped-headline', allTime ? 'Your quizbowl career so far.' : 'Your year in quizbowl.'),
     el('div', 'wrapped-sub', `${usesTouch() ? 'Tap' : 'Click'} to see how you did.`)
   ]);
 }
@@ -272,7 +272,7 @@ function personaSlide ({ persona }) {
  * @param {{ onCopy: (button: HTMLButtonElement) => void, onReplay: () => void }} actions
  */
 function summarySlide (wrapped, { onCopy, onReplay }) {
-  const { year, tossups, bonuses, topCategories, persona } = wrapped;
+  const { allTime, year, tossups, bonuses, topCategories, persona } = wrapped;
 
   const rows = [['Personality', persona.title]];
   if (tossups.count > 0) {
@@ -306,7 +306,7 @@ function summarySlide (wrapped, { onCopy, onReplay }) {
 
   return createSlide('summary', 'night', [
     el('div', 'wrapped-eyebrow', 'QBReader Wrapped'),
-    el('div', 'wrapped-headline', year ? `Your ${year} in review` : 'Your career in review'),
+    el('div', 'wrapped-headline', allTime ? 'Your career in review' : `Your ${year} in review`),
     list,
     actionRow
   ]);

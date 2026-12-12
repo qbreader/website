@@ -197,6 +197,7 @@ export function computeWrapped (data) {
   const { strongest, weakest } = pickStrongestAndWeakest(topCategories);
 
   return {
+    allTime: data.allTime,
     year: data.year,
     hasData: tossups.count + bonuses.count > 0,
     tossups,
@@ -218,9 +219,9 @@ export function computeWrapped (data) {
  * @returns {string} plain text suitable for pasting into a chat
  */
 export function buildShareText (wrapped) {
-  const { year, tossups, bonuses, topCategories, persona, activity } = wrapped;
+  const { allTime, year, tossups, bonuses, topCategories, persona, activity } = wrapped;
   const lines = [
-    `My QBReader Wrapped${year ? ` ${year}` : ' (all time)'}`,
+    `My QBReader Wrapped${allTime ? ' (all time)' : ` ${year}`}`,
     `Persona: ${persona.title}`,
     `${tossups.count.toLocaleString()} tossups, ${tossups.points.toLocaleString()} points, ${tossups.pptu.toFixed(2)} PPTU`,
     `${bonuses.count.toLocaleString()} bonuses, ${bonuses.ppb.toFixed(2)} PPB`
