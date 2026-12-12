@@ -248,7 +248,7 @@ async function upsertUsers (accounts) {
     await users.updateOne(
       { username },
       {
-        $set: { password: saltAndHashPassword(password), verifiedEmail: true },
+        $set: { password: await saltAndHashPassword(password), verifiedEmail: true },
         $setOnInsert: { username, email: `${username}@example.com` }
       },
       { upsert: true }
