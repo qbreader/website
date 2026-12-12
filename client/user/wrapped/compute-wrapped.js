@@ -11,7 +11,7 @@ const MS_PER_DAY = 1000 * 60 * 60 * 24;
 const MIN_CATEGORY_SAMPLE = 10;
 // Fewer tossups than this and we don't try to guess a personality.
 const MIN_PERSONA_SAMPLE = 25;
-const GAMBLER_NEG_RATE = 0.1;
+const GAMBLER_NEG_RATE = 0.3;
 const SNIPER_POWER_RATE = 0.35;
 const SPECIALIST_CATEGORY_SHARE = 0.4;
 const REGULAR_STREAK_DAYS = 7;
