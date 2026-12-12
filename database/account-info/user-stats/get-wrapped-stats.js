@@ -7,28 +7,6 @@ import getTossupGraphStats from './get-tossup-graph-stats.js';
 import replaceSetIdsWithNames from '../../qbreader/replace-set-ids-with-names.js';
 
 /**
- * Trims a best buzz down to the fields that the wrapped page displays.
- * @param {Object | null} bestBuzz - the output of `getBestBuzz`
- */
-function trimBestBuzz (bestBuzz) {
-  if (!bestBuzz?.tossup) { return null; }
-
-  const { celerity, created, multiplayer, pointValue, tossup } = bestBuzz;
-  return {
-    celerity,
-    created,
-    multiplayer,
-    pointValue,
-    tossup: {
-      answer_sanitized: tossup.answer_sanitized,
-      category: tossup.category,
-      question_sanitized: tossup.question_sanitized,
-      set: tossup.set
-    }
-  };
-}
-
-/**
  * Gets the singleplayer and multiplayer stats shown on the wrapped page.
  * @param {ObjectId} userId
  * @param {Object} query
@@ -58,7 +36,7 @@ export default async function getWrappedStats (userId, { startDate, endDate }) {
 
   return {
     tossups: {
-      bestBuzz: trimBestBuzz(bestBuzz),
+      bestBuzz,
       categories: tossupCategories,
       subcategories: tossupSubcategories,
       sets: namedTossupSets,
