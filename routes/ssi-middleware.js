@@ -1,14 +1,19 @@
 import fs from 'fs';
 import path from 'path';
 
+import { isWrappedSeason } from '../shared/stats-time.js';
+
 const ssiDirectory = './ssi';
 const ssiFileNames = fs.readdirSync(ssiDirectory).filter(fileName => path.extname(fileName) === '.html');
+
+const wrappedFileNames = new Set(['wrapped-banner.html']);
 
 const ssiFiles = ssiFileNames.map(fileName => fs.readFileSync(`${ssiDirectory}/${fileName}`, 'utf8'));
 
 export function replaceSSI (html) {
   for (let i = 0; i < ssiFileNames.length; i++) {
-    html = html.replace(`<!--#include virtual="/ssi/${ssiFileNames[i]}" -->`, ssiFiles[i]);
+    const content = wrappedFileNames.has(ssiFileNames[i]) && !isWrappedSeason() ? '' : ssiFiles[i];
+    html = html.replace(`<!--#include virtual="/ssi/${ssiFileNames[i]}" -->`, content);
   }
   return html;
 }

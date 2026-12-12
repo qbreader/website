@@ -1,4 +1,6 @@
+import notFound from './not-found.js';
 import { checkToken } from '../server/authentication.js';
+import { isWrappedSeason } from '../shared/stats-time.js';
 
 import { Router } from 'express';
 const router = Router();
@@ -28,6 +30,7 @@ router.get('/stats/bonus/', getPageSecurely);
 router.get('/stats/bonus/graph', getPageSecurely);
 router.get('/stats/tossup/', getPageSecurely);
 router.get('/stats/tossup/graph', getPageSecurely);
+router.use('/wrapped', (req, res, next) => isWrappedSeason() ? next() : notFound(req, res));
 router.get('/wrapped/', getPageSecurely);
 
 export default router;

@@ -8,6 +8,14 @@ export function getStatsYear (date = new Date()) {
 }
 
 /**
+ * Whether links to QBReader Wrapped are shown. The page itself works all year.
+ * @example isWrappedSeason(new Date('2026-12-01T12:00:00-05:00')) // true
+ */
+export function isWrappedSeason (date = new Date()) {
+  return date.toLocaleString('en-US', { timeZone: STATS_TIME_ZONE, month: 'numeric' }) === '12';
+}
+
+/**
  * @param {number} year
  * @returns {{ startDate: Date, endDate: Date }}
  */

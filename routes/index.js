@@ -6,12 +6,12 @@ import homeRouter from './home.js';
 import playRouter from './play/index.js';
 import userRouter from './user.js';
 
+import notFound from './not-found.js';
 import redirectsRouter from './redirects.js';
-import ssiMiddleware, { replaceSSI } from './ssi-middleware.js';
+import ssiMiddleware from './ssi-middleware.js';
 
 import cors from 'cors';
 import express, { Router } from 'express';
-import fs from 'fs';
 const router = Router();
 
 router.get('/*.scss', (req, res) => res.sendFile(req.url, { root: './scss' }));
@@ -40,7 +40,6 @@ router.use(express.static('node_modules'));
 /**
  * 404 Error handler
  */
-const notFoundPage = replaceSSI(fs.readFileSync('./client/404.html', 'utf8'));
-router.use((_req, res) => res.status(404).send(notFoundPage));
+router.use(notFound);
 
 export default router;
