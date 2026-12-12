@@ -1,5 +1,6 @@
 import { perTossupData } from '../collections.js';
 import generateMatchDocument from './generate-match-document.js';
+import { STATS_TIME_ZONE } from '../../../shared/stats-time.js';
 
 async function getTossupGraphStats (userId, query) {
   const matchDocument = await generateMatchDocument({ userId, ...query });
@@ -27,7 +28,7 @@ async function getTossupGraphStats (userId, query) {
             date: '$data.created',
             unit: 'day',
             binSize: 1,
-            timezone: 'America/New_York'
+            timezone: STATS_TIME_ZONE
           }
         }
       }

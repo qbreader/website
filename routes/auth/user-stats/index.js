@@ -1,5 +1,6 @@
 import bonusRouter from './bonus/index.js';
 import tossupRouter from './tossup/index.js';
+import wrappedRouter from './wrapped.js';
 
 import { checkToken } from '../../../server/authentication.js';
 
@@ -41,5 +42,6 @@ router.use((req, res, next) => {
 
 router.use('/bonus', bonusRouter);
 router.use('/tossup', tossupRouter);
+router.use('/wrapped', wrappedRouter);
 
 export default router;
