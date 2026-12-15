@@ -7,6 +7,7 @@ import { COOKIE_MAX_AGE } from './server/constants.js';
 import hostnameRedirection from './server/hostname-redirection.js';
 import httpsEnforcement from './server/https-enforcement.js';
 
+import compression from 'compression';
 import cookieSession from 'cookie-session';
 import express from 'express';
 import morgan from 'morgan';
@@ -24,6 +25,9 @@ app.use((req, res, next) => {
   });
   next();
 });
+
+// Heroku's router does not compress responses, so do it here (text types only; audio and images are skipped).
+app.use(compression());
 
 // https://stackoverflow.com/questions/10348906/how-to-know-if-a-request-is-http-or-https-in-node-js
 app.enable('trust proxy');

@@ -13,6 +13,7 @@
     "dependencies": {
         "bootstrap": "^5.3.8",
         "bootstrap-icons": "^1.13.1",
+        "compression": "^1.8.2",
         "cookie-session": "^2.0.0",
         "cors": "^2.8.5",
         "dompurify": "^3.0.0",
