@@ -410,19 +410,10 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
     document.getElementById('room-history').prepend(li);
   }
 
-  badgeClassName (directive) {
-    switch (directive) {
-      case 'accept': return 'badge text-dark bg-success';
-      case 'reject': return 'badge text-light bg-danger';
-      case 'prompt': return 'badge text-dark bg-warning';
-      default: return 'badge text-light bg-primary';
-    }
-  }
-
   logGiveAnswer ({ directive = null, givenAnswer, questionType, username, userId }) {
     const badge = document.createElement('span');
     badge.textContent = questionType === QUESTION_TYPE_ENUM.TOSSUP ? 'Buzz' : 'Answer';
-    badge.className = this.badgeClassName(directive);
+    badge.className = badgeClassName(directive);
 
     const b = document.createElement('b');
     b.textContent = username;
@@ -697,7 +688,7 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
     const result = document.querySelector('#room-history .answer-result');
     if (!result) { return; }
     result.textContent = correct ? 'Correct' : 'Incorrect';
-    const className = this.badgeClassName(correct ? 'accept' : 'reject');
+    const className = badgeClassName(correct ? 'accept' : 'reject');
     result.className = className + ' answer-result';
     result.parentElement.firstElementChild.className = className;
   }
@@ -786,6 +777,15 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
     }
   }
 };
+
+function badgeClassName (directive) {
+  switch (directive) {
+    case 'accept': return 'badge text-dark bg-success';
+    case 'prompt': return 'badge text-dark bg-warning';
+    case 'reject': return 'badge text-light bg-danger';
+    default: return 'badge text-light bg-primary';
+  }
+}
 
 function closeChatInput () {
   document.getElementById('chat-input').value = '';
