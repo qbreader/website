@@ -13,6 +13,7 @@ const packetTitle = titleCase(packetName);
 let packetLength = 20;
 
 let currentAudio;
+let autoplay = window.localStorage.getItem('geoword-autoplay') !== 'false';
 let questionNumber = 0;
 const sampleAudio = new Audio('/api/geoword/paid/play/audio/sample.mp3?' + new URLSearchParams({ packetName }));
 
@@ -93,6 +94,13 @@ async function giveAnswer (givenAnswer) {
   }
 }
 
+function startAudio (audioToPlay) {
+  document.getElementById('play').disabled = true;
+  audioToPlay.play()
+    .then(() => { document.getElementById('buzz').disabled = false; })
+    .catch(console.error);
+}
+
 function next () {
   sampleAudio.pause();
   sampleAudio.currentTime = 0;
@@ -103,6 +111,7 @@ function next () {
   document.getElementById('question-info').classList.add('d-none');
   document.getElementById('instructions').classList.add('d-none');
   document.getElementById('next').disabled = true;
+  document.getElementById('play').disabled = true;
 
   questionNumber++;
 
@@ -123,11 +132,11 @@ function next () {
   audioToPlay.pause();
 
   showInstructions(questionNumber).then(pauseMs => {
-    setTimeout(() => {
-      audioToPlay.play()
-        .then(() => { document.getElementById('buzz').disabled = false; })
-        .catch(console.error);
-    }, pauseMs);
+    if (autoplay) {
+      setTimeout(() => startAudio(audioToPlay), pauseMs);
+    } else {
+      document.getElementById('play').disabled = false;
+    }
   });
 }
 
@@ -222,6 +231,17 @@ document.getElementById('buzz').addEventListener('click', function () {
 
 document.getElementById('next').addEventListener('click', next);
 
+document.getElementById('play').addEventListener('click', () => startAudio(currentAudio));
+
+document.getElementById('toggle-autoplay').checked = autoplay;
+document.getElementById('play').classList.toggle('d-none', autoplay);
+
+document.getElementById('toggle-autoplay').addEventListener('change', function () {
+  autoplay = this.checked;
+  window.localStorage.setItem('geoword-autoplay', autoplay);
+  document.getElementById('play').classList.toggle('d-none', autoplay);
+});
+
 document.getElementById('play-sample').addEventListener('click', function () {
   if (this.classList.contains('btn-primary')) {
     sampleAudio.play();
@@ -261,6 +281,7 @@ document.addEventListener('keydown', (event) => {
       break;
 
     case 'n': return document.getElementById('next').click();
+    case 'p': return document.getElementById('play').click();
     case 's': return document.getElementById('start').click();
   }
 });
