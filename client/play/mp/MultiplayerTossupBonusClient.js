@@ -447,6 +447,7 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
     li.appendChild(span);
 
     if (directive === 'accept' || directive === 'reject') {
+      document.querySelector('#room-history .answer-result')?.classList.remove('answer-result');
       const secondBadge = document.createElement('span');
       secondBadge.className = badge.className + ' answer-result';
 
