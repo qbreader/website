@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>QBReader - Admin - Question Management - Upload Packet</title>
+    <!--#include virtual="/ssi/head.html" -->
+    <meta name="description" content="">
+</head>
+
+<body>
+    <!--#include virtual="/ssi/nav.html" -->
+
+    <div class="container-xl mt-3 mb-5 pb-5">
+        <div class="d-flex justify-content-end">
+            <a href="/admin/">Back to admin page</a>
+        </div>
+        <form class="needs-validation" id="form" novalidate>
+            <div class="mb-3">
+                <label for="set-name" class="form-label">Set Name</label>
+                <input type="text" class="form-control" id="set-name" list="set-list" required />
+                <datalist id="set-list"></datalist>
+                <div class="invalid-feedback">Please insert the name of an existing set.</div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-sm-4">
+                    <label for="packet-number" class="form-label">Packet Number</label>
+                    <input type="number" class="form-control" id="packet-number" min="1" required />
+                    <div class="invalid-feedback">Please enter a packet number.</div>
+                </div>
+                <div class="col-sm-8">
+                    <label for="packet-name" class="form-label">Packet Name</label>
+                    <input type="text" class="form-control" id="packet-name" required />
+                    <div class="invalid-feedback">Please enter a packet name.</div>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label for="packet-file" class="form-label">Packet JSON</label>
+                <input type="file" class="form-control" id="packet-file" accept=".json,application/json" required />
+                <div class="invalid-feedback">Please choose a packet file.</div>
+            </div>
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" id="preserve-category">
+                <label class="form-check-label" for="preserve-category">Keep the categories of questions that already exist</label>
+            </div>
+            <div class="form-check form-switch mb-3">
+                <input class="form-check-input" type="checkbox" role="switch" id="zero-index-questions">
+                <label class="form-check-label" for="zero-index-questions">Question numbering starts at 0</label>
+            </div>
+            <button class="btn btn-primary" id="preview" type="submit">Preview</button>
+            <button class="btn btn-danger d-none" id="upload" type="button">Upload</button>
+        </form>
+        <div class="alert d-none mt-3" id="result"></div>
+        <ul class="d-none mt-3" id="errors"></ul>
+    </div>
+
+    <script type="module" src="./upload-packet.js"></script>
+</body>
+
+</html>
