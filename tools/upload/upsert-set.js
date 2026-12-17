@@ -1,4 +1,4 @@
-import upsertPacket from './upsert-packet.js';
+import upsertPacket from '../../database/qbreader/admin/upsert-packet.js';
 import { sets } from '../../database/qbreader/collections.js';
 
 import * as fs from 'fs';
@@ -39,7 +39,12 @@ export default async function upsertSet (setName, difficulty, { preserveCategory
     const packetName = fileName.slice(0, -5);
     packetNumber++;
 
-    await upsertPacket({ setName, packetName, packetNumber, preserveCategory, zeroIndexQuestions, folderPath: `${folderPath}/${setName}` });
+    const data = JSON.parse(fs.readFileSync(`${folderPath}/${setName}/${fileName}`));
+    const { bonusesNotInUpload, tossupsNotInUpload } = await upsertPacket({ data, packetName, packetNumber, preserveCategory, setName, zeroIndexQuestions });
+
+    if (tossupsNotInUpload > 0) { console.log(`Warning: ${tossupsNotInUpload} tossups already in database were not in the upload.`); }
+    if (bonusesNotInUpload > 0) { console.log(`Warning: ${bonusesNotInUpload} bonuses already in database were not in the upload.`); }
+    console.log(`Uploaded ${setName} Packet ${packetName}`);
   }
 
   return setAlreadyExists;
