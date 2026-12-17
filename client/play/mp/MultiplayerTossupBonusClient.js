@@ -690,6 +690,7 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
     result.textContent = correct ? 'Correct' : 'Incorrect';
     const className = badgeClassName(correct ? 'accept' : 'reject');
     result.className = className + ' answer-result';
+    // the Buzz/Answer badge is the first child of the entry
     result.parentElement.firstElementChild.className = className;
   }
 
