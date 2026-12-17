@@ -10,12 +10,13 @@ export default function createSortableTable ({ className, columns, headerRows = 
   table.className = className;
   table.id = id;
   const headRow = table.createTHead().insertRow();
-  for (const [index, [label, isNumeric]] of Object.entries(columns).entries()) {
+  const labels = Object.keys(columns);
+  for (const index in labels) {
     const cell = document.createElement('th');
-    cell.textContent = label;
+    cell.textContent = labels[index];
     cell.scope = 'col';
     cell.className = 'text-nowrap';
-    cell.addEventListener('click', () => sortTable(index, isNumeric, id, headerRows, 0));
+    cell.addEventListener('click', () => sortTable(index, columns[labels[index]], id, headerRows, 0));
     headRow.appendChild(cell);
   }
   return table;
