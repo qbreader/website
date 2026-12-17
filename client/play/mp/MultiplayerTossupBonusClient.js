@@ -413,20 +413,7 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
   logGiveAnswer ({ directive = null, givenAnswer, questionType, username, userId }) {
     const badge = document.createElement('span');
     badge.textContent = questionType === QUESTION_TYPE_ENUM.TOSSUP ? 'Buzz' : 'Answer';
-    switch (directive) {
-      case 'accept':
-        badge.className = 'badge text-dark bg-success';
-        break;
-      case 'reject':
-        badge.className = 'badge text-light bg-danger';
-        break;
-      case 'prompt':
-        badge.className = 'badge text-dark bg-warning';
-        break;
-      default:
-        badge.className = 'badge text-light bg-primary';
-        break;
-    }
+    badge.className = badgeClassName(directive);
 
     const b = document.createElement('b');
     b.textContent = username;
@@ -451,8 +438,9 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
     li.appendChild(span);
 
     if (directive === 'accept' || directive === 'reject') {
+      document.querySelector('#room-history .answer-result')?.classList.remove('answer-result');
       const secondBadge = document.createElement('span');
-      secondBadge.className = badge.className;
+      secondBadge.className = badge.className + ' answer-result';
 
       if (directive === 'accept') {
         secondBadge.textContent = 'Correct';
@@ -696,6 +684,14 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
     this.logEventConditionally(`The room owner ${correct ? 'accepted' : 'rejected'} the answer of ${this.room.players[targetUserId].username}`);
     this.room.players[targetUserId] = player;
     this.renderPlayer(targetUserId);
+
+    const result = document.querySelector('#room-history .answer-result');
+    if (!result) { return; }
+    result.textContent = correct ? 'Correct' : 'Incorrect';
+    const className = badgeClassName(correct ? 'accept' : 'reject');
+    result.className = className + ' answer-result';
+    // also update the corresponding Buzz/Answer badge
+    result.parentElement.firstElementChild.className = className;
   }
 
   toggleEnableBonuses ({ enableBonuses, username }) {
@@ -782,6 +778,15 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
     }
   }
 };
+
+function badgeClassName (directive) {
+  switch (directive) {
+    case 'accept': return 'badge text-dark bg-success';
+    case 'prompt': return 'badge text-dark bg-warning';
+    case 'reject': return 'badge text-light bg-danger';
+    default: return 'badge text-light bg-primary';
+  }
+}
 
 function closeChatInput () {
   document.getElementById('chat-input').value = '';
