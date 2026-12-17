@@ -2,12 +2,8 @@ import sortTable from '../../scripts/utilities/tables.js';
 
 /**
  * Creates a table whose column headers sort it when clicked.
- * @param {Object} options
- * @param {string} options.className
- * @param {Object<string, boolean>} options.columns - each column's header -> whether it sorts as numbers
- * @param {number} [options.headerRows] - rows at the top of the table that stay put when sorting
- * @param {string} options.id
- * @returns {HTMLTableElement} the table, with its header row
+ * @param {Object<string, boolean>} options.columns - header label -> whether the column sorts as numbers
+ * @param {number} [options.headerRows] - rows at the top that stay put when sorting
  */
 export default function createSortableTable ({ className, columns, headerRows = 1, id }) {
   const table = document.createElement('table');
