@@ -14,9 +14,8 @@ export default function showCategoryLeaderboards (leaderboards, myUsername) {
 
   for (const division of Object.keys(leaderboards)) {
     const kebabed = kebabCase(division);
-    const labels = ['#', 'Username', 'Celerity', 'Correct', 'Points', 'PPTU'];
-    const numeric = [true, false, true, true, true, true];
-    const table = createSortableTable({ className: 'table table-hover', headerRows: 2, id: `${kebabed}-table`, labels, numeric });
+    const columns = { '#': true, Username: false, Celerity: true, Correct: true, Points: true, PPTU: true };
+    const table = createSortableTable({ className: 'table table-hover', headerRows: 2, columns, id: `${kebabed}-table` });
     const averageRow = table.tHead.insertRow();
     averageRow.id = `${kebabed}-leaderboard-average`;
     averageRow.className = 'table-active';

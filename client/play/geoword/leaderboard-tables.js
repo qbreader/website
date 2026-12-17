@@ -13,9 +13,8 @@ export default function showLeaderboard (leaderboard) {
 
   for (const division of Object.keys(leaderboard)) {
     const kebabed = kebabCase(division);
-    const labels = ['#', 'Username', 'Celerity', 'Correct', 'TUH', 'Conv %', 'Points', 'PPTU', 'PPG'];
-    const numeric = [true, false, true, true, true, true, true, true, true];
-    const table = createSortableTable({ className: 'table table-hover player-standings', id: `${kebabed}-table`, labels, numeric });
+    const columns = { '#': true, Username: false, Celerity: true, Correct: true, TUH: true, 'Conv %': true, Points: true, PPTU: true, PPG: true };
+    const table = createSortableTable({ className: 'table table-hover player-standings', columns, id: `${kebabed}-table` });
     const tbody = table.createTBody();
     let numberSkipped = 0;
     for (const index in leaderboard[division]) {

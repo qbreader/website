@@ -14,9 +14,8 @@ export default function showTeamLeaderboard (teamLeaderboard, packetName) {
 
   for (const division of Object.keys(teamLeaderboard)) {
     const kebabed = kebabCase(division);
-    const labels = ['#', 'Team', 'Players', 'W-L-T', 'Pct', 'Celerity', 'Correct', 'TUH', 'Points', 'PPTU', 'PPG'];
-    const numeric = [true, false, true, false, true, true, true, true, true, true, true];
-    const table = createSortableTable({ className: 'table table-hover team-standings', id: `${kebabed}-table`, labels, numeric });
+    const columns = { '#': true, Team: false, Players: true, 'W-L-T': false, Pct: true, Celerity: true, Correct: true, TUH: true, Points: true, PPTU: true, PPG: true };
+    const table = createSortableTable({ className: 'table table-hover team-standings', columns, id: `${kebabed}-table` });
     const tbody = table.createTBody();
     for (const index in teamLeaderboard[division]) {
       const { teamName, memberCount, wins, losses, ties, winPercentage, pointsPerGame, numberCorrect, points, pointsPerTossup, tossupsHeard, averageCorrectCelerity, isYourTeam } = teamLeaderboard[division][index];
