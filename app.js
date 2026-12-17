@@ -37,6 +37,8 @@ app.use(httpsEnforcement);
 app.set('query parser', 'simple');
 
 app.use('/api/webhook', express.raw({ type: '*/*' }), webhookRouter);
+// Parsed before the default limit so that admins can upload whole packets.
+app.use('/api/admin/question-management/upload-packet', express.json({ limit: '5mb' }));
 app.use(express.json());
 
 app.use(cookieSession({
