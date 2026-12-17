@@ -1,3 +1,5 @@
+/* globals Option */
+
 import getSetList from '../../scripts/api/get-set-list.js';
 
 const SET_LIST = await getSetList();
