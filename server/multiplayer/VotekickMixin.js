@@ -32,7 +32,7 @@ const VotekickMixin = (RoomClass) => class extends RoomClass {
 
   votekickInit ({ userId }, { targetId }) {
     if (this.players[userId].tens === 0 && this.players[userId].powers === 0) { return; }
-    if (!this.players[targetId]) { return; }
+    if (!(targetId in this.players)) { return; }
     const targetUsername = this.players[targetId].username;
 
     const currentTime = Date.now();
@@ -69,7 +69,7 @@ const VotekickMixin = (RoomClass) => class extends RoomClass {
       this.emitMessage({ type: MULTIPLAYER_CLIENT_MESSAGE_TYPE.NO_POINTS_VOTEKICK_ATTEMPT, userId });
       return;
     }
-    if (!this.players[targetId]) { return; }
+    if (!(targetId in this.players)) { return; }
     const targetUsername = this.players[targetId].username;
 
     let exists = false;
