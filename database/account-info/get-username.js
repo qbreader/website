@@ -6,8 +6,8 @@ import { idToUsername, users } from './collections.js';
  * @returns {Promise<String>}
  */
 async function getUsername (userId) {
-  if (idToUsername[userId]) {
-    return idToUsername[userId];
+  if (idToUsername.has(String(userId))) {
+    return idToUsername.get(String(userId));
   }
 
   const user = await users.findOne({ _id: userId });
@@ -16,7 +16,7 @@ async function getUsername (userId) {
     return null;
   }
 
-  idToUsername[userId] = user.username;
+  idToUsername.set(String(userId), user.username);
   return user.username;
 }
 

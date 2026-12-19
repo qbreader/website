@@ -34,9 +34,9 @@ async function updateUser (username, values) {
       return false;
     }
 
-    usernameToId[values.username] = user._id;
-    idToUsername[user._id] = values.username;
-    delete usernameToId[username];
+    usernameToId.set(values.username, user._id);
+    idToUsername.set(String(user._id), values.username);
+    usernameToId.delete(username);
   }
 
   await users.updateOne({ username }, { $set: user });

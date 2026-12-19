@@ -6,8 +6,8 @@ import { usernameToId, users } from './collections.js';
  * @returns {Promise<ObjectId | null>} The user ID of the user with the given username, or null if it doesn't exist.
  */
 async function getUserId (username) {
-  if (usernameToId[username]) {
-    return usernameToId[username];
+  if (usernameToId.has(username)) {
+    return usernameToId.get(username);
   }
 
   const user = await users.findOne({ username });
@@ -16,7 +16,7 @@ async function getUserId (username) {
     return null;
   }
 
-  usernameToId[username] = user._id;
+  usernameToId.set(username, user._id);
   return user._id;
 }
 
