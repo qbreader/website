@@ -1,27 +1,27 @@
-import { bonuses, tossups, packets, sets, perBonusData, perTossupData } from '../../database/qbreader/collections.js';
-import { unformatString } from '../../shared/string-utils.js';
+import { bonuses, tossups, packets, sets, perBonusData, perTossupData } from '../collections.js';
+import { unformatString } from '../../../shared/string-utils.js';
 
-import * as fs from 'fs';
 import { ObjectId } from 'mongodb';
 
 /**
  * Upload a packet without deleting existing `_id` references.
  * Creates new packets _as needed_.
  * @param {object} params
- * @param {string} params.setName
+ * @param {{ bonuses: object[], tossups: object[] }} params.data - the contents of the packet
  * @param {string} params.packetName
  * @param {number} params.packetNumber
- * @param {boolean} params.zeroIndexQuestions - whether question numbering starts at 0 or 1. Defaults to 1.
- * @param {string} params.folderPath - the folder that the packet is in. Defaults to the current directory.
- * @param {boolean} params.shiftPacketNumbers - whether to shift the packet numbers of existing packets. Defaults to `false`.
+ * @param {boolean} [params.preserveCategory=false] - whether to keep the category of existing questions. Defaults to `false`.
+ * @param {string} params.setName - the name of a set that already exists
+ * @param {boolean} [params.shiftPacketNumbers=false] - whether to shift the packet numbers of existing packets. Defaults to `false`.
+ * @param {boolean} [params.zeroIndexQuestions=false] - whether question numbering starts at 0 or 1. Defaults to 1.
+ * @returns {Promise<{ bonusesNotInUpload: number, packetAlreadyExists: boolean, tossupsNotInUpload: number }>} the number of existing questions that the upload did not overwrite, and whether the packet existed before
  */
-export default async function upsertPacket ({ setName, packetName, packetNumber, preserveCategory, zeroIndexQuestions = false, folderPath = './', shiftPacketNumbers = false }) {
+export default async function upsertPacket ({ data, packetName, packetNumber, preserveCategory = false, setName, shiftPacketNumbers = false, zeroIndexQuestions = false }) {
   const tossupBulk = tossups.initializeUnorderedBulkOp();
   const bonusBulk = bonuses.initializeUnorderedBulkOp();
   const perTossupDataBulk = perTossupData.initializeUnorderedBulkOp();
   const perBonusDataBulk = perBonusData.initializeUnorderedBulkOp();
 
-  const data = JSON.parse(fs.readFileSync(`${folderPath}/${packetName}.json`));
   let packetAlreadyExists = false;
 
   const set = await sets.findOne({ name: setName });
@@ -29,9 +29,9 @@ export default async function upsertPacket ({ setName, packetName, packetNumber,
 
   if (shiftPacketNumbers) {
     await packets.dropIndex('set.name_1_number_1');
-    console.log(await tossups.updateMany({ 'set._id': set._id, 'packet.number': { $gte: packetNumber } }, { $inc: { 'packet.number': 1 } }));
-    console.log(await bonuses.updateMany({ 'set._id': set._id, 'packet.number': { $gte: packetNumber } }, { $inc: { 'packet.number': 1 } }));
-    console.log(await packets.updateMany({ 'set._id': set._id, number: { $gte: packetNumber } }, { $inc: { number: 1 } }));
+    await tossups.updateMany({ 'set._id': set._id, 'packet.number': { $gte: packetNumber } }, { $inc: { 'packet.number': 1 } });
+    await bonuses.updateMany({ 'set._id': set._id, 'packet.number': { $gte: packetNumber } }, { $inc: { 'packet.number': 1 } });
+    await packets.updateMany({ 'set._id': set._id, number: { $gte: packetNumber } }, { $inc: { number: 1 } });
   } else if (packet) {
     packetAlreadyExists = true;
   }
@@ -47,11 +47,8 @@ export default async function upsertPacket ({ setName, packetName, packetNumber,
   }
 
   const tossupCount = await tossups.countDocuments({ 'packet._id': packetId });
-  if (tossupCount > data.tossups.length) {
-    console.log(`Warning: ${tossupCount} tossups already in database, only uploading ${data.tossups.length}.`);
-  }
 
-  data.tossups.forEach(async (tossup, index) => {
+  for (const [index, tossup] of data.tossups.entries()) {
     const number = zeroIndexQuestions ? index : index + 1;
 
     tossup.question = tossup.question.replace(/ {2,}/g, ' ');
@@ -129,14 +126,11 @@ export default async function upsertPacket ({ setName, packetName, packetNumber,
         ...(tossup.alternate_subcategory && { alternate_subcategory: tossup.alternate_subcategory })
       });
     }
-  });
-
-  const bonusCount = await bonuses.countDocuments({ 'packet._id': packetId });
-  if (bonusCount > data.bonuses.length) {
-    console.log(`Warning: ${bonusCount} bonuses already in database, only uploading ${data.bonuses.length}.`);
   }
 
-  data.bonuses.forEach(async (bonus, index) => {
+  const bonusCount = await bonuses.countDocuments({ 'packet._id': packetId });
+
+  for (const [index, bonus] of data.bonuses.entries()) {
     const number = zeroIndexQuestions ? index : index + 1;
 
     bonus.leadin = bonus.leadin.replace(/ {2,}/g, ' ');
@@ -232,15 +226,13 @@ export default async function upsertPacket ({ setName, packetName, packetNumber,
         ...(bonus.alternate_subcategory && { alternate_subcategory: bonus.alternate_subcategory })
       });
     }
-  });
+  }
 
   if (tossupBulk.length > 0) {
-    console.log(`tossupBulk: ${tossupBulk.length}`);
     await tossupBulk.execute();
   }
 
   if (bonusBulk.length > 0) {
-    console.log(`bonusBulk: ${bonusBulk.length}`);
     await bonusBulk.execute();
   }
 
@@ -256,5 +248,9 @@ export default async function upsertPacket ({ setName, packetName, packetNumber,
     await packets.createIndex({ 'set.name': 1, number: 1 }, { unique: true });
   }
 
-  console.log(`Uploaded ${setName} Packet ${packetName}`);
+  return {
+    bonusesNotInUpload: Math.max(0, bonusCount - data.bonuses.length),
+    packetAlreadyExists,
+    tossupsNotInUpload: Math.max(0, tossupCount - data.tossups.length)
+  };
 }
