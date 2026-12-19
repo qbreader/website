@@ -125,6 +125,12 @@ export default class QuestionRoom extends Room {
     }
   }
 
+  clearRandomQuestionCache () {
+    for (const s of this.supportedQuestionTypes) {
+      this.randomQuestionCache[s] = [];
+    }
+  }
+
   /**
    * @abstract
    * @param {string} answerline
