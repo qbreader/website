@@ -75,7 +75,7 @@ export default function handleWssConnection (ws, req) {
   let userId = parsedUrl.searchParams.get('userId') ?? 'unknown';
   let username = parsedUrl.searchParams.get('username') ?? getRandomName();
 
-  userId = (userId === 'unknown') ? uuid.v4() : userId;
+  userId = uuid.validate(userId) ? userId : uuid.v4();
 
   if (!hasValidCharacters(roomName)) {
     ws.send(JSON.stringify({
