@@ -8,18 +8,18 @@ router.get('/', (req, res) => {
   let activeRooms = 0;
   const roomList = [];
 
-  for (const roomName in tossupBonusRooms) {
-    const onlineCount = Object.keys(tossupBonusRooms[roomName].sockets).length;
+  for (const [roomName, room] of tossupBonusRooms) {
+    const onlineCount = Object.keys(room.sockets).length;
     activePlayers += onlineCount;
     activeRooms += onlineCount > 0 ? 1 : 0;
 
-    if (!tossupBonusRooms[roomName].settings.public) { continue; }
+    if (!room.settings.public) { continue; }
 
     roomList.push({
-      isPermanent: tossupBonusRooms[roomName].isPermanent,
-      isVerified: tossupBonusRooms[roomName].isVerified ?? false,
+      isPermanent: room.isPermanent,
+      isVerified: room.isVerified ?? false,
       onlineCount,
-      playerCount: Object.keys(tossupBonusRooms[roomName].players).length,
+      playerCount: Object.keys(room.players).length,
       roomName
     });
   }

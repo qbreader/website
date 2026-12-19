@@ -10,12 +10,13 @@ router.post('/', (req, res) => {
     return res.status(400).send('Invalid lock value');
   }
 
-  if (!roomName || typeof roomName !== 'string' || !Object.prototype.hasOwnProperty.call(tossupBonusRooms, roomName)) {
+  if (!roomName || typeof roomName !== 'string' || !tossupBonusRooms.has(roomName)) {
     return res.status(400).send('Invalid room name');
   }
 
-  tossupBonusRooms[roomName].settings.lock = lock;
-  if (lock) { tossupBonusRooms[roomName].removeAllPlayers(); }
+  const room = tossupBonusRooms.get(roomName);
+  room.settings.lock = lock;
+  if (lock) { room.removeAllPlayers(); }
   res.send(`Room ${roomName} lock status set to ${lock}`);
 });
 

@@ -20,7 +20,7 @@ import * as uuid from 'uuid';
 const window = new JSDOM('').window;
 const DOMPurify = createDOMPurify(window);
 
-export const tossupBonusRooms = {};
+export const tossupBonusRooms = new Map();
 const connectionsByIp = new Map();
 for (const room of PERMANENT_ROOMS) {
   const { name, categories, subcategories } = room;
@@ -28,7 +28,7 @@ for (const room of PERMANENT_ROOMS) {
     name, Symbol('unique permanent room owner'), true, new CategoryManager(categories, subcategories), false
   );
   configurePermanentRoomSettings(permanentRoom, name);
-  tossupBonusRooms[name] = permanentRoom;
+  tossupBonusRooms.set(name, permanentRoom);
 }
 for (const room of VERIFIED_ROOMS) {
   const { name, categories, subcategories } = room;
@@ -36,7 +36,7 @@ for (const room of VERIFIED_ROOMS) {
     name, Symbol('unique verified room owner'), true, new CategoryManager(categories, subcategories), true
   );
   configurePermanentRoomSettings(verifiedRoom, name);
-  tossupBonusRooms[name] = verifiedRoom;
+  tossupBonusRooms.set(name, verifiedRoom);
 }
 
 /**
@@ -49,17 +49,17 @@ function createAndReturnRoom (roomName, userId, isPrivate = false, isControlled 
   roomName = DOMPurify.sanitize(roomName);
   roomName = roomName?.substring(0, ROOM_NAME_MAX_LENGTH) ?? '';
 
-  if (!Object.prototype.hasOwnProperty.call(tossupBonusRooms, roomName)) {
+  if (!tossupBonusRooms.has(roomName)) {
     const room = new ServerTossupBonusRoom(roomName, userId, false, new CategoryManager());
     // A room cannot be both public and controlled
     room.settings.public = !isPrivate && !isControlled;
     room.settings.controlled = isControlled;
     // Remove the room once it empties out so it doesn't leak (see closeConnection).
-    room.onEmpty = () => { delete tossupBonusRooms[roomName]; };
-    tossupBonusRooms[roomName] = room;
+    room.onEmpty = () => { tossupBonusRooms.delete(roomName); };
+    tossupBonusRooms.set(roomName, room);
   }
 
-  return tossupBonusRooms[roomName];
+  return tossupBonusRooms.get(roomName);
 }
 
 /**
