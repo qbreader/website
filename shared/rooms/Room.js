@@ -7,9 +7,9 @@ export default class Room {
   constructor (name) {
     this.name = name;
 
-    this.players = {};
-    this.sockets = {};
-    this.teams = {};
+    this.players = Object.create(null);
+    this.sockets = Object.create(null);
+    this.teams = Object.create(null);
     this.timer = {
       interval: null,
       timeRemaining: 0
