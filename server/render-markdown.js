@@ -1,12 +1,19 @@
-import { marked } from 'marked';
-import createDOMPurify from 'dompurify';
-import { JSDOM } from 'jsdom';
+import { escapeHTML } from '../shared/string-utils.js';
 
-const DOMPurify = createDOMPurify(new JSDOM('').window);
+import { Marked } from 'marked';
+
+const SAFE_URL = /^(https?:|mailto:|\/|#)/i;
+
+const marked = new Marked({
+  renderer: {
+    html: ({ text }) => escapeHTML(text),
+    link ({ href, tokens }) {
+      const text = this.parser.parseInline(tokens);
+      return SAFE_URL.test(href) ? `<a href="${escapeHTML(href)}">${text}</a>` : text;
+    }
+  }
+});
 
 export default function renderMarkdown (markdown) {
-  return DOMPurify.sanitize(marked.parse(markdown), {
-    ALLOWED_TAGS: ['a', 'b', 'br', 'code', 'em', 'i', 'li', 'ol', 'p', 'strong', 'ul'],
-    ALLOWED_ATTR: ['href']
-  });
+  return marked.parse(markdown);
 }
