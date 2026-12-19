@@ -23,7 +23,7 @@
         "jsdom": "^28.1.0",
         "jsonwebtoken": "^9.0.0",
         "marked": "^18.1.1",
-        "mongodb": "^6.17.0",
+        "mongodb": "^7.10.1",
         "morgan": "^1.10.0",
         "nodemailer": "^10.1.7",
         "qb-answer-checker": "^1.1.9",
