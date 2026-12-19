@@ -9,16 +9,11 @@ import { clientIp, isBannedIp } from '../moderation/ip-filter.js';
 import isAppropriateString from '../moderation/is-appropriate-string.js';
 import { MULTIPLAYER_CLIENT_MESSAGE_TYPE } from '../../shared/protocol/multiplayer-room.js';
 
-import createDOMPurify from 'dompurify';
 // below is used for type annotation
 // eslint-disable-next-line no-unused-vars
 import http from 'http';
-import { JSDOM } from 'jsdom';
 import url from 'url';
 import * as uuid from 'uuid';
-
-const window = new JSDOM('').window;
-const DOMPurify = createDOMPurify(window);
 
 export const tossupBonusRooms = new Map();
 const connectionsByIp = new Map();
@@ -46,7 +41,6 @@ for (const room of VERIFIED_ROOMS) {
  * @returns {ServerTossupBonusRoom}
  */
 function createAndReturnRoom (roomName, userId, isPrivate = false, isControlled = false) {
-  roomName = DOMPurify.sanitize(roomName);
   roomName = roomName?.substring(0, ROOM_NAME_MAX_LENGTH) ?? '';
 
   if (!tossupBonusRooms.has(roomName)) {
