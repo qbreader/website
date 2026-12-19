@@ -4,6 +4,7 @@
 
 - **Input:** the `.docx` I name (e.g. `Demo Packet.docx`) for the text, and an `.xlsx` I name (e.g. `SEPTEMBER Questions (Reordered).xlsx`) for the clip timings. The xlsx is a zip of XML; if no spreadsheet library is installed, unzip it and read the XML rather than installing packages into the repo.
 - **Output:** `answers.json` in the same folder as the `.docx`, overwriting any existing one. It is a JSON array with one entry per tossup, ordered by `questionNumber`.
+- **No docx:** if the spreadsheet holds everything, take `instructions` from the `Prompt` column and `answer` from the `Answer` column of the `<Packet> (Answerlines)` sheet, and the clues from the `Description` column of the packet sheet, verbatim (join them with `, ` for `question`). Keep rich-text bold/underline/italic from the cells. Ask me for the `subcategory` if there is no tag.
 - Before writing, read `tools/geoword/upload-packet.js` (especially the `--help` epilog) so the output matches what it validates.
 
 # Output schema
@@ -76,9 +77,12 @@ All fields are strings unless noted.
 
 - `clipBoundaries` is a list of numbers, one per clue: the second at which each clue's audio clip starts within that tossup's audio. The first is always `0`. Example: `[0, 10, 21, 31, 41, 53]`.
 - The times come from a spreadsheet (`.xlsx`) I provide alongside the docx, not from the docx.
-- In the spreadsheet, find the sheet for this packet (sheet names are usually the packet name, e.g. `Demo` for `Demo Packet.docx`). Ignore similarly named sheets that hold other data (e.g. `Demo (Answerlines)`), and ignore any column that locates the clip in its source recording (e.g. a YouTube video ID or `Start at (sec)`); those say where the clip was cut from, not where it sits in the tossup audio.
-- Find columns by header name, not position. You need the question number, the clip number within the question, and the clip length in seconds.
-- For each question, order its rows by clip number. Then `clipBoundaries[0] = 0` and `clipBoundaries[i] = clipBoundaries[i-1] + length of clip i-1`. The last clip's length is not used. Example: lengths `10, 11, 10, 10, 12, 10` give `[0, 10, 21, 31, 41, 53]`.
+- In the spreadsheet, find the sheet for this packet (sheet names are usually the packet name, e.g. `Demo` for `Demo Packet.docx`, or `Packet 1`). Ignore similarly named sheets that hold other data (e.g. `Demo (Answerlines)`).
+- Find columns by header name, not position. You need the question number and the clip number within the question, plus either clip lengths or clip start times (below).
+- Which timing column to use depends on the sheet:
+  - **Clip length column** (e.g. `Length (sec)`): for each question, order its rows by clip number. Then `clipBoundaries[0] = 0` and `clipBoundaries[i] = clipBoundaries[i-1] + length of clip i-1`. The last clip's length is not used. Example: lengths `10, 11, 10, 10, 12, 10` give `[0, 10, 21, 31, 41, 53]`. Ignore any column that locates the clip in its source recording (e.g. a YouTube video ID or `Start at (sec)` in that kind of sheet).
+  - **No length column, but `Start at (sec)` / `End at (sec)`:** these may be positions within the tossup audio rather than in a source recording. Confirm this first: each clip number 1's start must be `0`, starts must increase, and each question's last `End at (sec)` must match its audio file's duration to within about a second (use `afinfo` on macOS, or `getMp3Duration` from `tools/geoword/get-mp3-duration.js`). If so, use the `Start at (sec)` values directly as `clipBoundaries`, rather than summing lengths, because there can be small gaps between clips. If the check fails, omit `clipBoundaries` and report it.
+- Report any question whose last `End at (sec)` differs from its audio duration by more than about a second, but still write its `clipBoundaries` if they are otherwise valid.
 - If the spreadsheet has a total-length column (e.g. `Total length (sec)`), check that it equals the sum of all clip lengths for that question. Report any mismatch.
 - `clues` and `clipBoundaries` must be the same length in every entry. If the clip count in the spreadsheet differs from the clue count in the docx, do not guess: omit `clipBoundaries` for that tossup and report it. Never invent times.
 - If I provide no spreadsheet, or it has no matching sheet, omit `clipBoundaries` from every entry and say so in the final report.
