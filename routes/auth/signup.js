@@ -10,17 +10,17 @@ const router = Router();
 router.post('/', async (req, res) => {
   const username = req.body.username;
 
+  if (!validateUsername(username)) {
+    // console.log(`/api/auth: SIGNUP: User ${username} failed to sign up. That username is invalid.`);
+    res.sendStatus(400);
+    return;
+  }
+
   // return error if username already exists
   const results = await getUser(username);
   if (results) {
     // console.log(`/api/auth: SIGNUP: User ${username} failed to sign up. That username is taken.`);
     res.sendStatus(409);
-    return;
-  }
-
-  if (!validateUsername(username)) {
-    // console.log(`/api/auth: SIGNUP: User ${username} failed to sign up. That username is invalid.`);
-    res.sendStatus(400);
     return;
   }
 
