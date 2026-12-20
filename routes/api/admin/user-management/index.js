@@ -1,9 +1,13 @@
+import searchRouter from './search.js';
+
 import getUser from '../../../../database/account-info/get-user.js';
 import verifyEmail from '../../../../database/account-info/verify-email.js';
 
 import { Router } from 'express';
 
 const router = Router();
+
+router.use('/search', searchRouter);
 
 router.put('/verify-email', async (req, res) => {
   const { username } = req.body;
