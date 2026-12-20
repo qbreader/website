@@ -191,7 +191,7 @@ const ServerMultiplayerRoomMixin = (RoomClass) => class extends RoomClass {
     socket.send(JSON.stringify({
       type: MULTIPLAYER_CLIENT_MESSAGE_TYPE.CONNECTION_ACKNOWLEDGED_QUESTION,
       currentQuestionType: this.currentQuestionType,
-      question: this.currentQuestionType === QUESTION_TYPE_ENUM.TOSSUP ? this.tossupForClient() : this.bonus
+      question: this.currentQuestionType === QUESTION_TYPE_ENUM.TOSSUP ? this.tossupForClient() : (this.bonus ?? null)
     }));
 
     if (this.currentQuestionType === QUESTION_TYPE_ENUM.TOSSUP) {
@@ -209,7 +209,7 @@ const ServerMultiplayerRoomMixin = (RoomClass) => class extends RoomClass {
           answer: this.tossup.answer
         }));
       }
-    } else if (this.currentQuestionType === QUESTION_TYPE_ENUM.BONUS) {
+    } else if (this.currentQuestionType === QUESTION_TYPE_ENUM.BONUS && this.bonus?.parts) {
       socket.send(JSON.stringify({ type: BONUS_CLIENT_MESSAGE_TYPE.REVEAL_LEADIN, leadin: this.bonus.leadin }));
       // Reveal each part that has been shown
       for (let i = 0; i <= this.currentPartNumber && i < this.bonus.parts.length; i++) {
