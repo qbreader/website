@@ -62,7 +62,13 @@ function createAndReturnRoom (roomName, userId, isPrivate = false, isControlled 
  * @param {http.IncomingMessage} req
  */
 export default function handleWssConnection (ws, req) {
-  const pingIntervalId = setInterval(() => ws.ping(), WEBSOCKET_PING_INTERVAL_MS);
+  let isAlive = true;
+  ws.on('pong', () => { isAlive = true; });
+  const pingIntervalId = setInterval(() => {
+    if (!isAlive) { return ws.terminate(); }
+    isAlive = false;
+    ws.ping();
+  }, WEBSOCKET_PING_INTERVAL_MS);
   ws.on('close', () => clearInterval(pingIntervalId));
 
   const parsedUrl = new url.URL(req.url, process.env.BASE_URL ?? 'http://localhost');
