@@ -25,7 +25,7 @@ wss.on('connection', handleWssConnection);
 
 setInterval(() => {
   for (const ws of wss.clients) { ws.ping(); }
-}, WEBSOCKET_PING_INTERVAL).unref();
+}, WEBSOCKET_PING_INTERVAL);
 
 // listen on ipv4 instead of ipv6
 server.listen({ port, host: '0.0.0.0' }, () => { console.log(`listening at port=${port}`); });
