@@ -96,7 +96,7 @@ const argv = yargs(hideBin(process.argv))
     type: 'boolean'
   })
   .option('scoring', {
-    description: 'how buzzes are scored: celerity is 10-20 points for a correct answer, neg5 is +10 / -5 (0 once the audio has ended). Required whenever a packet is created or replaced; --upsert, --publish and --sample-only leave an existing packet\'s scoring alone',
+    description: 'how buzzes are scored: celerity is 10-20 points for a correct answer, neg5 is +10 / -5 (0 once the audio has ended). Required whenever a packet is created or replaced; --upsert and --sample-only leave an existing packet\'s scoring alone',
     choices: Object.keys(SCORING_SCHEMES)
   })
   .option('replace', {
@@ -111,16 +111,11 @@ const argv = yargs(hideBin(process.argv))
   })
   // Not .conflicts(): yargs counts a boolean's default `false` as set, so it would always trip.
   .check(argv => {
-    const combined = ['replace', 'publish', 'sampleOnly'].filter(option => argv[option]);
+    const combined = ['replace', 'sampleOnly'].filter(option => argv[option]);
     if (argv.upsert && combined.length > 0) {
       throw new Error(`--upsert cannot be combined with --${combined.join(', --')}.`);
     }
     return true;
-  })
-  .option('publish', {
-    description: 'only make an existing packet public, uploading nothing',
-    type: 'boolean',
-    default: false
   })
   .option('sampleOnly', {
     description: "only replace an existing packet's sample clip with sample.mp3 from --folderPath, uploading nothing else",
@@ -145,8 +140,6 @@ Examples:
       Seed a local demo: free, public, with test users and teams
   node tools/geoword/upload-packet.js --mode prod -n soundtracks --set september --teams -c 500 --scoring celerity
       Upload a real round for $5.00, hidden from players, and open team registration for its set
-  node tools/geoword/upload-packet.js --mode prod -n soundtracks --publish
-      Make the uploaded real round public
   node tools/geoword/upload-packet.js --mode prod -n soundtracks --set september -c 500 --scoring celerity --replace
       Re-upload a real round nobody has played or paid for yet
   node tools/geoword/upload-packet.js --mode prod -n soundtracks -c 500 --upsert
@@ -350,16 +343,6 @@ const hidden = argv.hidden ?? PROD;
 
 const existing = await packets.findOne({ name: PACKET_NAME });
 
-if (argv.publish) {
-  if (!existing) {
-    throw new Error(`Packet "${PACKET_NAME}" does not exist.`);
-  }
-  await packets.updateOne({ _id: existing._id }, { $set: { test: false } });
-  console.log(`"${PACKET_NAME}" is now public.`);
-  await mongoClient.close();
-  process.exit(0);
-}
-
 const folderPath = argv.folderPath;
 
 if (argv.sampleOnly) {
@@ -512,7 +495,7 @@ for (const file of files) {
 if (PROD) {
   console.log(`\nUploaded "${PACKET_NAME}" with ${files.length} tossups, cost ${costInCents} cents, ${hidden ? 'hidden (admins only)' : 'public'}.`);
   if (hidden) {
-    console.log(`Make it public later with: node tools/geoword/upload-packet.js --mode prod -n "${PACKET_NAME}" --publish`);
+    console.log('Make it public later from its Geoword admin control panel (Publish button).');
   }
 
   // The password is reset on every run.
