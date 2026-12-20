@@ -1,5 +1,5 @@
 import Player from '../../shared/Player.js';
-import { USERNAME_MAX_LENGTH } from './constants.js';
+import { USERNAME_MAX_LENGTH } from '../../shared/constants.js';
 
 export default class ServerPlayer extends Player {
   constructor (userId) {
