@@ -8,6 +8,9 @@ export const MAX_CONNECTIONS_PER_IP = 50;
 
 export const EARLY_CORRECT_CELERITY_THRESHOLD = 0.95;
 
+// Heroku closes connections that are idle for 55 seconds
+export const WEBSOCKET_PING_INTERVAL_MS = 30000;
+
 export const BAN_DURATION = 1000 * 60 * 30; // 30 minutes
 
 /**
