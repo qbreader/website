@@ -11,6 +11,7 @@
         "webpack": "webpack --config webpack.config.js"
     },
     "dependencies": {
+        "bcryptjs": "^3.0.0",
         "bootstrap": "^5.3.8",
         "bootstrap-icons": "^1.13.1",
         "compression": "^1.8.2",
