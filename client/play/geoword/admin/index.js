@@ -14,7 +14,7 @@ const TOOL_ROWS = [
   [
     ['Protests', '/play/geoword/admin/protests', 'success'],
     ['Payments', '/play/geoword/admin/manage-payments', 'success'],
-    ['Packet', '/play/geoword/results/packet/', 'secondary']
+    ['Packet', '/play/geoword/packet/', 'secondary']
   ]
 ];
 

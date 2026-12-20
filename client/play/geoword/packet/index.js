@@ -1,9 +1,9 @@
-import { setUpBuzzpointsInteractions } from '../../buzzpoints/interactions.js';
-import { getQuestionNavHTML, observeToolbar, trackCurrentQuestion } from '../../buzzpoints/question-nav.js';
-import { getQuestionSectionHTML, renderQuestionBuzzpoints } from '../../buzzpoints/render.js';
+import { setUpBuzzpointsInteractions } from '../buzzpoints/interactions.js';
+import { getQuestionNavHTML, observeToolbar, trackCurrentQuestion } from '../buzzpoints/question-nav.js';
+import { getQuestionSectionHTML, renderQuestionBuzzpoints } from '../buzzpoints/render.js';
 import { getFilterChipsHTML, getFilterHTML, getFilterSummary, isFiltered, matchesFilter, readFiltersFromURL, searchFilterMenu, writeFiltersToURL } from './filter.js';
-import createTabs from '../../../../scripts/utilities/create-tabs.js';
-import { kebabCase, titleCase } from '../../../../../shared/string-utils.js';
+import createTabs from '../../../scripts/utilities/create-tabs.js';
+import { kebabCase, titleCase } from '../../../../shared/string-utils.js';
 
 const search = new URLSearchParams(window.location.search);
 const packetName = search.get('packetName');
@@ -109,7 +109,7 @@ tabContent.addEventListener('hidden.bs.dropdown', event => {
 
 setUpBuzzpointsInteractions(tabContent);
 
-document.getElementById('back-link').href = `../?packetName=${packetName}`;
+document.getElementById('back-link').href = `../results/?packetName=${packetName}`;
 document.getElementById('packet-name').textContent = packetTitle;
 
 Promise.all([

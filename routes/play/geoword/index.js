@@ -13,6 +13,7 @@ router.use('/admin', adminRouter);
 router.use('/division', divisionRouter);
 router.use('/game', gameRouter);
 router.use('/payment', paymentRouter);
+router.use('/packet', resultsRouter);
 router.use('/results', resultsRouter);
 router.use('/set-results', setResultsRouter);
 

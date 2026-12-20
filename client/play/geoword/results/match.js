@@ -101,7 +101,7 @@ function showQuestions (teams, questions) {
 
 document.getElementById('packet-name').textContent = `${titleCase(packetName)} (${division})`;
 document.getElementById('back-link').href = './team-leaderboard?' + new URLSearchParams({ packetName });
-document.getElementById('packet-link').href = './packet/?' + new URLSearchParams([['packetName', packetName], ['team', teamName], ['team', opponentName]]);
+document.getElementById('packet-link').href = '../packet/?' + new URLSearchParams([['packetName', packetName], ['team', teamName], ['team', opponentName]]);
 
 const response = await fetch('/api/geoword/paid/results/match?' + new URLSearchParams({ packetName, division, teamName, opponentName }));
 

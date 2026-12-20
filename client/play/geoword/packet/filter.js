@@ -1,4 +1,4 @@
-import { escapeHTML } from '../../../../../shared/string-utils.js';
+import { escapeHTML } from '../../../../shared/string-utils.js';
 
 export function readFiltersFromURL (searchParams, teamsByDivision) {
   const teamNamesInURL = searchParams.getAll('team');

@@ -11,6 +11,7 @@ router.get('/admin/geoword/:param', (req, res) => queryRedirect('/play/geoword/a
 router.get('/bonuses', (_req, res) => res.redirect('/play/bonuses/'));
 router.get('/multiplayer', (_req, res) => res.redirect('/play/mp'));
 router.get('/multiplayer/:param', (req, res) => queryRedirect('/play/mp/' + req.params.param)(req, res));
+router.get('/play/geoword/results/packet', queryRedirect('/play/geoword/packet/'));
 router.get('/play/bonuses/solo', (_req, res) => res.redirect('/play/bonuses/'));
 router.get('/play/tossups/mp/', (req, res) => res.redirect('/play/mp/'));
 router.get('/play/tossups/mp/:param', (req, res) => queryRedirect('/play/mp/' + req.params.param)(req, res));
