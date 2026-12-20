@@ -39,7 +39,7 @@ form.addEventListener('submit', async (event) => {
 
     const { users } = await response.json();
     renderUsers(users);
-    result.textContent = `${users.length} matching ${users.length === 1 ? 'user' : 'users'}`;
+    result.textContent = `${users.length} matching ${users.length === 1 ? 'user' : 'users'} (showing at most 10)`;
   } catch {
     renderUsers([]);
     result.textContent = 'An error occurred.';
