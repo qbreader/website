@@ -91,9 +91,9 @@ export default class TossupBonusRoom extends BonusRoomMixin(TossupRoomMixin(Ques
     super.startBonusAnswer({ userId, username });
   }
 
-  startNextBonus ({ userId, username }) {
-    this.currentQuestionType = QUESTION_TYPE_ENUM.BONUS;
-    return super.startNextBonus({ userId, username });
+  async startNextBonus ({ userId, username }) {
+    await super.startNextBonus({ userId, username });
+    if (this.bonus) { this.currentQuestionType = QUESTION_TYPE_ENUM.BONUS; }
   }
 
   startNextTossup ({ userId, username }) {
