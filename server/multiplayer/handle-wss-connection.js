@@ -4,7 +4,7 @@ import { configurePermanentRoomSettings } from './configure-permanent-room.js';
 import { checkToken } from '../authentication.js';
 import CategoryManager from '../../shared/category-manager.js';
 import getRandomName from '../../shared/get-random-name.js';
-import hasValidCharacters from '../../shared/has-valid-characters.js';
+import hasValidCharacters from '../moderation/has-valid-characters.js';
 import { clientIp, isBannedIp } from '../moderation/ip-filter.js';
 import isAppropriateString from '../moderation/is-appropriate-string.js';
 import { MULTIPLAYER_CLIENT_MESSAGE_TYPE } from '../../shared/protocol/multiplayer-room.js';
