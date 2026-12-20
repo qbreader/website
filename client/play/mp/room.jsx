@@ -6,7 +6,6 @@ import renderQueryControls from '../common/render-query-controls.jsx';
 import CategoryManager from '../../../shared/category-manager.js';
 import { MODE_ENUM, QUESTION_TYPE_ENUM } from '../../../shared/constants.js';
 import getRandomName from '../../../shared/get-random-name.js';
-import { MULTIPLAYER_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/multiplayer-room.js';
 
 const room = {
   bonus: {},
@@ -42,16 +41,9 @@ const socket = new window.WebSocket(
 );
 socket.sendToServer = (data) => socket.send(JSON.stringify(data));
 
-// Ping server every 30 seconds to prevent socket disconnection
-const PING_INTERVAL_ID = setInterval(
-  () => socket.sendToServer({ type: MULTIPLAYER_ROOM_MESSAGE_TYPE.PING }),
-  30000
-);
-
 socket.onclose = function (event) {
   const { code } = event;
   if (code !== 3000) { showAlert('Disconnected from server'); }
-  clearInterval(PING_INTERVAL_ID);
 };
 
 const client = new MultiplayerTossupBonusClient(room, USER_ID, socket);
