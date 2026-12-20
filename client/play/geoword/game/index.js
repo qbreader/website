@@ -110,6 +110,7 @@ function next () {
   document.getElementById('protest-text').classList.add('d-none');
   document.getElementById('question-info').classList.add('d-none');
   document.getElementById('instructions').classList.add('d-none');
+  document.getElementById('question-ended').classList.add('d-none');
   document.getElementById('next').disabled = true;
   document.getElementById('play').disabled = true;
 
@@ -127,6 +128,11 @@ function next () {
     new URLSearchParams({ packetName, division, questionNumber })
   ));
   const audioToPlay = currentAudio;
+  audioToPlay.addEventListener('ended', () => {
+    if (audioToPlay === currentAudio && !document.getElementById('buzz').disabled) {
+      document.getElementById('question-ended').classList.remove('d-none');
+    }
+  });
 
   audioToPlay.play().catch(() => {});
   audioToPlay.pause();
