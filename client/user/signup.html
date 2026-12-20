@@ -16,8 +16,8 @@
             <div class="row mb-3">
                 <div class="col-12">
                     <label class="form-label" for="username">Username</label>
-                    <input class="form-control" id="username" type="text" name="username" required>
-                    <div class="invalid-feedback">Enter your username.</div>
+                    <input class="form-control" id="username" type="text" name="username" maxlength="20" pattern="[A-Za-z0-9_\-]+" required>
+                    <div class="invalid-feedback">Enter a username of up to 20 letters, numbers, hyphens, or underscores.</div>
                 </div>
             </div>
             <div class="row mb-3">

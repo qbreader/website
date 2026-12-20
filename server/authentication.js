@@ -1,4 +1,5 @@
 import banList from './moderation/banned-usernames.js';
+import hasValidCharacters from './moderation/has-valid-characters.js';
 import { sendEmail } from './email.js';
 
 import getUserField from '../database/account-info/get-user-field.js';
@@ -170,7 +171,7 @@ export function validateEmail (email) {
 }
 
 /**
- *
+ * A valid username is 1-20 characters long, contains only A-Z, a-z, 0-9, - and _, and is not banned.
  * @param {string} username
  * @returns {boolean} True if the username is valid, and false otherwise.
  */
@@ -187,9 +188,7 @@ export function validateUsername (username) {
     return false;
   }
 
-  // TODO: put more validation here
-
-  return true;
+  return hasValidCharacters(username);
 }
 
 export function verifyEmailLink (userId, token) {
