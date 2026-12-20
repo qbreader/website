@@ -1,4 +1,4 @@
-import { MAX_ONLINE_PLAYERS, MAX_CONNECTIONS_PER_IP, PERMANENT_ROOMS, VERIFIED_ROOMS, ROOM_NAME_MAX_LENGTH } from './constants.js';
+import { MAX_ONLINE_PLAYERS, MAX_CONNECTIONS_PER_IP, PERMANENT_ROOMS, VERIFIED_ROOMS, ROOM_NAME_MAX_LENGTH, WEBSOCKET_PING_INTERVAL } from './constants.js';
 import ServerTossupBonusRoom from './ServerTossupBonusRoom.js';
 import { configurePermanentRoomSettings } from './configure-permanent-room.js';
 import { checkToken } from '../authentication.js';
@@ -62,6 +62,9 @@ function createAndReturnRoom (roomName, userId, isPrivate = false, isControlled 
  * @param {http.IncomingMessage} req
  */
 export default function handleWssConnection (ws, req) {
+  const pingIntervalId = setInterval(() => ws.ping(), WEBSOCKET_PING_INTERVAL);
+  ws.on('close', () => clearInterval(pingIntervalId));
+
   const parsedUrl = new url.URL(req.url, process.env.BASE_URL ?? 'http://localhost');
   const isPrivate = parsedUrl.searchParams.get('private') === 'true';
   const isControlled = parsedUrl.searchParams.get('controlled') === 'true';
