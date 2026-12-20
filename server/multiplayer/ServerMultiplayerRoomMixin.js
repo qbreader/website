@@ -285,6 +285,9 @@ const ServerMultiplayerRoomMixin = (RoomClass) => class extends RoomClass {
     this.leave(userId);
 
     const isEmpty = Object.keys(this.sockets).length === 0;
+    if (isEmpty) {
+      for (const s of this.supportedQuestionTypes) { this.randomQuestionCache[s] = []; }
+    }
     const isIdle = this.tossupProgress !== TOSSUP_PROGRESS_ENUM.READING &&
       this.bonusProgress !== BONUS_PROGRESS_ENUM.READING;
     const tuh = Object.values(this.players).reduce((total, player) => total + (player.tuh || 0), 0);
