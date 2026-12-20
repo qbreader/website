@@ -234,12 +234,10 @@ document.getElementById('next').addEventListener('click', next);
 document.getElementById('play').addEventListener('click', () => startAudio(currentAudio));
 
 document.getElementById('toggle-autoplay').checked = autoplay;
-document.getElementById('play').classList.toggle('d-none', autoplay);
 
 document.getElementById('toggle-autoplay').addEventListener('change', function () {
   autoplay = this.checked;
   window.localStorage.setItem('geoword-autoplay', autoplay);
-  document.getElementById('play').classList.toggle('d-none', autoplay);
 });
 
 document.getElementById('play-sample').addEventListener('click', function () {
