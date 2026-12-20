@@ -15,11 +15,17 @@ if (process.env.NODE_ENV === 'production') {
 }
 
 export const WEBSOCKET_MAX_PAYLOAD = 1024 * 10 * 1; // 10 KB
+// Heroku closes connections that are idle for 55 seconds
+const WEBSOCKET_PING_INTERVAL = 30000;
 
 const server = createServer(app);
 const port = process.env.PORT || 3000;
 const wss = new WebSocketServer({ server, maxPayload: WEBSOCKET_MAX_PAYLOAD, handshakeTimeout: 30000 });
 wss.on('connection', handleWssConnection);
+
+setInterval(() => {
+  for (const ws of wss.clients) { ws.ping(); }
+}, WEBSOCKET_PING_INTERVAL).unref();
 
 // listen on ipv4 instead of ipv6
 server.listen({ port, host: '0.0.0.0' }, () => { console.log(`listening at port=${port}`); });
