@@ -13,7 +13,7 @@ const packetTitle = titleCase(packetName);
 let packetLength = 20;
 
 let currentAudio;
-let autoplay = window.localStorage.getItem('geoword-autoplay') !== 'false';
+let autoplay = window.localStorage.getItem('geoword-autoplay') === 'true';
 let questionNumber = 0;
 const sampleAudio = new Audio('/api/geoword/paid/play/audio/sample.mp3?' + new URLSearchParams({ packetName }));
 
