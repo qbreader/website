@@ -3,9 +3,10 @@
 // Buzzes store their points, so this recomputes every existing buzz's points under the
 // new scheme. Pass --no-rescore to change only the packet, which leaves buzzes already
 // recorded scored under the old scheme.
-import { buzzes, packets } from '../../database/geoword/collections.js';
+import { buzzes } from '../../database/geoword/collections.js';
 import { geoword, mongoClient } from '../../database/databases.js';
-import scoreBuzz, { SCORING_SCHEMES } from '../../shared/geoword-scoring.js';
+import setPacketScoring from '../../database/geoword/admin/set-packet-scoring.js';
+import { SCORING_SCHEMES } from '../../shared/geoword-scoring.js';
 
 import yargs from 'yargs/yargs';
 import { hideBin } from 'yargs/helpers';
@@ -42,37 +43,19 @@ This writes to whatever MONGODB_URI points at.`)
 
 console.log(`Target database: "${geoword.databaseName}", packet "${argv.name}"`);
 
-const packet = await packets.findOne({ name: argv.name });
-if (!packet) {
+const buzzCount = await buzzes.countDocuments({ 'packet.name': argv.name });
+
+const result = await setPacketScoring({ packetName: argv.name, rescore: argv.rescore, scoring: argv.scoring });
+if (!result) {
   throw new Error(`Packet "${argv.name}" does not exist.`);
 }
 
-const current = packet.scoring ?? 'celerity (default)';
-const buzzCount = await buzzes.countDocuments({ 'packet.name': argv.name });
-
 if (buzzCount > 0 && !argv.rescore) {
-  console.warn(`Warning: ${buzzCount} existing buzzes stay scored under ${current}.`);
+  console.warn(`Warning: ${buzzCount} existing buzzes stay scored under ${result.previous}.`);
 }
-
-if (argv.rescore && buzzCount > 0) {
-  const operations = [];
-
-  for await (const buzz of buzzes.find({ 'packet.name': argv.name })) {
-    // Buzzes recorded before isCorrect existed were only ever positive when correct.
-    const isCorrect = buzz.isCorrect ?? buzz.points > 0;
-    operations.push({
-      updateOne: {
-        filter: { _id: buzz._id },
-        update: { $set: { isCorrect, points: scoreBuzz(argv.scoring, { celerity: buzz.celerity, isCorrect }) } }
-      }
-    });
-  }
-
-  await buzzes.bulkWrite(operations);
-  console.log(`Re-scored ${operations.length} buzzes.`);
+if (argv.rescore && result.rescored > 0) {
+  console.log(`Re-scored ${result.rescored} buzzes.`);
 }
-
-await packets.updateOne({ _id: packet._id }, { $set: { scoring: argv.scoring } });
-console.log(`"${argv.name}" scoring: ${current} -> ${argv.scoring}.`);
+console.log(`"${argv.name}" scoring: ${result.previous} -> ${argv.scoring}.`);
 
 await mongoClient.close();
