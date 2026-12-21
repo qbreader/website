@@ -2,12 +2,15 @@ import { packets, sets } from './collections.js';
 
 import getQuestionCount from './get-question-count.js';
 
+import { DEFAULT_SCORING_SCHEME } from '../../shared/geoword-scoring.js';
+
 /**
  * @param {String} packetName
  * @returns {Promise<{
  *   name: string,
  *   hidden: boolean,
  *   active: boolean,
+ *   scoring: string,
  *   divisions: string[],
  *   questionCount: number,
  *   costInCents: number,
@@ -27,6 +30,7 @@ async function getPacketInfo (packetName) {
     name: packet.name,
     hidden: packet.test === true,
     active: packet.active === true,
+    scoring: packet.scoring ?? DEFAULT_SCORING_SCHEME,
     divisions: packet.divisions ?? [],
     questionCount,
     costInCents: packet.costInCents ?? 0,
