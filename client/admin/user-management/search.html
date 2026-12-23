@@ -11,18 +11,19 @@
     <!--#include virtual="/ssi/nav.html" -->
 
     <div class="container-xl mt-3 mb-5 pb-5">
-        <h3>Search Users</h3>
-        <p>Search for users by username or email to find their user ID and account details.</p>
+        <h3>User Search</h3>
+        <p>Search for users by username or email:</p>
         <form id="search-form" class="mb-3">
             <div class="input-group mb-2">
-                <input type="text" class="form-control" id="query" placeholder="Username or email" aria-label="Username or email" autocomplete="off" required>
+                <input type="text" class="form-control" id="query" placeholder="Username or email" aria-label="Username or email"
+                    autocomplete="off" required>
                 <button type="submit" class="btn btn-primary" id="submit">Search</button>
             </div>
             <div class="form-check">
                 <input class="form-check-input" type="checkbox" id="regex">
                 <label class="form-check-label" for="regex">Treat as regular expression</label>
             </div>
-            <div class="form-text">Matching is case-insensitive and checks both the username and email fields. At most 10 results are shown, so narrow the search if the user you want is missing.</div>
+            <div class="form-text">Matching is case-insensitive and checks both the username and email fields.</div>
         </form>
         <div id="result" class="mb-2"></div>
         <div class="table-responsive">
