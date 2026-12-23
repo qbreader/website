@@ -31,12 +31,6 @@ router.post('/', async (req, res) => {
     return;
   }
 
-  // log the user in when they sign up
-  const expires = Date.now() + COOKIE_MAX_AGE;
-  req.session.username = username;
-  req.session.token = generateToken(username);
-  req.session.expires = expires;
-
   if (email && !validateEmail(email)) {
     return res.sendStatus(400);
   }
@@ -44,6 +38,12 @@ router.post('/', async (req, res) => {
   const password = await saltAndHashPassword(plaintextPassword);
   await createUser(username, password, email);
   sendVerificationEmail(username);
+
+  // log the user in when they sign up
+  const expires = Date.now() + COOKIE_MAX_AGE;
+  req.session.username = username;
+  req.session.token = generateToken(username);
+  req.session.expires = expires;
   // console.log(`/api/auth: SIGNUP: User ${username} successfully signed up.`);
   res.status(200).send(JSON.stringify({ expires }));
 });
