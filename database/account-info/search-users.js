@@ -3,11 +3,11 @@ import { escapeRegExp } from '../../shared/string-utils.js';
 import { users } from './collections.js';
 
 /**
- * Finds up to 10 users whose username or email matches the query, ignoring case.
+ * Search users by username or email, ignoring case and returning at most 10 results.
  * @param {object} options
- * @param {string} options.query - A substring, or a regular expression if `regex` is true.
+ * @param {string} options.query
  * @param {boolean} options.regex - Whether to treat `query` as a regular expression instead of a plain substring.
- * @returns {Promise<{ _id: ObjectId, admin?: boolean, email: string, username: string, verifiedEmail: boolean }[]>} The first matching users by username, at most 10.
+ * @returns {Promise<{ _id: ObjectId, admin?: boolean, email: string, username: string, verifiedEmail: boolean }[]>}
  */
 async function searchUsers ({ query, regex }) {
   const pattern = { $regex: regex ? query : escapeRegExp(query), $options: 'i' };
