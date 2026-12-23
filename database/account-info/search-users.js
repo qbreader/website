@@ -11,14 +11,12 @@ import { users } from './collections.js';
  */
 async function searchUsers ({ query, regex }) {
   const pattern = { $regex: regex ? query : escapeRegExp(query), $options: 'i' };
-  return await users
-    .find(
-      { $or: [{ username: pattern }, { email: pattern }] },
-      { projection: { admin: 1, email: 1, username: 1, verifiedEmail: 1 } }
-    )
-    .sort({ username: 1 })
-    .limit(10)
-    .toArray();
+  return await users.aggregate([
+    { $match: { $or: [{ username: pattern }, { email: pattern }] } },
+    { $sort: { username: 1 } },
+    { $limit: 10 },
+    { $project: { admin: 1, email: 1, username: 1, verifiedEmail: 1 } }
+  ]).toArray();
 }
 
 export default searchUsers;
