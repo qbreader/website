@@ -1,8 +1,8 @@
-export default function validateString (object, field, { defaultValue = '', maxLength = Infinity } = {}) {
+export default function validateString (object, field, { defaultValue = '', maxLength = Infinity, trim = true } = {}) {
   function getFieldValue (value) {
     if (value === undefined) { return defaultValue; }
     if (typeof value !== 'string') { return defaultValue; }
-    return value.trim().slice(0, maxLength);
+    return (trim ? value.trim() : value).slice(0, maxLength);
   }
 
   object[field] = getFieldValue(object[field]);

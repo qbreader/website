@@ -1,5 +1,6 @@
 import getUsername from '../../database/account-info/get-username.js';
 import { updatePassword } from '../../server/authentication.js';
+import validate, { rules } from '../validators/schema.js';
 
 import { Router } from 'express';
 import { ObjectId } from 'mongodb';
@@ -14,8 +15,10 @@ router.post('/', async (req, res) => {
     return;
   }
 
+  const { password } = validate(req.body, { password: rules.string({ trim: false }) });
+  if (!password) { return res.sendStatus(400); }
+
   const username = await getUsername(userId);
-  const password = req.body.password;
   await updatePassword(username, password);
   req.session = null;
   res.redirect(200, '/user/login');
