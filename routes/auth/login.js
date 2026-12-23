@@ -8,8 +8,10 @@ import { Router } from 'express';
 const router = Router();
 
 router.post('/', async (req, res) => {
-  const username = req.body.username;
-  const { password } = validate(req.body, { password: rules.string({ trim: false }) });
+  const { password, username } = validate(req.body, {
+    password: rules.string({ trim: false }),
+    username: rules.string({ trim: false })
+  });
   if (await checkPassword(username, password)) {
     const expires = Date.now() + COOKIE_MAX_AGE;
     const verifiedEmail = await getUserField(username, 'verifiedEmail');
