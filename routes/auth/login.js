@@ -1,6 +1,7 @@
 import { COOKIE_MAX_AGE } from '../../server/constants.js';
 import getUserField from '../../database/account-info/get-user-field.js';
 import { checkPassword, generateToken } from '../../server/authentication.js';
+import validate, { rules } from '../validators/schema.js';
 
 import { Router } from 'express';
 
@@ -8,7 +9,7 @@ const router = Router();
 
 router.post('/', async (req, res) => {
   const username = req.body.username;
-  const password = req.body.password;
+  const { password } = validate(req.body, { password: rules.string({ trim: false }) });
   if (await checkPassword(username, password)) {
     const expires = Date.now() + COOKIE_MAX_AGE;
     const verifiedEmail = await getUserField(username, 'verifiedEmail');

@@ -1,6 +1,7 @@
 import { COOKIE_MAX_AGE } from '../../server/constants.js';
 import getUser from '../../database/account-info/get-user.js';
 import createUser from '../../database/account-info/create-user.js';
+import validate, { rules } from '../validators/schema.js';
 import { generateToken, saltAndHashPassword, sendVerificationEmail, validateEmail, validateUsername } from '../../server/authentication.js';
 
 import { Router } from 'express';
@@ -15,6 +16,9 @@ router.post('/', async (req, res) => {
     res.sendStatus(400);
     return;
   }
+
+  const { password: plaintextPassword } = validate(req.body, { password: rules.string({ trim: false }) });
+  if (!plaintextPassword) { return res.sendStatus(400); }
 
   // return error if username already exists
   const results = await getUser(username);
@@ -35,7 +39,7 @@ router.post('/', async (req, res) => {
     return res.sendStatus(400);
   }
 
-  const password = await saltAndHashPassword(req.body.password);
+  const password = await saltAndHashPassword(plaintextPassword);
   await createUser(username, password, email);
   sendVerificationEmail(username);
   // console.log(`/api/auth: SIGNUP: User ${username} successfully signed up.`);
