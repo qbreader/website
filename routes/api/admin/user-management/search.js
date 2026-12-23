@@ -21,7 +21,8 @@ router.get('/', async (req, res) => {
     if (regex && error?.codeName === 'BadValue') {
       return res.status(400).send('Invalid regular expression');
     }
-    throw error;
+    console.error(error);
+    return res.sendStatus(500);
   }
 });
 
