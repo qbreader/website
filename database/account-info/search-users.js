@@ -2,8 +2,6 @@ import { escapeRegExp } from '../../shared/string-utils.js';
 
 import { users } from './collections.js';
 
-const limit = 10;
-
 /**
  * Finds up to 10 users whose username or email matches the query, ignoring case.
  * @param {object} options
@@ -19,7 +17,7 @@ async function searchUsers ({ query, regex }) {
       { projection: { admin: 1, email: 1, username: 1, verifiedEmail: 1 } }
     )
     .sort({ username: 1 })
-    .limit(limit)
+    .limit(10)
     .toArray();
 }
 
