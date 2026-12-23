@@ -20,7 +20,7 @@ router.post('/', async (req, res) => {
   req.session.username = username;
   req.session.token = generateToken(username, verifiedEmail);
   req.session.expires = expires;
-  res.status(200).send(JSON.stringify({ expires }));
+  return res.status(200).send(JSON.stringify({ expires }));
 });
 
 export default router;
