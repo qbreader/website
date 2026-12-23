@@ -13,7 +13,7 @@ router.post('/', async (req, res) => {
     username: rules.string({ trim: false })
   });
 
-  if (!await checkPassword(username, password)) { return res.sendStatus(401); }
+  if (!(await checkPassword(username, password))) { return res.sendStatus(401); }
 
   const expires = Date.now() + COOKIE_MAX_AGE;
   const verifiedEmail = await getUserField(username, 'verifiedEmail');
