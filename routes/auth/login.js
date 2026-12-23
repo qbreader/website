@@ -12,18 +12,15 @@ router.post('/', async (req, res) => {
     password: rules.string({ trim: false }),
     username: rules.string({ trim: false })
   });
-  if (await checkPassword(username, password)) {
-    const expires = Date.now() + COOKIE_MAX_AGE;
-    const verifiedEmail = await getUserField(username, 'verifiedEmail');
-    req.session.username = username;
-    req.session.token = generateToken(username, verifiedEmail);
-    req.session.expires = expires;
-    // console.log(`/api/auth: LOGIN: User ${username} successfully logged in.`);
-    res.status(200).send(JSON.stringify({ expires }));
-  } else {
-    // console.log(`/api/auth: LOGIN: User ${username} failed to log in.`);
-    res.sendStatus(401);
-  }
+
+  if (!await checkPassword(username, password)) { return res.sendStatus(401); }
+
+  const expires = Date.now() + COOKIE_MAX_AGE;
+  const verifiedEmail = await getUserField(username, 'verifiedEmail');
+  req.session.username = username;
+  req.session.token = generateToken(username, verifiedEmail);
+  req.session.expires = expires;
+  res.status(200).send(JSON.stringify({ expires }));
 });
 
 export default router;
