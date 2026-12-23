@@ -1,9 +1,5 @@
-const form = document.getElementById('search-form');
 const query = document.getElementById('query');
-const regex = document.getElementById('regex');
-const result = document.getElementById('result');
 const submit = document.getElementById('submit');
-const table = document.getElementById('table');
 const tbody = document.getElementById('users');
 
 function renderUsers (users) {
@@ -16,10 +12,10 @@ function renderUsers (users) {
     row.insertCell(-1).textContent = user.verifiedEmail ? 'Yes' : 'No';
     row.insertCell(-1).textContent = user.admin ? 'Yes' : 'No';
   }
-  table.classList.toggle('d-none', users.length === 0);
+  document.getElementById('table').classList.toggle('d-none', users.length === 0);
 }
 
-form.addEventListener('submit', async (event) => {
+document.getElementById('search-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   if (!query.value.trim()) { return; }
 
@@ -29,11 +25,11 @@ form.addEventListener('submit', async (event) => {
   try {
     const response = await fetch('/api/admin/user-management/search?' + new URLSearchParams({
       q: query.value.trim(),
-      regex: regex.checked
+      regex: document.getElementById('regex').checked
     }));
     const { users } = await response.json();
     renderUsers(users);
-    result.textContent = `${users.length} matching ${users.length === 1 ? 'user' : 'users'} (showing at most 10)`;
+    document.getElementById('result').textContent = `${users.length} matching ${users.length === 1 ? 'user' : 'users'} (showing at most 10)`;
   } finally {
     submit.disabled = false;
     submit.textContent = 'Search';
