@@ -9,7 +9,7 @@ const limit = 10;
  * @param {object} options
  * @param {string} options.query - A substring, or a regular expression if `regex` is true.
  * @param {boolean} options.regex - Whether to treat `query` as a regular expression instead of a plain substring.
- * @returns {Promise<{ _id: ObjectId, admin?: boolean, email: string, username: string, verifiedEmail: boolean }[]>} The first matching users by username, at most 10. Passwords are never included.
+ * @returns {Promise<{ _id: ObjectId, admin?: boolean, email: string, username: string, verifiedEmail: boolean }[]>} The first matching users by username, at most 10.
  */
 async function searchUsers ({ query, regex }) {
   const pattern = { $regex: regex ? query : escapeRegExp(query), $options: 'i' };
