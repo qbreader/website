@@ -9,7 +9,11 @@ import { Router } from 'express';
 const router = Router();
 
 router.post('/', async (req, res) => {
-  const username = req.body.username;
+  const { email, password: plaintextPassword, username } = validate(req.body, {
+    email: rules.string(),
+    password: rules.string({ trim: false }),
+    username: rules.string({ trim: false })
+  });
 
   if (!validateUsername(username)) {
     // console.log(`/api/auth: SIGNUP: User ${username} failed to sign up. That username is invalid.`);
@@ -17,7 +21,6 @@ router.post('/', async (req, res) => {
     return;
   }
 
-  const { password: plaintextPassword } = validate(req.body, { password: rules.string({ trim: false }) });
   if (!plaintextPassword) { return res.sendStatus(400); }
 
   // return error if username already exists
@@ -34,7 +37,6 @@ router.post('/', async (req, res) => {
   req.session.token = generateToken(username);
   req.session.expires = expires;
 
-  const email = req.body.email;
   if (email && !validateEmail(email)) {
     return res.sendStatus(400);
   }
