@@ -1,11 +1,11 @@
 import { sets } from '../collections.js';
 
 /**
- * @returns {Promise<Boolean>} whether the set exists
+ * @returns {Promise<Boolean>} whether the set was updated
  */
 async function setTeamsEnabled (setName, enabled) {
-  const { matchedCount } = await sets.updateOne({ name: setName }, { $set: { 'teams.enabled': enabled } });
-  return matchedCount > 0;
+  const { modifiedCount } = await sets.updateOne({ name: setName }, { $set: { 'teams.enabled': enabled } });
+  return modifiedCount > 0;
 }
 
 export default setTeamsEnabled;
