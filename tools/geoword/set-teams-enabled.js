@@ -1,5 +1,5 @@
 import { geoword, mongoClient } from '../../database/databases.js';
-import setTeamsEnabled from '../../database/geoword/set-teams-enabled.js';
+import setTeamsEnabled from '../../database/geoword/admin/set-teams-enabled.js';
 
 import yargs from 'yargs/yargs';
 import { hideBin } from 'yargs/helpers';

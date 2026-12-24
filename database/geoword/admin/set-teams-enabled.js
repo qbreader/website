@@ -1,4 +1,4 @@
-import { sets } from './collections.js';
+import { sets } from '../collections.js';
 
 /**
  * @returns {Promise<Boolean>} whether the set exists
