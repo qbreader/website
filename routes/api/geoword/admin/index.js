@@ -19,6 +19,7 @@ import setBuzzesRouter from './set-buzzes.js';
 import statsRouter from './stats.js';
 import teamListRouter from './team-list.js';
 import teamRouter from './team.js';
+import teamsEnabledRouter from './teams-enabled.js';
 import usersRouter from './users.js';
 import requireUser from '../../../require-user.js';
 
@@ -73,6 +74,7 @@ router.use('/set-buzzes', setBuzzesRouter);
 router.use('/stats', statsRouter);
 router.use('/team', teamRouter);
 router.use('/team-list', teamListRouter);
+router.use('/teams-enabled', teamsEnabledRouter);
 router.use('/users', usersRouter);
 
 export default router;

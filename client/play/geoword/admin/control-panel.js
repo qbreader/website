@@ -98,4 +98,31 @@ if (!response.ok) {
   });
 
   showActive(packetInfo.active);
+
+  const teamsBadge = document.getElementById('teams-badge');
+  const teamsButton = document.getElementById('teams-button');
+  let currentTeamsEnabled = set.teamsEnabled;
+
+  function showTeamsEnabled (teamsEnabled) {
+    teamsBadge.textContent = teamsEnabled ? 'Open' : 'Closed';
+    teamsBadge.className = `badge text-bg-${teamsEnabled ? 'success' : 'secondary'}`;
+    teamsButton.textContent = teamsEnabled ? 'Close' : 'Open';
+    teamsButton.className = `btn btn-sm btn-${teamsEnabled ? 'warning' : 'success'}`;
+    document.getElementById('info-teams').textContent = teamsEnabled ? 'Enabled' : 'Disabled';
+  }
+
+  teamsButton.addEventListener('click', async () => {
+    teamsButton.disabled = true;
+    const response = await fetch('/api/geoword/admin/teams-enabled?' + new URLSearchParams({ packetName, enabled: !currentTeamsEnabled }), { method: 'PUT' });
+    teamsButton.disabled = false;
+
+    if (response.ok) {
+      currentTeamsEnabled = !currentTeamsEnabled;
+      showTeamsEnabled(currentTeamsEnabled);
+    } else {
+      window.alert('Something went wrong. Please try again.');
+    }
+  });
+
+  showTeamsEnabled(currentTeamsEnabled);
 }

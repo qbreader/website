@@ -1,5 +1,5 @@
-import { sets } from '../../database/geoword/collections.js';
 import { geoword, mongoClient } from '../../database/databases.js';
+import setTeamsEnabled from '../../database/geoword/admin/set-teams-enabled.js';
 
 import yargs from 'yargs/yargs';
 import { hideBin } from 'yargs/helpers';
@@ -30,8 +30,8 @@ This writes to whatever MONGODB_URI points at.`)
 
 console.log(`Target database: "${geoword.databaseName}"`);
 
-const { matchedCount } = await sets.updateOne({ name: argv.set }, { $set: { 'teams.enabled': argv.enabled } });
-if (matchedCount === 0) {
+const found = await setTeamsEnabled(argv.set, argv.enabled);
+if (!found) {
   throw new Error(`Set "${argv.set}" does not exist.`);
 }
 
