@@ -99,33 +99,30 @@ if (!response.ok) {
 
   showActive(packetInfo.active);
 
-  if (set) {
-    const teamsBadge = document.getElementById('teams-badge');
-    const teamsButton = document.getElementById('teams-button');
-    let teamsEnabled = set.teamsEnabled;
+  const teamsBadge = document.getElementById('teams-badge');
+  const teamsButton = document.getElementById('teams-button');
+  let teamsEnabled = set.teamsEnabled;
 
-    function showTeamsEnabled () {
-      teamsBadge.textContent = teamsEnabled ? 'Open' : 'Closed';
-      teamsBadge.className = `badge text-bg-${teamsEnabled ? 'success' : 'secondary'}`;
-      teamsButton.textContent = teamsEnabled ? 'Close' : 'Open';
-      teamsButton.className = `btn btn-sm btn-${teamsEnabled ? 'warning' : 'success'}`;
-      document.getElementById('info-teams').textContent = teamsEnabled ? 'Enabled' : 'Disabled';
-    }
-
-    teamsButton.addEventListener('click', async () => {
-      teamsButton.disabled = true;
-      const response = await fetch('/api/geoword/admin/teams-enabled?' + new URLSearchParams({ packetName, enabled: !teamsEnabled }), { method: 'PUT' });
-      teamsButton.disabled = false;
-
-      if (response.ok) {
-        teamsEnabled = !teamsEnabled;
-        showTeamsEnabled();
-      } else {
-        window.alert('Something went wrong. Please try again.');
-      }
-    });
-
-    document.getElementById('teams-control').hidden = false;
-    showTeamsEnabled();
+  function showTeamsEnabled () {
+    teamsBadge.textContent = teamsEnabled ? 'Open' : 'Closed';
+    teamsBadge.className = `badge text-bg-${teamsEnabled ? 'success' : 'secondary'}`;
+    teamsButton.textContent = teamsEnabled ? 'Close' : 'Open';
+    teamsButton.className = `btn btn-sm btn-${teamsEnabled ? 'warning' : 'success'}`;
+    document.getElementById('info-teams').textContent = teamsEnabled ? 'Enabled' : 'Disabled';
   }
+
+  teamsButton.addEventListener('click', async () => {
+    teamsButton.disabled = true;
+    const response = await fetch('/api/geoword/admin/teams-enabled?' + new URLSearchParams({ packetName, enabled: !teamsEnabled }), { method: 'PUT' });
+    teamsButton.disabled = false;
+
+    if (response.ok) {
+      teamsEnabled = !teamsEnabled;
+      showTeamsEnabled();
+    } else {
+      window.alert('Something went wrong. Please try again.');
+    }
+  });
+
+  showTeamsEnabled();
 }
