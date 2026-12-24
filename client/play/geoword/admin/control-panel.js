@@ -101,9 +101,12 @@ if (!response.ok) {
 
   const teamsBadge = document.getElementById('teams-badge');
   const teamsButton = document.getElementById('teams-button');
-  let teamsEnabled = set.teamsEnabled;
+  let currentTeamsEnabled = set.teamsEnabled;
 
-  function showTeamsEnabled () {
+  /**
+   * @param {boolean} teamsEnabled - whether team registration is open
+   */
+  function showTeamsEnabled (teamsEnabled) {
     teamsBadge.textContent = teamsEnabled ? 'Open' : 'Closed';
     teamsBadge.className = `badge text-bg-${teamsEnabled ? 'success' : 'secondary'}`;
     teamsButton.textContent = teamsEnabled ? 'Close' : 'Open';
@@ -113,16 +116,16 @@ if (!response.ok) {
 
   teamsButton.addEventListener('click', async () => {
     teamsButton.disabled = true;
-    const response = await fetch('/api/geoword/admin/teams-enabled?' + new URLSearchParams({ packetName, enabled: !teamsEnabled }), { method: 'PUT' });
+    const response = await fetch('/api/geoword/admin/teams-enabled?' + new URLSearchParams({ packetName, enabled: !currentTeamsEnabled }), { method: 'PUT' });
     teamsButton.disabled = false;
 
     if (response.ok) {
-      teamsEnabled = !teamsEnabled;
-      showTeamsEnabled();
+      currentTeamsEnabled = !currentTeamsEnabled;
+      showTeamsEnabled(currentTeamsEnabled);
     } else {
       window.alert('Something went wrong. Please try again.');
     }
   });
 
-  showTeamsEnabled();
+  showTeamsEnabled(currentTeamsEnabled);
 }
