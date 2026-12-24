@@ -3,7 +3,7 @@ const submit = document.getElementById('submit');
 const tbody = document.getElementById('users');
 
 function renderUsers (users) {
-  tbody.replaceChildren();
+  tbody.textContent = '';
   for (const user of users) {
     const row = tbody.insertRow(-1);
     row.insertCell(-1).textContent = user.username;
