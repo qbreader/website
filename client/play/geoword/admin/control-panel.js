@@ -103,9 +103,6 @@ if (!response.ok) {
   const teamsButton = document.getElementById('teams-button');
   let currentTeamsEnabled = set.teamsEnabled;
 
-  /**
-   * @param {boolean} teamsEnabled - whether team registration is open
-   */
   function showTeamsEnabled (teamsEnabled) {
     teamsBadge.textContent = teamsEnabled ? 'Open' : 'Closed';
     teamsBadge.className = `badge text-bg-${teamsEnabled ? 'success' : 'secondary'}`;
