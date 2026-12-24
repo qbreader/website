@@ -1,3 +1,4 @@
+import { SCORING_SCHEMES } from '../../../../shared/geoword-scoring.js';
 import { titleCase } from '../../../../shared/string-utils.js';
 
 const search = new URLSearchParams(window.location.search);
@@ -95,6 +96,27 @@ if (!response.ok) {
   });
 
   showActive(packetInfo.active);
+
+  const scoringSelect = document.getElementById('scoring-select');
+  const scoringButton = document.getElementById('scoring-button');
+
+  for (const scheme of Object.keys(SCORING_SCHEMES)) {
+    const option = document.createElement('option');
+    option.textContent = scheme;
+    scoringSelect.append(option);
+  }
+  scoringSelect.value = packetInfo.scoring;
+
+  scoringButton.addEventListener('click', async () => {
+    const scoring = scoringSelect.value;
+    if (!window.confirm(`Change scoring to ${scoring}?`)) { return; }
+
+    scoringButton.disabled = true;
+    const response = await fetch('/api/geoword/admin/scoring?' + new URLSearchParams({ packetName, scoring }), { method: 'PUT' });
+    scoringButton.disabled = false;
+
+    if (!response.ok) { window.alert('Something went wrong. Please try again.'); }
+  });
 
   const teamsBadge = document.getElementById('teams-badge');
   const teamsButton = document.getElementById('teams-button');
