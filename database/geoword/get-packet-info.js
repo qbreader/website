@@ -11,7 +11,7 @@ import getQuestionCount from './get-question-count.js';
  *   divisions: string[],
  *   questionCount: number,
  *   costInCents: number,
- *   set: { name: string, teamsEnabled: boolean } | null
+ *   set: { name: string, teamsEnabled: boolean }
  * } | null>} null if the packet doesn't exist
  */
 async function getPacketInfo (packetName) {
@@ -20,7 +20,7 @@ async function getPacketInfo (packetName) {
 
   const [questionCount, set] = await Promise.all([
     getQuestionCount(packetName),
-    packet.set ? sets.findOne({ _id: packet.set._id }, { projection: { name: 1, teams: 1 } }) : null
+    sets.findOne({ _id: packet.set._id }, { projection: { name: 1, teams: 1 } })
   ]);
 
   return {
@@ -30,7 +30,7 @@ async function getPacketInfo (packetName) {
     divisions: packet.divisions ?? [],
     questionCount,
     costInCents: packet.costInCents ?? 0,
-    set: set ? { name: set.name, teamsEnabled: set.teams?.enabled === true } : null
+    set: { name: set.name, teamsEnabled: set.teams?.enabled === true }
   };
 }
 

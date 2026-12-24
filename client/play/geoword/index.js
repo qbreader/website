@@ -67,7 +67,7 @@ Promise.all([
 ]).then(([{ packetList }, { setList }, { setNames }]) => {
   const registrationSets = new Set(setList.map(set => set.name));
   const teamSets = new Set(setNames);
-  const packetsBySet = Map.groupBy(packetList, packet => packet.set?.name ?? 'other');
+  const packetsBySet = Map.groupBy(packetList, packet => packet.set.name);
   document.getElementById('set-list').replaceChildren(
     ...[...packetsBySet].map(([setName, packets]) => createSetCard({ setName, packets, hasRegistration: registrationSets.has(setName), onTeam: teamSets.has(setName) }))
   );
