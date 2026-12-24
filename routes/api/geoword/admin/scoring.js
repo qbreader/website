@@ -13,7 +13,7 @@ router.put('/', async (req, res) => {
   });
   if (scoring === undefined) { return res.sendStatus(400); }
 
-  const result = await setPacketScoring({ packetName, rescore: true, scoring });
+  const result = await setPacketScoring({ packetName, scoring });
   return res.sendStatus(result ? 200 : 404);
 });
 
