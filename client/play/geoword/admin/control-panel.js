@@ -14,14 +14,11 @@ if (!response.ok) {
   const { divisions, questionCount, costInCents, hidden, set } = packetInfo;
 
   document.getElementById('info-packet').textContent = titleCase(packetInfo.name);
-  document.getElementById('info-set').textContent = set ? set.name : 'None';
+  document.getElementById('info-set').textContent = set.name;
   document.getElementById('info-questions').textContent = questionCount;
   document.getElementById('info-cost').textContent = `$${(costInCents / 100).toFixed(2)}`;
   document.getElementById('info-divisions').textContent = divisions.join(', ');
-  document.getElementById('info-teams-item').hidden = !set;
-  if (set) {
-    document.getElementById('info-teams').textContent = set.teamsEnabled ? 'Enabled' : 'Disabled';
-  }
+  document.getElementById('info-teams').textContent = set.teamsEnabled ? 'Enabled' : 'Disabled';
 
   const hiddenBadge = document.getElementById('hidden-badge');
   const publishedBadge = document.getElementById('published-badge');

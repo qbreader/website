@@ -19,7 +19,7 @@ function getPacketCost (packet, set) {
  */
 async function getCost (packetName) {
   const packet = await packets.findOne({ name: packetName });
-  const set = packet?.costInCents && packet.set
+  const set = packet?.costInCents
     ? await sets.findOne({ _id: packet.set._id }, { projection: { payment: 1 } })
     : null;
   return getPacketCost(packet, set);

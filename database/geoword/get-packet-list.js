@@ -2,7 +2,7 @@ import { packets } from './collections.js';
 
 /**
  * Packets are ordered by their set's `order`, then by name (numbers compared numerically, so "Packet 2" precedes "Packet 10").
- * @returns {Promise<Array<{ name: string, divisions: string[], set?: { name: string } }>>}
+ * @returns {Promise<Array<{ name: string, divisions: string[], set: { name: string } }>>}
  */
 async function getPacketList () {
   return await packets.aggregate([

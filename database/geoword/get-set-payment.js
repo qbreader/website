@@ -6,7 +6,7 @@ import { packets, sets } from './collections.js';
  */
 async function getSetPayment (packetName) {
   const packet = await packets.findOne({ name: packetName }, { projection: { set: 1 } });
-  if (!packet?.set) {
+  if (!packet) {
     return null;
   }
 
