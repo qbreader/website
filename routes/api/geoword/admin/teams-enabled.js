@@ -7,7 +7,7 @@ import { Router } from 'express';
 const router = Router();
 
 router.put('/', async (req, res) => {
-  const { packetName, enabled } = validate(req.query, { packetName: rules.string(), enabled: rules.boolean() });
+  const { enabled, packetName } = validate(req.query, { enabled: rules.boolean(), packetName: rules.string() });
   const set = await getPacketSet(packetName);
   const found = set && await setTeamsEnabled(set.name, enabled);
   return res.sendStatus(found ? 200 : 404);
