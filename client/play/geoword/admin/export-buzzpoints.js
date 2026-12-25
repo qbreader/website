@@ -32,8 +32,7 @@ export default async function exportBuzzpoints (setName) {
   const { buzzes } = await response.json();
   if (buzzes.length === 0) { return false; }
 
-  // JSZip writes the UTC fields of an entry's date, but zip readers treat them as local time.
-  // Shift the date by the timezone offset so the last modified time is correct for the user.
+  // JSZip stores UTC, but zip readers expect local time.
   const now = new Date();
   const date = new Date(now.getTime() - now.getTimezoneOffset() * 60 * 1000);
 
