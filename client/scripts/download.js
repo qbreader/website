@@ -22,8 +22,9 @@ export function downloadAsFile (filename, data) {
   };
 
   const mimeType = mimeTypes[filetype];
+  const blob = new window.Blob([data], { type: `${mimeType};charset=utf-8` });
   const hiddenElement = document.createElement('a');
-  hiddenElement.href = URL.createObjectURL(new window.Blob([data], { type: `${mimeType};charset=utf-8` }));
+  hiddenElement.href = URL.createObjectURL(blob);
   hiddenElement.download = filename;
   hiddenElement.click();
   setTimeout(() => URL.revokeObjectURL(hiddenElement.href), 0);
