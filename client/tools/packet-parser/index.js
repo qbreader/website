@@ -1,7 +1,8 @@
-/* global JSZip, saveAs */
+import downloadZip from '../../scripts/download-zip.js';
+import { downloadAsFile } from '../../scripts/download.js';
 import Parser from 'https://cdn.jsdelivr.net/npm/qb-packet-parser/dist/main.browser.mjs';
 
-let zip;
+let zipFiles = [];
 
 function createDownloadGroupItem (data, filename) {
   const { tossups, bonuses } = data;
@@ -14,7 +15,7 @@ function createDownloadGroupItem (data, filename) {
   a.addEventListener('click', function (event) {
     event.preventDefault();
     event.stopPropagation();
-    saveAs(new window.Blob([JSON.stringify(data, null, 4)], { type: 'application/json' }), filename);
+    downloadAsFile(filename, JSON.stringify(data, null, 4));
   });
   return a;
 }
@@ -43,7 +44,7 @@ document.getElementById('form').addEventListener('submit', async function (e) {
     buzzpoints: document.getElementById('buzzpoint-format').checked,
     modaq: document.getElementById('modaq-format').checked
   });
-  zip = new JSZip();
+  zipFiles = [];
 
   const fileOutput = document.getElementById('file-output');
   fileOutput.innerHTML = '';
@@ -55,7 +56,7 @@ document.getElementById('form').addEventListener('submit', async function (e) {
       const { data, warnings } = await parser.parseDocxPacket(arrayBuffer, file.name);
       const newFileName = file.name.replace(/\.docx$/, '.json');
       fileOutput.appendChild(createDownloadGroupItem(data, newFileName));
-      zip.file(newFileName, JSON.stringify(data, null, 4));
+      zipFiles.push({ content: JSON.stringify(data, null, 4), name: newFileName });
       if (warnings.length > 0) {
         fillWarnings(warnings, newFileName);
       }
@@ -68,7 +69,5 @@ document.getElementById('form').addEventListener('submit', async function (e) {
 });
 
 document.getElementById('download-all').addEventListener('click', function () {
-  zip.generateAsync({ type: 'blob' }).then(function (content) {
-    saveAs(content, 'output.zip');
-  });
+  downloadZip({ filename: 'output.zip', files: zipFiles });
 });

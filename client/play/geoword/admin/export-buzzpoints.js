@@ -1,5 +1,5 @@
-/* global JSZip */
 import { getBuzzTime } from '../buzzpoints/time.js';
+import downloadZip from '../../../scripts/download-zip.js';
 import { convertToCSV } from '../../../scripts/download.js';
 
 const COLUMNS = {
@@ -32,24 +32,14 @@ export default async function exportBuzzpoints (setName) {
   const { buzzes } = await response.json();
   if (buzzes.length === 0) { return false; }
 
-  // JSZip stores UTC, but zip readers expect local time.
-  const now = new Date();
-  const date = new Date(now.getTime() - now.getTimezoneOffset() * 60 * 1000);
-
-  const zip = new JSZip();
-  for (const [packetName, packetBuzzes] of Map.groupBy(buzzes, buzz => buzz.packetName)) {
-    const csv = convertToCSV(
+  const files = Array.from(Map.groupBy(buzzes, buzz => buzz.packetName), ([packetName, packetBuzzes]) => ({
+    content: convertToCSV(
       Object.keys(COLUMNS),
       packetBuzzes.map(toRow),
       { columnNames: Object.values(COLUMNS), neutralizeFormulas: true }
-    );
-    zip.file(`${packetName}.csv`, csv, { date });
-  }
-
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(await zip.generateAsync({ type: 'blob' }));
-  a.download = `${setName}-buzzpoints.zip`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 0);
+    ),
+    name: `${packetName}.csv`
+  }));
+  await downloadZip({ filename: `${setName}-buzzpoints.zip`, files });
   return true;
 }
