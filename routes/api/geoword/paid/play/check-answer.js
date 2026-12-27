@@ -16,7 +16,7 @@ router.get('/', async (req, res) => {
   logPlayEvent({ type: 'check-answer', packetName, questionNumber, userId, givenAnswer, directive }).catch(console.error);
 
   if (directive === 'prompt') {
-    return res.json({ actualAnswer: answer, directive, directedPrompt });
+    return res.json({ directive, directedPrompt });
   }
 
   const celerity = Math.min(1, Math.max(0, parseFloat(req.query.celerity) || 0));
