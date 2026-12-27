@@ -75,10 +75,11 @@ export default function handleWssConnection (ws, req) {
   const isPrivate = parsedUrl.searchParams.get('private') === 'true';
   const isControlled = parsedUrl.searchParams.get('controlled') === 'true';
   const roomName = parsedUrl.searchParams.get('roomName');
-  let userId = parsedUrl.searchParams.get('userId') ?? 'unknown';
+  const userSecret = parsedUrl.searchParams.get('userSecret');
   let username = parsedUrl.searchParams.get('username') ?? getRandomName();
 
-  userId = uuid.validate(userId) ? userId : uuid.v4();
+  // other players see userId, so it is derived from a secret that only this player's browser has
+  const userId = uuid.validate(userSecret) ? uuid.v5(userSecret, uuid.v5.URL) : uuid.v4();
 
   if (!hasValidCharacters(roomName)) {
     ws.send(JSON.stringify({

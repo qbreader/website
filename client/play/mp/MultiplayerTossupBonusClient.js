@@ -153,7 +153,6 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
     this.room.setLength = packetCount;
     this.TEAM_ID = teamId;
     this.USER_ID = userId;
-    window.localStorage.setItem('USER_ID', this.USER_ID);
 
     document.getElementById('buzz').disabled = !canBuzz;
     document.getElementById('reveal').disabled = currentQuestionType === QUESTION_TYPE_ENUM.TOSSUP || userId !== bonusEligibleTeamId;
