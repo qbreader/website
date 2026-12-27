@@ -4,6 +4,7 @@ import validateBoolean, * as booleanPresets from './boolean.js';
 import validateEnum, * as enumPresets from './enum.js';
 import validateInt, * as intPresets from './int.js';
 import validateObjectId, * as objectIdPresets from './object-id.js';
+import validatePackets from './packets.js';
 import validateString, * as stringPresets from './string.js';
 
 /**
@@ -38,6 +39,7 @@ export const rules = {
   enum: Object.assign((options) => ({ validator: validateEnum, args: [options] }), toPresetRules(enumPresets)),
   int: Object.assign((options) => ({ validator: validateInt, args: [options] }), toPresetRules(intPresets)),
   objectId: Object.assign(() => ({ validator: validateObjectId, args: [] }), toPresetRules(objectIdPresets)),
+  packets: () => ({ validator: validatePackets, args: [] }),
   string: Object.assign((options) => ({ validator: validateString, args: [options] }), toPresetRules(stringPresets))
 };
 

@@ -1,8 +1,8 @@
+import createSet from '../../database/qbreader/admin/create-set.js';
 import upsertPacket from '../../database/qbreader/admin/upsert-packet.js';
 import { sets } from '../../database/qbreader/collections.js';
 
 import * as fs from 'fs';
-import { ObjectId } from 'mongodb';
 
 /**
  *
@@ -26,7 +26,7 @@ export default async function upsertSet (setName, difficulty, { preserveCategory
   if (!setAlreadyExists) {
     console.log(`Set ${setName} does not exist`);
     setAlreadyExists = false;
-    await sets.insertOne({ _id: new ObjectId(), name: setName, year: parseInt(setName.slice(0, 4)), difficulty, standard });
+    await createSet({ difficulty, setName, standard });
   }
 
   let packetNumber = 0;
