@@ -161,7 +161,7 @@ export async function sendVerificationEmail (userId) {
   }
 
   const timestamp = Date.now();
-  const token = sign({ user_id: userId, timestamp }, secret);
+  const token = sign({ user_id: userId, email, timestamp }, secret);
   const url = `${baseURL}/auth/verify-email?user_id=${userId}&token=${token}`;
 
   const info = await sendEmail({
@@ -214,9 +214,9 @@ export function validateUsername (username) {
   return hasValidCharacters(username);
 }
 
-export function verifyEmailLink (userId, token) {
+export async function verifyEmailLink (userId, token) {
   const expirationTime = 1000 * 60 * 15; // 15 minutes
-  return verify(token, secret, (err, decoded) => {
+  return verify(token, secret, async (err, decoded) => {
     if (err) {
       return false;
     }
@@ -226,7 +226,7 @@ export function verifyEmailLink (userId, token) {
       return false;
     }
 
-    if (decoded.user_id !== userId) {
+    if (decoded.user_id !== userId || !decoded.email) {
       return false;
     }
 
@@ -242,7 +242,7 @@ export function verifyEmailLink (userId, token) {
 
     try { userId = new ObjectId(userId); } catch (e) { return false; }
 
-    verifyEmail(userId);
-    return true;
+    const { matchedCount } = await verifyEmail(userId, decoded.email);
+    return matchedCount > 0;
   });
 }
