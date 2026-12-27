@@ -1,7 +1,9 @@
 import neostandard from 'neostandard';
 
-export default neostandard({
-  globals: ['bootstrap', 'React', 'ReactDOM'],
-  ignores: ['**/*.min.js'],
-  semi: true
-});
+export default [
+  { ignores: ['**/*.min.js'] },
+  ...neostandard({
+    globals: ['bootstrap', 'React', 'ReactDOM'],
+    semi: true
+  })
+];
