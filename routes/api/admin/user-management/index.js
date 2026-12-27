@@ -1,5 +1,4 @@
 import searchRouter from './search.js';
-
 import getUser from '../../../../database/account-info/get-user.js';
 import verifyEmail from '../../../../database/account-info/verify-email.js';
 

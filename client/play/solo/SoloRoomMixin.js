@@ -1,7 +1,6 @@
 import api from '../../scripts/api/index.js';
 import { SOLO_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/solo-room.js';
 import { getStarredQuestion } from './get-starred-question.js';
-
 // eslint-disable-next-line no-unused-vars
 import QuestionRoom from '../../../shared/rooms/QuestionRoom.js';
 

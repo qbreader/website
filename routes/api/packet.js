@@ -1,7 +1,6 @@
 import * as validateBoolean from '../validators/boolean.js';
 import * as validateInt from '../validators/int.js';
 import * as validateObjectId from '../validators/object-id.js';
-
 import getPacket from '../../database/qbreader/get-packet.js';
 
 import { Router } from 'express';

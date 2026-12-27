@@ -1,7 +1,6 @@
 import { MODE_ENUM } from '../../../shared/constants.js';
 import { QUESTION_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/question-room.js';
 import { SOLO_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/solo-room.js';
-
 // eslint-disable-next-line no-unused-vars
 import QuestionClient from '../common/QuestionClient.js';
 import attachToggleListener from '../common/attach-toggle-listener.js';

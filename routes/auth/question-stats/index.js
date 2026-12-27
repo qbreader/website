@@ -1,6 +1,5 @@
 import recordBonusRouter from './record-bonus.js';
 import recordTossupRouter from './record-tossup.js';
-
 import requireUser from '../../require-user.js';
 import { checkToken } from '../../../server/authentication.js';
 

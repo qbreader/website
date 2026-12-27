@@ -1,5 +1,6 @@
-import checkAnswer from 'https://cdn.jsdelivr.net/npm/qb-answer-checker/dist/main.mjs';
 import filterParams from '../utilities/filter-params.js';
+
+import checkAnswer from 'https://cdn.jsdelivr.net/npm/qb-answer-checker/dist/main.mjs';
 
 export default class api {
   /**

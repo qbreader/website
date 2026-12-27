@@ -1,6 +1,5 @@
 import { perTossupData } from '../collections.js';
 import generateMatchDocument from './generate-match-document.js';
-
 import getTossup from '../../qbreader/get-tossup.js';
 
 /**

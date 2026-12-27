@@ -1,6 +1,5 @@
 import * as validateInt from '../../../../validators/int.js';
 import validateString from '../../../../validators/string.js';
-
 import getAudio from '../../../../../database/geoword/get-audio.js';
 
 import { Router } from 'express';

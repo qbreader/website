@@ -8,18 +8,16 @@ import { BAN_DURATION } from './constants.js';
 import { MULTIPLAYER_CLIENT_MESSAGE_TYPE, MULTIPLAYER_ROOM_MESSAGE_TYPE } from '../../shared/protocol/multiplayer-room.js';
 import { TOSSUP_CLIENT_MESSAGE_TYPE } from '../../shared/protocol/tossup-room.js';
 import { BONUS_CLIENT_MESSAGE_TYPE } from '../../shared/protocol/bonus-room.js';
-
 // eslint-disable-next-line no-unused-vars
 import TossupBonusRoom from '../../shared/rooms/TossupBonusRoom.js';
-
 import getRandomTossups from '../../database/qbreader/get-random-tossups.js';
 import getRandomBonuses from '../../database/qbreader/get-random-bonuses.js';
 import getPacket from '../../database/qbreader/get-packet.js';
 import getSetList from '../../database/qbreader/get-set-list.js';
 import getNumPackets from '../../database/qbreader/get-num-packets.js';
+import Team from '../../shared/Team.js';
 
 import checkAnswer from 'qb-answer-checker';
-import Team from '../../shared/Team.js';
 
 const setList = await getSetList();
 

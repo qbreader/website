@@ -1,7 +1,7 @@
+import { isWrappedSeason } from '../shared/stats-time.js';
+
 import fs from 'fs';
 import path from 'path';
-
-import { isWrappedSeason } from '../shared/stats-time.js';
 
 const ssiDirectory = './ssi';
 const ssiFileNames = fs.readdirSync(ssiDirectory).filter(fileName => path.extname(fileName) === '.html');

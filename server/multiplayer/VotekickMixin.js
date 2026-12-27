@@ -1,7 +1,6 @@
 import Votekick from './VoteKick.js';
 import { BAN_DURATION } from './constants.js';
 import { MULTIPLAYER_CLIENT_MESSAGE_TYPE, MULTIPLAYER_ROOM_MESSAGE_TYPE } from '../../shared/protocol/multiplayer-room.js';
-
 // eslint-disable-next-line no-unused-vars
 import ServerMultiplayerRoomMixin from './ServerMultiplayerRoomMixin.js';
 

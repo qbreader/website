@@ -1,5 +1,4 @@
 import { buzzes, packets, tossups } from '../../collections.js';
-
 import scoreBuzz from '../../../../shared/geoword-scoring.js';
 import hasPacketPrivileges from '../../has-packet-privileges.js';
 

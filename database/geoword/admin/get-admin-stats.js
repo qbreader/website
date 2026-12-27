@@ -1,5 +1,4 @@
 import { buzzes } from '../collections.js';
-
 import getUsername from '../../account-info/get-username.js';
 import getDivisions from '../get-divisions.js';
 

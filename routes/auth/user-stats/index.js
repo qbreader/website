@@ -1,7 +1,6 @@
 import bonusRouter from './bonus/index.js';
 import tossupRouter from './tossup/index.js';
 import wrappedRouter from './wrapped.js';
-
 import requireUser from '../../require-user.js';
 import { checkToken } from '../../../server/authentication.js';
 

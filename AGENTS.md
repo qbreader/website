@@ -132,7 +132,6 @@ Runtime testing (running the server, loading pages, driving a browser) is option
 - **Style**: [neostandard](https://github.com/neostandard/neostandard) with semicolons — 2-space indent, single quotes. See `eslint.config.js`. CI fails otherwise.
 - **Guard statements**: keep a short `if` guard on one line when it fits, e.g. `if (!user) { return; }`, not a multi-line block. Use the multi-line form only when the body has multiple statements or the line would be too long.
 - **Modules**: ESM everywhere (`"type": "module"`).
-- **Import grouping**: keep relative imports on consecutive lines and package imports on consecutive lines, with relative imports first and a single blank line between the two groups.
 - **Named arguments**: when a function takes multiple parameters whose types are not unique (e.g. two strings or two numbers), take them as a single destructured object (`function f ({ username, email })`) instead of positional arguments.
 - **Alphabetical order**: list object fields, destructured parameters and function arguments alphabetically when no other order is more meaningful. A natural order wins when there is one, such as an identifier first or a large nested field last.
 - **Naming**: kebab-case filenames for modules (`get-random-name.js`); PascalCase filenames for classes (`TossupRoom.js`). A class with a **lowercase name consists of all static methods** (e.g. `api`, `account`); a **capitalized class is meant to be instantiated**.

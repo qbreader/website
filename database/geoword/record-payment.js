@@ -1,5 +1,4 @@
 import { packets, payments } from './collections.js';
-
 import getSetPayment from './get-set-payment.js';
 
 /**

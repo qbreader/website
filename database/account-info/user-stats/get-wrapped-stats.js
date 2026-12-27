@@ -3,7 +3,6 @@ import getBonusGraphStats from './get-bonus-graph-stats.js';
 import getSummaryBonusStats from './get-summary-bonus-stats.js';
 import getSummaryTossupStats from './get-summary-tossup-stats.js';
 import getTossupGraphStats from './get-tossup-graph-stats.js';
-
 import replaceSetIdsWithNames from '../../qbreader/replace-set-ids-with-names.js';
 
 /**

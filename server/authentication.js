@@ -1,7 +1,6 @@
 import banList from './moderation/banned-usernames.js';
 import hasValidCharacters from './moderation/has-valid-characters.js';
 import { sendEmail } from './email.js';
-
 import { USERNAME_MAX_LENGTH } from '../shared/constants.js';
 import getUserField from '../database/account-info/get-user-field.js';
 import getUserId from '../database/account-info/get-user-id.js';

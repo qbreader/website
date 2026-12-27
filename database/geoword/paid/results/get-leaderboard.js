@@ -1,5 +1,4 @@
 import { buzzes } from '../../collections.js';
-
 import getDivisions from '../../get-divisions.js';
 import getTopPlayersWithUsernames from './get-top-players-with-usernames.js';
 import { playerStatsFields } from './player-stats-fields.js';
