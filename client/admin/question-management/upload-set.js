@@ -77,16 +77,13 @@ document.getElementById('difficulty').replaceChildren(...DIFFICULTIES.map(diffic
 document.getElementById('form').addEventListener('input', resetPreview);
 
 document.getElementById('set-name').addEventListener('input', function () {
-  this.setCustomValidity(parseSetYear(this.value.trim()) === null ? 'Missing year' : '');
+  this.setCustomValidity(parseSetYear(this.value.trim()) === null ? 'The set name must start with a year, e.g. "2024 ACF Fall".' : '');
   const isNewSet = this.value.length > 0 && !SET_LIST.includes(this.value.trim());
   document.getElementById('new-set').classList.toggle('d-none', !isNewSet);
 });
 
-document.getElementById('form').addEventListener('submit', async function (event) {
+document.getElementById('form').addEventListener('submit', async (event) => {
   event.preventDefault();
-  event.stopPropagation();
-  this.classList.add('was-validated');
-  if (!this.checkValidity()) { return; }
 
   resetPreview();
   const fields = document.getElementById('fields');
@@ -137,7 +134,7 @@ document.getElementById('upload').addEventListener('click', async function () {
     if (leftovers > 0) { message += ` ${leftovers} existing questions were not in the upload and were left alone.`; }
     showResult('alert-success', message);
   } catch (error) {
-    showResult('alert-danger', `The upload failed:\n${error.message}`);
+    showResult('alert-danger', `The upload failed: ${error.message}`);
   } finally {
     fields.disabled = false;
   }
