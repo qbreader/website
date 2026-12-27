@@ -49,6 +49,9 @@ router.get('/', async (req, res) => {
       case 'Invalid search type specified.':
         res.status(400).send('Invalid search type specified.');
         return;
+      case 'Query timed out.':
+        res.status(400).send('Query timed out. Try a simpler search or add more filters.');
+        return;
       default:
         console.log(error);
         res.sendStatus(500);

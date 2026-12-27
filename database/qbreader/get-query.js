@@ -1,9 +1,14 @@
+import anchorLookaheads from './anchor-lookaheads.js';
 import { bonuses, tossups } from './collections.js';
 import { OKCYAN, ENDC, OKGREEN } from '../../server/bcolors.js';
 import { escapeRegExp, unformatString } from '../../shared/string-utils.js';
 import { DEFAULT_QUERY_RETURN_LENGTH, MAX_QUERY_RETURN_LENGTH } from '../../shared/constants.js';
 // eslint-disable-next-line no-unused-vars
 import * as types from '../../types.js';
+
+// below Heroku's 30 second request timeout
+const QUERY_TIMEOUT_MS = 25000;
+const MAX_TIME_MS_EXPIRED_CODE = 50;
 
 function getQuerySummary (options) {
   const { queryString, difficulties, maxReturnLength, questionType, randomize, regex, searchType, setName } = options;
@@ -71,6 +76,8 @@ function validateOptions ({
 
   if (ignoreWordOrder) {
     words = queryString.split(' ').filter(word => word !== '');
+  } else if (regex && searchType !== 'exactAnswer') {
+    words = [anchorLookaheads(queryString)];
   } else {
     words = [queryString];
   }
@@ -184,12 +191,13 @@ async function getTossupQuery (options) {
 
   try {
     const [questionArray, count] = await Promise.all([
-      tossups.aggregate(aggregation).skip((tossupPagination - 1) * maxReturnLength).limit(maxReturnLength).toArray(),
-      tossups.countDocuments(query)
+      tossups.aggregate(aggregation, { maxTimeMS: QUERY_TIMEOUT_MS }).skip((tossupPagination - 1) * maxReturnLength).limit(maxReturnLength).toArray(),
+      tossups.countDocuments(query, { maxTimeMS: QUERY_TIMEOUT_MS })
     ]);
     return { count, questionArray };
-  } catch (MongoServerError) {
-    console.log(MongoServerError);
+  } catch (error) {
+    if (error.code === MAX_TIME_MS_EXPIRED_CODE) { throw new Error('Query timed out.'); }
+    console.log(error);
     return { count: 0, questionArray: [] };
   }
 }
@@ -229,12 +237,13 @@ async function getBonusQuery (options) {
 
   try {
     const [questionArray, count] = await Promise.all([
-      bonuses.aggregate(aggregation).skip((bonusPagination - 1) * maxReturnLength).limit(maxReturnLength).toArray(),
-      bonuses.countDocuments(query)
+      bonuses.aggregate(aggregation, { maxTimeMS: QUERY_TIMEOUT_MS }).skip((bonusPagination - 1) * maxReturnLength).limit(maxReturnLength).toArray(),
+      bonuses.countDocuments(query, { maxTimeMS: QUERY_TIMEOUT_MS })
     ]);
     return { count, questionArray };
-  } catch (MongoServerError) {
-    console.log(MongoServerError);
+  } catch (error) {
+    if (error.code === MAX_TIME_MS_EXPIRED_CODE) { throw new Error('Query timed out.'); }
+    console.log(error);
     return { count: 0, questionArray: [] };
   }
 }
