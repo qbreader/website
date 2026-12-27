@@ -37,7 +37,15 @@ router.use(requireUser);
 
 router.use(async (req, res, next) => {
   const { userId } = res.locals;
-  const packetName = req.query.packetName ?? req.body?.packetName;
+  const queryPacketName = req.query.packetName;
+  const bodyPacketName = req.method === 'GET' ? undefined : req.body?.packetName;
+  const packetName = queryPacketName ?? bodyPacketName;
+
+  // routes read either source, so what is checked here must be what they read
+  const conflicting = queryPacketName !== undefined && bodyPacketName !== undefined && queryPacketName !== bodyPacketName;
+  if (conflicting || (packetName !== undefined && typeof packetName !== 'string')) {
+    return res.sendStatus(400);
+  }
 
   if (packetName === undefined && !PACKETLESS_PATHS.includes(req.path)) {
     return res.sendStatus(400);
