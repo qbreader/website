@@ -17,7 +17,7 @@ router.post('/', async (req, res) => {
 
   const { email, username: newUsername } = validate(req.body, {
     email: rules.string(),
-    username: rules.string()
+    username: rules.string({ trim: false })
   });
   if (!newUsername) { return res.sendStatus(400); }
 
