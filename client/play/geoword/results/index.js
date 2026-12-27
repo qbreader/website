@@ -104,7 +104,7 @@ function getPromptString (buzz) {
 
   let string = '(prompted on: ';
   for (const answer of buzz.prompts) {
-    string += answer + ', ';
+    string += escapeHTML(answer) + ', ';
   }
   string = string.slice(0, -2);
   string = string + ')';
