@@ -24,7 +24,7 @@ router.post('/', async (req, res) => {
   // log out user
   req.session = null;
 
-  if (await updateUser(userId, { email, username: newUsername })) {
+  if (await updateUser(userId, { ...(email && { email }), username: newUsername })) {
     res.sendStatus(200);
   } else {
     res.sendStatus(500);
