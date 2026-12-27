@@ -1,4 +1,5 @@
 import { sets } from '../collections.js';
+import parseSetYear from '../../../shared/parse-set-year.js';
 
 /**
  * @param {object} params
@@ -7,5 +8,5 @@ import { sets } from '../collections.js';
  * @param {boolean} params.standard
  */
 export default async function createSet ({ difficulty, setName, standard }) {
-  await sets.insertOne({ name: setName, year: parseInt(setName.slice(0, 4)), difficulty, standard });
+  await sets.insertOne({ name: setName, year: parseSetYear(setName), difficulty, standard });
 }

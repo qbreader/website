@@ -37,7 +37,8 @@ app.use(httpsEnforcement);
 app.set('query parser', 'simple');
 
 app.use('/api/webhook', express.raw({ type: '*/*' }), webhookRouter);
-app.use(express.json());
+app.use('/api/admin/question-management/upload-set', express.json({ limit: '10mb' }));
+app.use(express.json({ limit: '100kb' }));
 
 app.use(cookieSession({
   name: 'session',
