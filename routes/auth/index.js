@@ -12,7 +12,6 @@ import signupRouter from './signup.js';
 import starsRouter from './stars/index.js';
 import userStatsRouter from './user-stats/index.js';
 import verifyEmailRouter from './verify-email.js';
-import verifyResetPasswordRouter from './verify-reset-password.js';
 
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
@@ -39,6 +38,5 @@ router.use('/stars', starsRouter);
 router.use('/question-stats', questionStatsRouter);
 router.use('/user-stats', userStatsRouter);
 router.use('/verify-email', verifyEmailRouter);
-router.use('/verify-reset-password', verifyResetPasswordRouter);
 
 export default router;

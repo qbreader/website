@@ -1,5 +1,9 @@
 import account from '../scripts/accounts.js';
 
+const token = new URLSearchParams(window.location.hash.slice(1)).get('token');
+// keeps the token out of the address bar and browser history
+window.history.replaceState(null, '', window.location.pathname);
+
 account.deleteUsername();
 
 const form = document.getElementById('forgot-password-form');
@@ -23,7 +27,7 @@ form.addEventListener('submit', (event) => {
   fetch('/auth/reset-password', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ password })
+    body: JSON.stringify({ password, token })
   }).then(response => {
     if (response.status === 401) {
       window.alert('Unable to reset password. Try requesting a new password reset email.');

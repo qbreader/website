@@ -6,10 +6,12 @@ import { Router } from 'express';
 const router = Router();
 
 router.post('/', async (req, res) => {
-  const userId = await checkResetToken(req.session.resetToken);
+  const { password, token } = validate(req.body, {
+    password: rules.string({ trim: false }),
+    token: rules.string()
+  });
+  const userId = await checkResetToken(token);
   if (!userId) { return res.sendStatus(401); }
-
-  const { password } = validate(req.body, { password: rules.string({ trim: false }) });
   if (!password) { return res.sendStatus(400); }
 
   await updatePassword(userId, password);

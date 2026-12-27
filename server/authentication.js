@@ -28,7 +28,6 @@ const secret = process.env.SECRET ? process.env.SECRET : 'secret';
  * @type {{String: Number}}
  */
 const activeVerifyEmailTokens = {};
-const activeResetPasswordTokens = {};
 
 /**
  * Check whether or not the given password is valid for the user.
@@ -89,7 +88,7 @@ async function getResetTokenKey (userId) {
  * @param {ObjectId} userId
  * @returns {Promise<String>} A token that allows resetting the user's password for 15 minutes.
  */
-export async function generateResetToken (userId) {
+async function generateResetToken (userId) {
   return sign({ userId: String(userId) }, await getResetTokenKey(userId), { expiresIn: '15m' });
 }
 
@@ -137,15 +136,14 @@ export async function sendResetPasswordEmail (username) {
     return false;
   }
 
-  const timestamp = Date.now();
-  const token = sign({ user_id: userId, timestamp }, secret);
-  const url = `${baseURL}/auth/verify-reset-password?user_id=${userId}&token=${token}`;
+  // the token follows `#` so that it is never sent to the server in the page request
+  const url = `${baseURL}/user/reset-password#token=${await generateResetToken(userId)}`;
 
   const info = await sendEmail({
     to: email,
     subject: 'QBReader: Reset your password',
-    text: `Click this link to reset your password: ${url} This link will expire in 15 minutes. Only the most recent link will work. If you did not request this email, please ignore it. Do not reply to this email; this inbox is unmonitored.`,
-    html: `<p>Click this link to reset your password: <a href="${url}">${url}</a></p> <p>This link will expire in 15 minutes. Only the most recent link will work. If you did not request this email, please ignore it.</p> <i>Do not reply to this email; this inbox is unmonitored.</i>`
+    text: `Click this link to reset your password: ${url} This link will expire in 15 minutes. If you did not request this email, please ignore it. Do not reply to this email; this inbox is unmonitored.`,
+    html: `<p>Click this link to reset your password: <a href="${url}">${url}</a></p> <p>This link will expire in 15 minutes. If you did not request this email, please ignore it.</p> <i>Do not reply to this email; this inbox is unmonitored.</i>`
   });
 
   if (!info) {
@@ -153,7 +151,6 @@ export async function sendResetPasswordEmail (username) {
   }
 
   // console.log(`Email sent: ${info.response}`);
-  activeResetPasswordTokens[userId] = timestamp;
   return true;
 }
 
@@ -246,36 +243,6 @@ export function verifyEmailLink (userId, token) {
     try { userId = new ObjectId(userId); } catch (e) { return false; }
 
     verifyEmail(userId);
-    return true;
-  });
-}
-
-export function verifyResetPasswordLink (userId, token) {
-  const expirationTime = 1000 * 60 * 15; // 15 minutes
-  return verify(token, secret, (err, decoded) => {
-    if (err) {
-      return false;
-    }
-
-    const timestamp = parseInt(decoded.timestamp);
-    if (isNaN(timestamp)) {
-      return false;
-    }
-
-    if (decoded.user_id !== userId) {
-      return false;
-    }
-
-    if (activeResetPasswordTokens[userId] !== timestamp) {
-      return false;
-    }
-
-    delete activeResetPasswordTokens[userId];
-
-    if (Date.now() - timestamp > expirationTime) {
-      return false;
-    }
-
     return true;
   });
 }
