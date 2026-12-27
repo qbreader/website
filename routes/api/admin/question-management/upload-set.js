@@ -29,7 +29,7 @@ router.post('/', async (req, res) => {
   if (!setName || packets.length === 0) { return res.status(400).send('A set name and packets are required.'); }
 
   const errors = packets.flatMap(packet => packet.errors);
-  if (errors.length > 0) { return res.status(400).send(errors.join('\n')); }
+  if (errors.length > 0) { return res.status(400).send(errors.join('; ')); }
 
   if (!await getSetId(setName)) {
     if (parseSetYear(setName) === null) { return res.status(400).send('The set name must start with a year, e.g. "2024 ACF Fall".'); }

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>QBReader - Admin - Question Management - Upload Set</title>
+    <!--#include virtual="/ssi/head.html" -->
+</head>
+
+<body>
+    <!--#include virtual="/ssi/nav.html" -->
+
+    <div class="container-xl mt-3 mb-5 pb-5">
+        <div class="d-flex justify-content-end">
+            <a href="/admin/">Back to admin page</a>
+        </div>
+        <form id="form">
+            <fieldset id="fields">
+                <div class="mb-3">
+                    <label for="set-name" class="form-label">Set Name</label>
+                    <input type="text" class="form-control" id="set-name" list="set-list" required />
+                    <datalist id="set-list"></datalist>
+                </div>
+                <div class="d-none" id="new-set">
+                    <div class="mb-3">
+                        <label for="difficulty" class="form-label">Difficulty of the new set</label>
+                        <select class="form-select" id="difficulty"></select>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="standard" checked>
+                        <label class="form-check-label" for="standard">Standard set</label>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="packet-files" class="form-label">A zip of packet JSON files, or the JSON files themselves</label>
+                    <input type="file" class="form-control" id="packet-files" accept=".json,.zip" multiple required />
+                    <div class="form-text">Each file is one packet, named after the file and numbered in filename order.</div>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="preserve-category">
+                    <label class="form-check-label" for="preserve-category">Keep the categories of questions that already exist</label>
+                </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="zero-index-questions">
+                    <label class="form-check-label" for="zero-index-questions">Question numbering starts at 0</label>
+                </div>
+                <button class="btn btn-primary" type="submit">Preview</button>
+                <button class="btn btn-danger d-none" id="upload" type="button">Upload</button>
+            </fieldset>
+        </form>
+        <div id="result"></div>
+        <table class="table d-none" id="packets">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Packet Name</th>
+                    <th>Tossups</th>
+                    <th>Bonuses</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <script type="module" src="./index.js"></script>
+</body>
+
+</html>
