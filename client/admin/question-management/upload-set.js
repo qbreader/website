@@ -1,5 +1,3 @@
-/* globals Option */
-
 import getSetList from '../../scripts/api/get-set-list.js';
 import { DIFFICULTIES } from '../../../shared/constants.js';
 import parseSetYear from '../../../shared/parse-set-year.js';
@@ -71,8 +69,8 @@ function resetPreview () {
   }
 }
 
-document.getElementById('set-list').replaceChildren(...SET_LIST.map(setName => new Option(setName)));
-document.getElementById('difficulty').replaceChildren(...DIFFICULTIES.map(difficulty => new Option(difficulty)));
+document.getElementById('set-list').innerHTML = SET_LIST.map(setName => `<option>${setName}</option>`).join('');
+document.getElementById('difficulty').innerHTML = DIFFICULTIES.map(difficulty => `<option>${difficulty}</option>`).join('');
 
 document.getElementById('form').addEventListener('input', resetPreview);
 
