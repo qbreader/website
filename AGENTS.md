@@ -20,7 +20,7 @@ These are the principles this codebase is built on. Work within them rather than
 
 1. **Boring, dependency-light JavaScript.** This is a plain ES-modules Node.js + vanilla-browser-JS project. There is no TypeScript, no framework on the server beyond Express, and React is used only on a handful of complex pages. Do not introduce new frameworks, build steps, or dependencies when the existing tools can do the job. A new npm package needs a strong justification.
 
-2. **Types are documentation, enforced by discipline.** Types live in JSDoc comments (see `types.js` for the core `Tossup`/`Bonus`/`Packet`/`Set` typedefs). Keep JSDoc accurate on any function you touch. Do not add TypeScript.
+2. **Types are documentation, enforced by discipline.** Types live in JSDoc comments (see `types.js` for the core `Tossup`/`Bonus`/`Packet`/`Set` typedefs). Keep existing JSDoc accurate on any function you touch (see Comments under Code Conventions before adding more). Do not add TypeScript.
 
 3. **Validate at the boundary, trust inside.** Every HTTP query parameter is validated/coerced in `routes/` using `validate` and `rules` from `routes/validators/schema.js`. Functions in `database/` **assume their arguments are already type-correct** (though they may be logically wrong, e.g. a set name that doesn't exist). Never put type validation in `database/`; never skip it in `routes/`.
 
@@ -141,7 +141,18 @@ Runtime testing (running the server, loading pages, driving a browser) is option
 - **Styling**: prefer native Bootstrap 5 components and utility classes (`d-none d-md-block`, `flex-shrink-0`, `text-body-secondary`, `table-active`) over custom CSS. Before adding a rule to `scss/`, check that no Bootstrap class or existing rule (including inherited ones) already does it. For responsive behavior, use Bootstrap's breakpoints rather than custom media or container queries. If custom CSS is still needed, use Bootstrap's variables and mixins, and add a comment saying why a class wasn't enough.
 - **Routes**: validate every argument the route reads (not just the most relevant one, e.g. `packetName` as well as the value being set) with one `validate(req.query, { ... })` call using `rules` from `routes/validators/schema.js`, e.g. `rules.int({ defaultValue, lowerBound, upperBound })`, `rules.boolean()` or `rules.enum.questionType`. It returns a new object and leaves `req.query` alone. Don't call the per-field validators (`validateInt`, …) directly or hand-parse a query param, and add a separate parameter instead of overloading a value (`allTime=true`, not `year=all`). Validators coerce, clamp, and default rather than reject where sensible. Return proper status codes: 400 for invalid input, 404 for not found, JSON bodies for data.
 - **Responses**: `return` whenever you send a response in Express code (`return res.sendStatus(404);`, `return res.json(data);`), so that nothing runs after the response is sent and a later `res.send` cannot throw "headers already sent".
-- **Database**: one exported function per file; JSDoc the parameters and return type; get collections from the folder's `collections.js`.
+- **Database**: one exported function per file; always JSDoc the parameters and return type (an exception to the Comments rule below); get collections from the folder's `collections.js`.
+
+### Readability
+
+The maintainer reads every line of a diff they review, so write what a person would write by hand.
+
+- **Comments**: don't add them by default; use clearer names and structure instead. Comment only what is truly non-obvious, in one short line. Don't add JSDoc that restates a name, a signature or a `@returns` anyone can infer. For a complicated shape, define a `@typedef` or give each field its own line.
+- **Plain over dense**: avoid `await (await …)`, multi-line ternaries, `[, value]` destructuring, `Object.entries`/`Object.fromEntries` round trips and clever chains. Name an intermediate value when an expression is hard to read.
+- **Don't over-abstract**: inline a trivial helper, constant or variable that is used once and adds no meaning. A function or file is worth it when it does a separate job, such as keeping logic apart from reads and writes (Philosophy 8) or letting a reviewer skim it. Don't add options, default arguments or callbacks that no caller needs.
+- **Descriptive names**: a name should say what the thing does without a comment, e.g. `getPacketNamesForSetStats`, not `getCountedSetPacketNames`.
+- **No impossible cases**: don't guard against states the data can't be in (every packet has a set) or add error handling nothing needs. This doesn't relax validation in `routes/`.
+- **Match other files**: before writing something, see how the codebase already does that job, including existing helpers such as `escapeHTML`.
 
 ## Boundaries and Cautions
 
@@ -157,5 +168,15 @@ Runtime testing (running the server, loading pages, driving a browser) is option
 1. **Locate by URL.** Given a page or endpoint, the file is where the URL says it is: `/api/query` → `routes/api/query.js`; `/play/tossups` → `client/play/tossups/`.
 2. **Trace the layer boundary.** Route → validator → database function, or client → room message → client handler. Make your change at the correct layer.
 3. **Check `shared/` impact.** If your change touches anything in `shared/`, it affects solo play, multiplayer, and possibly the server simultaneously.
-4. **Keep diffs minimal and idiomatic.** Small files, small functions, house naming. A change that requires reformatting unrelated code is a smell.
-5. **Lint and build, then test as far as the change warrants** (see Verification expectations).
+
+## Answering Questions
+
+A question ("is there a simpler way?", "why is this here?") asks for an answer: give an honest one, including "no, keep it", and change code only if asked. Check the code before claiming what it does. The database has indexes that the code doesn't create, so ask before assuming a constraint is missing.
+
+## Pull Requests
+
+The maintainer reviews the final diff, not the commits.
+
+- One independent change per PR. Don't stack PRs that don't depend on each other.
+- Keep the diff minimal and idiomatic: no unrelated reformatting, moves or renames.
+- For a large change, separate what needs close review from what can be skimmed, either as two stacked PRs (the one to review as the base) or as separate files.
