@@ -1,4 +1,3 @@
-import getUserId from '../../../database/account-info/get-user-id.js';
 import getWrappedStats from '../../../database/account-info/user-stats/get-wrapped-stats.js';
 import { getStatsYear, getStatsYearRange, isWrappedSeason } from '../../../shared/stats-time.js';
 import validate, { rules } from '../../validators/schema.js';
@@ -16,7 +15,7 @@ router.get('/', async (req, res) => {
     year: rules.int({ defaultValue: currentYear, lowerBound: 2000, upperBound: currentYear })
   });
 
-  const userId = await getUserId(req.session.username);
+  const { userId } = res.locals;
   const dateRange = allTime ? { startDate: null, endDate: null } : getStatsYearRange(year);
   const stats = await getWrappedStats(userId, dateRange);
 

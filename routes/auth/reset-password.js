@@ -1,4 +1,3 @@
-import getUsername from '../../database/account-info/get-username.js';
 import { updatePassword } from '../../server/authentication.js';
 import validate, { rules } from '../validators/schema.js';
 
@@ -18,12 +17,9 @@ router.post('/', async (req, res) => {
   const { password } = validate(req.body, { password: rules.string({ trim: false }) });
   if (!password) { return res.sendStatus(400); }
 
-  const username = await getUsername(userId);
-  await updatePassword(username, password);
+  await updatePassword(userId, password);
   req.session = null;
   res.redirect(200, '/user/login');
-
-  // console.log(`/api/auth: RESET-PASSWORD: User ${username} successfully reset their password.`);
 });
 
 export default router;

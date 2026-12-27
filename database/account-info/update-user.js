@@ -4,16 +4,18 @@ import getUserId from './get-user-id.js';
 
 /**
  *
- * @param {string} username
+ * @param {ObjectId} userId
  * @param {Object} values -
  * @returns {Promise<boolean>}
  */
-async function updateUser (username, values) {
-  const user = await users.findOne({ username });
+async function updateUser (userId, values) {
+  const user = await users.findOne({ _id: userId });
 
   if (!user) {
     return false;
   }
+
+  const oldUsername = user.username;
 
   if (values.email && values.email !== user.email) {
     values.verifiedEmail = false;
@@ -25,7 +27,7 @@ async function updateUser (username, values) {
     }
   }
 
-  if (values.username && values.username !== username) {
+  if (values.username && values.username !== oldUsername) {
     if (await getUserId(values.username)) {
       return false;
     }
@@ -36,10 +38,10 @@ async function updateUser (username, values) {
 
     usernameToId.set(values.username, user._id);
     idToUsername.set(String(user._id), values.username);
-    usernameToId.delete(username);
+    usernameToId.delete(oldUsername);
   }
 
-  await users.updateOne({ username }, { $set: user });
+  await users.updateOne({ _id: userId }, { $set: user });
   return true;
 }
 

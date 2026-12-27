@@ -2,12 +2,12 @@ import { users } from './collections.js';
 
 /**
  *
- * @param {string} username
+ * @param {ObjectId} userId
  * @param {string} field
  * @returns {Promise<any | null>}
  */
-async function getUserField (username, field) {
-  const user = await users.findOne({ username });
+async function getUserField (userId, field) {
+  const user = await users.findOne({ _id: userId });
   return user ? user[field] : null;
 }
 

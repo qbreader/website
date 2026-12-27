@@ -6,13 +6,14 @@ const router = Router();
 
 router.get('/', async (req, res) => {
   const { username, token } = req.session;
-  if (!checkToken(username, token)) {
+  const userId = checkToken(username, token);
+  if (!userId) {
     delete req.session;
     res.sendStatus(401);
     return;
   }
 
-  if (await sendVerificationEmail(username)) {
+  if (await sendVerificationEmail(userId)) {
     res.sendStatus(200);
   } else {
     res.sendStatus(500);
