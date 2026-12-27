@@ -33,6 +33,50 @@ function resetPreview () {
   document.getElementById('upload').classList.add('d-none');
 }
 
+/**
+ * Shows what uploading the form would do, without writing anything.
+ * @returns {Promise<object>} the request body for `uploadSet`
+ */
+async function previewSet () {
+  const setName = document.getElementById('set-name').value.trim();
+  const packets = await readPackets(document.getElementById('packet-files').files);
+  if (packets.length === 0) { throw new Error('No JSON files found.'); }
+
+  const set = {
+    difficulty: parseInt(document.getElementById('difficulty').value),
+    packets,
+    preserveCategory: document.getElementById('preserve-category').checked,
+    setName,
+    standard: document.getElementById('standard').checked,
+    zeroIndexQuestions: document.getElementById('zero-index-questions').checked
+  };
+  showPackets(packets);
+
+  const numPackets = await api.getNumPackets(setName);
+  if (numPackets > 0) {
+    showResult('alert-warning', `${setName} already has ${numPackets} packets. Uploading overwrites questions with the same packet and question numbers.`);
+  } else {
+    showResult('alert-warning', `${setName} is a new set and will be created.`);
+  }
+  document.getElementById('upload').classList.remove('d-none');
+  return set;
+}
+
+async function uploadSet (set) {
+  const response = await fetch('/api/admin/question-management/upload-set', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(set)
+  });
+  if (!response.ok) { throw new Error(await response.text()); }
+
+  const { bonusesNotInUpload, tossupsNotInUpload } = await response.json();
+  const leftovers = bonusesNotInUpload + tossupsNotInUpload;
+  let message = `Uploaded ${set.packets.length} packets to ${set.setName}.`;
+  if (leftovers > 0) { message += ` ${leftovers} existing questions were not in the upload and were left alone.`; }
+  showResult('alert-success', message);
+}
+
 document.getElementById('set-list').innerHTML = SET_LIST.map(setName => `<option>${setName}</option>`).join('');
 document.getElementById('difficulty').innerHTML = DIFFICULTIES.map(difficulty => `<option>${difficulty}</option>`).join('');
 
@@ -51,27 +95,7 @@ document.getElementById('form').addEventListener('submit', async (event) => {
   const fields = document.getElementById('fields');
   fields.disabled = true;
   try {
-    const setName = document.getElementById('set-name').value.trim();
-    const packets = await readPackets(document.getElementById('packet-files').files);
-    if (packets.length === 0) { throw new Error('No JSON files found.'); }
-
-    preview = {
-      difficulty: parseInt(document.getElementById('difficulty').value),
-      packets,
-      preserveCategory: document.getElementById('preserve-category').checked,
-      setName,
-      standard: document.getElementById('standard').checked,
-      zeroIndexQuestions: document.getElementById('zero-index-questions').checked
-    };
-    showPackets(packets);
-
-    const numPackets = await api.getNumPackets(setName);
-    if (numPackets > 0) {
-      showResult('alert-warning', `${setName} already has ${numPackets} packets. Uploading overwrites questions with the same packet and question numbers.`);
-    } else {
-      showResult('alert-warning', `${setName} is a new set and will be created.`);
-    }
-    document.getElementById('upload').classList.remove('d-none');
+    preview = await previewSet();
   } catch (error) {
     showResult('alert-danger', error.message);
   } finally {
@@ -85,18 +109,7 @@ document.getElementById('upload').addEventListener('click', async function () {
   this.classList.add('d-none');
   showResult('alert-info', 'Uploading...');
   try {
-    const response = await fetch('/api/admin/question-management/upload-set', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(preview)
-    });
-    if (!response.ok) { throw new Error(await response.text()); }
-
-    const { bonusesNotInUpload, tossupsNotInUpload } = await response.json();
-    const leftovers = bonusesNotInUpload + tossupsNotInUpload;
-    let message = `Uploaded ${preview.packets.length} packets to ${preview.setName}.`;
-    if (leftovers > 0) { message += ` ${leftovers} existing questions were not in the upload and were left alone.`; }
-    showResult('alert-success', message);
+    await uploadSet(preview);
   } catch (error) {
     showResult('alert-danger', `The upload failed: ${error.message}`);
   } finally {
