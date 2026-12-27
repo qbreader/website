@@ -7,7 +7,7 @@ const PAGE_SIZE = 20;
 const tossups = await star.getStarredTossups();
 const tossupList = document.getElementById('tossup-list');
 const paginationContainer = document.getElementById('tossup-pagination');
-document.getElementById('starred-number').innerText = tossups.length;
+document.getElementById('starred-number').textContent = tossups.length;
 
 const totalPages = Math.max(1, Math.ceil(tossups.length / PAGE_SIZE));
 

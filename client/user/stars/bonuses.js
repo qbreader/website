@@ -8,7 +8,7 @@ const PAGE_SIZE = 20;
 const bonuses = await star.getStarredBonuses();
 const bonusList = document.getElementById('bonus-list');
 const paginationContainer = document.getElementById('bonus-pagination');
-document.getElementById('starred-number').innerText = bonuses.length;
+document.getElementById('starred-number').textContent = bonuses.length;
 
 const totalPages = Math.max(1, Math.ceil(bonuses.length / PAGE_SIZE));
 

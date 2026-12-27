@@ -28,7 +28,8 @@ document.getElementById('site-config-form').addEventListener('submit', function 
 
 fetch(`/api/admin/site-config/${CONFIG_ID}`).then(async response => {
   if (!response.ok) { throw new Error(); }
-  markdownInput.value = (await response.json()).markdown;
+  const { markdown } = await response.json();
+  markdownInput.value = markdown;
 }).catch(() => {
   window.alert('Failed to load the current text.');
 });

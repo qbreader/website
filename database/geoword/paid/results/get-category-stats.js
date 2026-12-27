@@ -68,7 +68,8 @@ function getAggregation ({ division, includeInactive, packetNames }) {
  * @returns {Promise<Object<string, Object[]>>} division name -> each category's leaderboard
  */
 async function getCategoryLeaderboard ({ packetNames, includeInactive = false }) {
-  const divisions = [...new Set((await Promise.all(packetNames.map(getDivisions))).flat().filter(Boolean))];
+  const packetDivisions = await Promise.all(packetNames.map(getDivisions));
+  const divisions = [...new Set(packetDivisions.flat().filter(Boolean))];
   if (divisions.length === 0) {
     return {};
   }

@@ -10,7 +10,7 @@ import { removeParentheses } from '../../../shared/string-utils.js';
  * @param {boolean} [params.starred] - Whether the tossup is starred. If not provided, this function will query the server.
  */
 export default async function addTossupGameCard ({ roomHistoryId = 'room-history', starred, tossup }) {
-  if (!tossup || Object.keys(tossup).length === 0) return;
+  if (!tossup || Object.keys(tossup).length === 0) { return; }
 
   const { markedQuestion, answer, category, subcategory, alternate_subcategory: alternateSubcategory, set, packet, number, _id } = tossup;
   const now = new Date();

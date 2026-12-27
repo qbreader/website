@@ -192,7 +192,8 @@ async function confirm (question) {
  * @returns {Promise<Array<{ questionNumber: number, filename: string }>>} sorted by question number
  */
 async function findAudioFiles (folderPath) {
-  const filenames = (await readdir(folderPath))
+  const allFilenames = await readdir(folderPath);
+  const filenames = allFilenames
     .filter(filename => filename.toLowerCase().endsWith('.mp3'))
     .filter(filename => filename.toLowerCase() !== SAMPLE_FILENAME);
   const files = [];
@@ -246,7 +247,8 @@ async function upsertUsers (accounts) {
       },
       { upsert: true }
     );
-    userIds[username] = (await users.findOne({ username }, { projection: { _id: 1 } }))._id;
+    const user = await users.findOne({ username }, { projection: { _id: 1 } });
+    userIds[username] = user._id;
   }
 
   return userIds;
@@ -349,7 +351,8 @@ if (argv.sampleOnly) {
   if (!existing) {
     throw new Error(`Packet "${PACKET_NAME}" does not exist.`);
   }
-  const sampleFilename = (await readdir(folderPath)).find(filename => filename.toLowerCase() === SAMPLE_FILENAME);
+  const filenames = await readdir(folderPath);
+  const sampleFilename = filenames.find(filename => filename.toLowerCase() === SAMPLE_FILENAME);
   if (!sampleFilename) {
     throw new Error(`No ${SAMPLE_FILENAME} in ${folderPath}.`);
   }

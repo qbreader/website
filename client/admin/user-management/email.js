@@ -1,7 +1,7 @@
 document.getElementById('verify-email-form').addEventListener('submit', function (event) {
   event.preventDefault();
   const username = document.getElementById('username').value.trim();
-  if (!username) return;
+  if (!username) { return; }
 
   document.getElementById('submit').disabled = true;
   document.getElementById('submit').textContent = 'Verifying...';

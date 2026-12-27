@@ -1,5 +1,5 @@
 export function arrayToRange (array) {
-  if (array.length === 0) return '';
+  if (array.length === 0) { return ''; }
 
   array = [...new Set(array)];
   array = array.sort((a, b) => a - b);

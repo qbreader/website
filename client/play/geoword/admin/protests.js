@@ -124,12 +124,14 @@ function renderQuestion (division, tossup) {
 
 async function fetchProtests () {
   const response = await fetch('/api/geoword/admin/protests?' + new URLSearchParams({ packetName }));
-  allProtests = (await response.json()).protests;
+  const { protests } = await response.json();
+  allProtests = protests;
 }
 
 async function fetchQuestionBuzzes (division, questionNumber) {
   const response = await fetch('/api/geoword/admin/buzzes?' + new URLSearchParams({ packetName, division, questionNumber }));
-  buzzesByQuestion.set(getQuestionKey(division, questionNumber), (await response.json()).buzzes);
+  const { buzzes } = await response.json();
+  buzzesByQuestion.set(getQuestionKey(division, questionNumber), buzzes);
 }
 
 // Reloads a question's data after one of its buzzes changed, then redraws it

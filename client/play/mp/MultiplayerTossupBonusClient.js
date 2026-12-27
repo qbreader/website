@@ -496,7 +496,7 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
     if (this.room.players[newOwner]) {
       this.room.ownerId = newOwner;
       this.logEventConditionally(this.room.players[newOwner].username, 'became the room owner');
-    } else this.logEventConditionally(newOwner, 'became the room owner');
+    } else { this.logEventConditionally(newOwner, 'became the room owner'); }
 
     Object.keys(this.room.players).forEach(playerId => this.renderPlayer(playerId));
 
