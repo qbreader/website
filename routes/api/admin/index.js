@@ -7,7 +7,6 @@ import questionManagementRouter from './question-management/index.js';
 import siteConfigRouter from './site-config.js';
 import updateSubcategoryRouter from './update-subcategory.js';
 import userManagementRouter from './user-management/index.js';
-
 import isAdminById from '../../../database/account-info/is-admin-by-id.js';
 import { checkToken } from '../../../server/authentication.js';
 

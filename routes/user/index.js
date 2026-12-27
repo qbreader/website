@@ -1,6 +1,5 @@
 import getPageSecurely from './get-page-securely.js';
 import wrappedRouter from './wrapped.js';
-
 import { checkToken } from '../../server/authentication.js';
 
 import { Router } from 'express';

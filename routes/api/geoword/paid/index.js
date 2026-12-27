@@ -1,5 +1,4 @@
 import checkPayment from '../../../../database/geoword/check-payment.js';
-
 import requireUser from '../../../require-user.js';
 import playRouter from './play/index.js';
 import resultsRouter from './results/index.js';

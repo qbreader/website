@@ -1,5 +1,4 @@
 import { escapeRegExp } from '../../shared/string-utils.js';
-
 import { users } from './collections.js';
 
 /**

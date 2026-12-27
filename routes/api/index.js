@@ -16,7 +16,6 @@ import randomTossupRouter from './random-tossup.js';
 import reportQuestionRouter from './report-question.js';
 import setListRouter from './set-list.js';
 import tossupRouter from './tossup.js';
-
 import packetBonusesRouter from './deprecated/packet-bonuses.js';
 import packetTossupsRouter from './deprecated/packet-tossups.js';
 

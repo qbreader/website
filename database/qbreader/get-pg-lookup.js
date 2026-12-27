@@ -1,5 +1,4 @@
 import { bonuses, tossups } from './collections.js';
-
 import { escapeRegExp } from '../../shared/string-utils.js';
 
 /**

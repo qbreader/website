@@ -1,5 +1,4 @@
 import { buzzes, packets } from '../collections.js';
-
 import scoreBuzz from '../../../shared/geoword-scoring.js';
 
 /**

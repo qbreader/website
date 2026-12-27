@@ -10,7 +10,6 @@ import tossupIdsRouter from './tossup-ids.js';
 import tossupsRouter from './tossups.js';
 import unstarBonusRouter from './unstar-bonus.js';
 import unstarTossupRouter from './unstar-tossup.js';
-
 import requireUser from '../../require-user.js';
 
 import { Router } from 'express';

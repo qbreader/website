@@ -1,7 +1,6 @@
 import removeRouter from './remove.js';
 import renameRouter from './rename.js';
 import transferRouter from './transfer.js';
-
 import getTeam from '../../../../../database/geoword/get-team.js';
 
 import { Router } from 'express';

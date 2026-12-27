@@ -2,7 +2,6 @@ import MultiplayerTossupBonusClient from './MultiplayerTossupBonusClient.js';
 import { showAlert } from './alert.js';
 import addKeyboardShortcuts from '../common/add-keyboard-shortcuts.js';
 import renderQueryControls from '../common/render-query-controls.jsx';
-
 import CategoryManager from '../../../shared/category-manager.js';
 import { MODE_ENUM, QUESTION_TYPE_ENUM } from '../../../shared/constants.js';
 import getRandomName from '../../../shared/get-random-name.js';

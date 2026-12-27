@@ -1,5 +1,6 @@
 import downloadZip from '../../scripts/download-zip.js';
 import { downloadAsFile } from '../../scripts/download.js';
+
 import Parser from 'https://cdn.jsdelivr.net/npm/qb-packet-parser/dist/main.browser.mjs';
 
 let zipFiles = [];

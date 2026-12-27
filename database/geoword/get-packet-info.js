@@ -1,7 +1,5 @@
 import { packets, sets } from './collections.js';
-
 import getQuestionCount from './get-question-count.js';
-
 import { DEFAULT_SCORING_SCHEME } from '../../shared/geoword-scoring.js';
 
 /**
