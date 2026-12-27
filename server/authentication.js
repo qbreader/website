@@ -55,11 +55,10 @@ export async function checkPassword (userId, password) {
 }
 
 /**
- * @param {String} _username - unused
  * @param {String} token
  * @returns {ObjectId | null} the id of the user the token was issued to, or null if the token is invalid.
  */
-export function checkToken (_username, token, checkEmailVerification = false) {
+export function checkToken (token, checkEmailVerification = false) {
   try {
     const { userId, verifiedEmail } = verify(token, secret);
     if (!userId || (checkEmailVerification && !verifiedEmail)) { return null; }

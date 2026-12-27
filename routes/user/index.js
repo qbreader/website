@@ -8,7 +8,7 @@ const router = Router();
 
 router.get('/login', (req, res, next) => {
   // don't show login page if you're already logged in
-  if (req.session && checkToken(req.session.username, req.session.token)) {
+  if (req.session && checkToken(req.session.token)) {
     return res.redirect('/user/');
   }
   next();

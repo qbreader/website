@@ -114,7 +114,7 @@ export default function handleWssConnection (ws, req) {
       const cookieString = (req?.headers?.cookie ?? 'session=;').split(';').find(token => token.trim().startsWith('session='));
       const cookieBuffer = Buffer.from(cookieString.split('=')[1], 'base64');
       const cookies = JSON.parse(cookieBuffer.toString('utf-8'));
-      valid = checkToken(cookies.username, cookies.token, true);
+      valid = checkToken(cookies.token, true);
     } catch (e) { valid = false; }
 
     if (!valid) {

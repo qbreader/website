@@ -8,8 +8,7 @@ import { Router } from 'express';
 const router = Router();
 
 router.post('/', async (req, res) => {
-  const { username, token } = req.session;
-  const userId = checkToken(username, token);
+  const userId = checkToken(req.session.token);
   if (!userId) {
     delete req.session;
     res.sendStatus(401);
@@ -31,7 +30,6 @@ router.post('/', async (req, res) => {
 
   const expires = Date.now() + COOKIE_MAX_AGE;
   const verifiedEmail = await getUserField(userId, 'verifiedEmail');
-  req.session.username = username;
   req.session.token = generateToken(userId, verifiedEmail);
   req.session.expires = expires;
   res.status(200).send(JSON.stringify({ expires }));

@@ -11,8 +11,7 @@ const router = Router();
 router.use(requireUser);
 
 router.use((req, res, next) => {
-  const { username, token } = req.session;
-  if (!checkToken(username, token, true)) {
+  if (!checkToken(req.session.token, true)) {
     res.sendStatus(403);
     return;
   }

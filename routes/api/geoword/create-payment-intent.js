@@ -9,8 +9,7 @@ const router = Router();
 const stripe = new StripeClass(process.env.STRIPE_SECRET_KEY);
 
 router.post('/', async (req, res) => {
-  const { username, token } = req.session;
-  const userId = checkToken(username, token);
+  const userId = checkToken(req.session.token);
   if (!userId) {
     delete req.session;
     res.sendStatus(401);
