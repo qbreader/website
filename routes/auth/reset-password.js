@@ -1,18 +1,13 @@
-import { updatePassword } from '../../server/authentication.js';
+import { checkResetToken, updatePassword } from '../../server/authentication.js';
 import validate, { rules } from '../validators/schema.js';
 
 import { Router } from 'express';
-import { ObjectId } from 'mongodb';
 
 const router = Router();
 
 router.post('/', async (req, res) => {
-  let { user_id: userId, verifyResetPassword } = req.session;
-  try { userId = new ObjectId(userId); } catch (e) { return res.sendStatus(400); }
-  if (!verifyResetPassword) {
-    res.sendStatus(401);
-    return;
-  }
+  const userId = await checkResetToken(req.session.resetToken);
+  if (!userId) { return res.sendStatus(401); }
 
   const { password } = validate(req.body, { password: rules.string({ trim: false }) });
   if (!password) { return res.sendStatus(400); }

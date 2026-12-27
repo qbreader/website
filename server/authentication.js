@@ -79,6 +79,35 @@ export function generateToken (userId, verifiedEmail = false) {
 }
 
 /**
+ * Signing with the current password hash makes a reset token stop working once the password changes.
+ */
+async function getResetTokenKey (userId) {
+  return secret + await getUserField(userId, 'password');
+}
+
+/**
+ * @param {ObjectId} userId
+ * @returns {Promise<String>} A token that allows resetting the user's password for 15 minutes.
+ */
+export async function generateResetToken (userId) {
+  return sign({ userId: String(userId) }, await getResetTokenKey(userId), { expiresIn: '15m' });
+}
+
+/**
+ * @param {String} token
+ * @returns {Promise<ObjectId | null>} the id of the user whose password may be reset, or null if the token is invalid.
+ */
+export async function checkResetToken (token) {
+  try {
+    const userId = new ObjectId(jsonwebtoken.decode(token).userId);
+    verify(token, await getResetTokenKey(userId));
+    return userId;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Hashes a plaintext password using bcrypt (with a per-hash salt).
  * @param {String} password
  * @returns {Promise<String>} A bcrypt hash (60 chars, starts with `$2`).
