@@ -20,7 +20,7 @@ These are the principles this codebase is built on. Work within them rather than
 
 1. **Boring, dependency-light JavaScript.** This is a plain ES-modules Node.js + vanilla-browser-JS project. There is no TypeScript, no framework on the server beyond Express, and React is used only on a handful of complex pages. Do not introduce new frameworks, build steps, or dependencies when the existing tools can do the job. A new npm package needs a strong justification.
 
-2. **Types are documentation, enforced by discipline.** Types live in JSDoc comments (see `types.js` for the core `Tossup`/`Bonus`/`Packet`/`Set` typedefs). Keep JSDoc accurate on any function you touch. Do not add TypeScript.
+2. **Types are documentation, enforced by discipline.** Types live in JSDoc comments (see `types.js` for the core `Tossup`/`Bonus`/`Packet`/`Set` typedefs). Keep existing JSDoc accurate on any function you touch (see Comments under Code Conventions before adding more). Do not add TypeScript.
 
 3. **Validate at the boundary, trust inside.** Every HTTP query parameter is validated/coerced in `routes/` using `validate` and `rules` from `routes/validators/schema.js`. Functions in `database/` **assume their arguments are already type-correct** (though they may be logically wrong, e.g. a set name that doesn't exist). Never put type validation in `database/`; never skip it in `routes/`.
 
@@ -143,6 +143,17 @@ Runtime testing (running the server, loading pages, driving a browser) is option
 - **Responses**: `return` whenever you send a response in Express code (`return res.sendStatus(404);`, `return res.json(data);`), so that nothing runs after the response is sent and a later `res.send` cannot throw "headers already sent".
 - **Database**: one exported function per file; JSDoc the parameters and return type; get collections from the folder's `collections.js`.
 
+### Readability
+
+The maintainer reads every line of a diff they review, so write what a person would write by hand.
+
+- **Comments**: don't add them by default; use clearer names and structure instead. Comment only what is truly non-obvious, in one short line. Don't add JSDoc that restates a name, a signature or a `@returns` anyone can infer. For a complicated shape, define a `@typedef` or give each field its own line.
+- **Plain over dense**: avoid `await (await …)`, multi-line ternaries, `[, value]` destructuring, `Object.entries`/`Object.fromEntries` round trips and clever chains. Name an intermediate value when an expression is hard to read.
+- **Don't over-abstract**: inline a helper, constant or variable that is used once and adds no meaning, and don't create a file for it. Don't add options, default arguments or callbacks that no caller needs.
+- **Descriptive names**: a name should say what the thing does without a comment, e.g. `getPacketNamesForSetStats`, not `getCountedSetPacketNames`.
+- **No impossible cases**: don't guard against states the data can't be in (every packet has a set) or add error handling nothing needs. This doesn't relax validation in `routes/`.
+- **Reuse first**: before writing a helper or style, look for an existing one (`escapeHTML`, the validators, a Bootstrap class) and for how other files do the same job, and match it.
+
 ## Boundaries and Cautions
 
 - **Don't touch money or auth casually.** `routes/api/webhook.js` (Stripe, uses raw body parsing mounted *before* `express.json()` — order matters), `server/authentication.js`, and `database/geoword/` payment code should only change when the task explicitly requires it.
@@ -159,3 +170,13 @@ Runtime testing (running the server, loading pages, driving a browser) is option
 3. **Check `shared/` impact.** If your change touches anything in `shared/`, it affects solo play, multiplayer, and possibly the server simultaneously.
 4. **Keep diffs minimal and idiomatic.** Small files, small functions, house naming. A change that requires reformatting unrelated code is a smell.
 5. **Lint and build, then test as far as the change warrants** (see Verification expectations).
+
+A question ("is there a simpler way?", "why is this here?") asks for an answer: give an honest one, including "no, keep it", and change code only if asked. Check the code before claiming what it does. The database has indexes that the code doesn't create, so ask before assuming a constraint is missing.
+
+## Pull Requests
+
+The maintainer reviews the final diff, not the commits.
+
+- One independent change per PR. Don't stack PRs that don't depend on each other.
+- Keep the diff small: no unrelated reformatting, moves or renames.
+- For a large change, separate what needs close review from what can be skimmed, either as two stacked PRs (the one to review as the base) or as separate files.
