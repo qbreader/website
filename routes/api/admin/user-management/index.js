@@ -24,7 +24,7 @@ router.put('/verify-email', async (req, res) => {
     return res.status(200).send('Email is already verified');
   }
 
-  const result = await verifyEmail(user._id);
+  const result = await verifyEmail(user._id, user.email);
   if (result.modifiedCount > 0) {
     res.sendStatus(200);
   } else {
