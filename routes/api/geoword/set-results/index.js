@@ -1,3 +1,4 @@
+import getUsername from '../../../../database/account-info/get-username.js';
 import getCategoryLeaderboard from '../../../../database/geoword/paid/results/get-category-stats.js';
 import getBuzzCount from '../../../../database/geoword/get-buzz-count.js';
 import getPacketNamesForSetStats from '../../../../database/geoword/get-packet-names-for-set-stats.js';
@@ -43,7 +44,8 @@ router.use(async (req, res, next) => {
 });
 
 router.get('/category-stats', async (req, res) => {
-  const { packetNames, username } = res.locals;
+  const { packetNames, userId } = res.locals;
+  const username = await getUsername(userId);
   const leaderboards = await getCategoryLeaderboard({ packetNames });
   res.json({ leaderboards, username, packetNames });
 });

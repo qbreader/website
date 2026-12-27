@@ -1,4 +1,3 @@
-import getUserId from '../../../database/account-info/get-user-id.js';
 import getTeamSetNames from '../../../database/geoword/get-team-set-names.js';
 import { checkToken } from '../../../server/authentication.js';
 
@@ -8,11 +7,12 @@ const router = Router();
 
 router.get('/', async (req, res) => {
   const { username, token } = req.session;
-  if (!checkToken(username, token)) {
+  const userId = checkToken(username, token);
+  if (!userId) {
     return res.json({ setNames: [] });
   }
 
-  res.json({ setNames: await getTeamSetNames(await getUserId(username)) });
+  res.json({ setNames: await getTeamSetNames(userId) });
 });
 
 export default router;

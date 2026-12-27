@@ -31,13 +31,13 @@ const activeVerifyEmailTokens = {};
 const activeResetPasswordTokens = {};
 
 /**
- * Check whether or not the given username and password are valid.
- * @param {String} username - username of the user you are trying to retrieve.
+ * Check whether or not the given password is valid for the user.
+ * @param {ObjectId} userId
  * @param {String} password - plaintext password to check.
  * @returns {Promise<Boolean>}
  */
-export async function checkPassword (username, password) {
-  const stored = await getUserField(username, 'password');
+export async function checkPassword (userId, password) {
+  const stored = await getUserField(userId, 'password');
   if (!stored) { return false; }
 
   // bcrypt hashes always start with `$2`; legacy base64 hashes never do.
@@ -47,7 +47,7 @@ export async function checkPassword (username, password) {
 
   // Legacy triple-SHA256 hash: verify, then transparently upgrade to bcrypt.
   if (stored === legacyHashPassword(password)) {
-    await updatePassword(username, password);
+    await updatePassword(userId, password);
     return true;
   }
 
@@ -55,30 +55,28 @@ export async function checkPassword (username, password) {
 }
 
 /**
- * Checks that the token is valid and stores the corrent username.
- * `checkToken` guarantees that the username is in the database if the token is valid.
- * @param {String} username
+ * @param {String} _username - unused
  * @param {String} token
- * @returns {Boolean} True if the token is valid, and false otherwise.
+ * @returns {ObjectId | null} the id of the user the token was issued to, or null if the token is invalid.
  */
-export function checkToken (username, token, checkEmailVerification = false) {
-  return verify(token, secret, (err, decoded) => {
-    if (err) {
-      return false;
-    } else {
-      return (decoded.username === username) && (!checkEmailVerification || decoded.verifiedEmail);
-    }
-  });
+export function checkToken (_username, token, checkEmailVerification = false) {
+  try {
+    const { userId, verifiedEmail } = verify(token, secret);
+    if (!userId || (checkEmailVerification && !verifiedEmail)) { return null; }
+    return new ObjectId(userId);
+  } catch {
+    return null;
+  }
 }
 
 /**
- * Creates a new token for the given username.
+ * Creates a new token for the given user.
  * This token may be used for authentication purposes.
- * @param {String} username
+ * @param {ObjectId} userId
  * @returns A JWT token.
  */
-export function generateToken (username, verifiedEmail = false) {
-  return sign({ username, verifiedEmail }, secret, { expiresIn: '7d' });
+export function generateToken (userId, verifiedEmail = false) {
+  return sign({ userId: String(userId), verifiedEmail }, secret, { expiresIn: '7d' });
 }
 
 /**
@@ -105,8 +103,8 @@ function legacyHashPassword (password) {
 }
 
 export async function sendResetPasswordEmail (username) {
-  const email = await getUserField(username, 'email');
   const userId = await getUserId(username);
+  const email = await getUserField(userId, 'email');
   if (!userId || !email) {
     return false;
   }
@@ -131,10 +129,9 @@ export async function sendResetPasswordEmail (username) {
   return true;
 }
 
-export async function sendVerificationEmail (username) {
-  const email = await getUserField(username, 'email');
-  const userId = await getUserId(username);
-  if (!userId || !email) {
+export async function sendVerificationEmail (userId) {
+  const email = await getUserField(userId, 'email');
+  if (!email) {
     return false;
   }
 
@@ -158,8 +155,8 @@ export async function sendVerificationEmail (username) {
   return true;
 }
 
-export async function updatePassword (username, newPassword) {
-  return await updateUser(username, { password: await saltAndHashPassword(newPassword) });
+export async function updatePassword (userId, newPassword) {
+  return await updateUser(userId, { password: await saltAndHashPassword(newPassword) });
 }
 
 /**

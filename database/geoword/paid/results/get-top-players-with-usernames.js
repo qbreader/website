@@ -6,6 +6,7 @@ import { getPlayerPointsPerGame } from '../../../../server/geoword/play-round-ro
 export default async function getTopPlayersWithUsernames ({ limit, players, teamRecords, viewerId }) {
   const pointsPerGame = getPlayerPointsPerGame(teamRecords);
   const topPlayers = players
+    .filter(player => player._id)
     .map(player => ({
       ...player,
       isYou: Boolean(viewerId) && player._id.equals(viewerId),

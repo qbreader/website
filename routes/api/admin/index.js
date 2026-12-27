@@ -8,7 +8,7 @@ import siteConfigRouter from './site-config.js';
 import updateSubcategoryRouter from './update-subcategory.js';
 import userManagementRouter from './user-management/index.js';
 
-import isAdmin from '../../../database/account-info/is-admin.js';
+import isAdminById from '../../../database/account-info/is-admin-by-id.js';
 import { checkToken } from '../../../server/authentication.js';
 
 import { Router } from 'express';
@@ -17,13 +17,14 @@ const router = Router();
 
 router.use(async (req, res, next) => {
   const { username, token } = req.session;
-  if (!checkToken(username, token)) {
+  const userId = checkToken(username, token);
+  if (!userId) {
     delete req.session;
     res.redirect('/geoword/login');
     return;
   }
 
-  const admin = await isAdmin(username);
+  const admin = await isAdminById(userId);
   if (!admin) {
     res.status(403).redirect('/user/');
     return;

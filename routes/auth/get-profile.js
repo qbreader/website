@@ -1,4 +1,4 @@
-import getUser from '../../database/account-info/get-user.js';
+import getUserById from '../../database/account-info/get-user-by-id.js';
 import { checkToken } from '../../server/authentication.js';
 
 import { Router } from 'express';
@@ -7,13 +7,14 @@ const router = Router();
 
 router.get('/', async (req, res) => {
   const { username, token } = req.session;
-  if (!checkToken(username, token)) {
+  const userId = checkToken(username, token);
+  if (!userId) {
     delete req.session;
     res.sendStatus(401);
     return;
   }
 
-  const user = await getUser(username);
+  const user = await getUserById(userId);
   res.json({ user });
 });
 

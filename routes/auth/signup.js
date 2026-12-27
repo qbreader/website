@@ -36,13 +36,13 @@ router.post('/', async (req, res) => {
   }
 
   const password = await saltAndHashPassword(plaintextPassword);
-  await createUser(username, password, email);
-  sendVerificationEmail(username);
+  const { insertedId: userId } = await createUser(username, password, email);
+  sendVerificationEmail(userId);
 
   // log the user in when they sign up
   const expires = Date.now() + COOKIE_MAX_AGE;
   req.session.username = username;
-  req.session.token = generateToken(username);
+  req.session.token = generateToken(userId);
   req.session.expires = expires;
   // console.log(`/api/auth: SIGNUP: User ${username} successfully signed up.`);
   res.status(200).send(JSON.stringify({ expires }));
