@@ -12,6 +12,10 @@
     "[json]": {
         "editor.formatOnSave": false
     },
+    "editor.codeActionsOnSave": {
+        "source.fixAll.eslint": "explicit"
+    },
+    "standard.enable": false,
     "eslint.validate": [
         "javascript",
         "javascriptreact"
