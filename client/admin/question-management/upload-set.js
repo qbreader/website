@@ -1,5 +1,5 @@
 import readPackets from './read-packets.js';
-import showPackets from './show-packets.js';
+import showPacketPreview from './show-packet-preview.js';
 import { getPreviewMessage, getSuccessMessage } from './upload-set-messages.js';
 import api from '../../scripts/api/index.js';
 import getSetList from '../../scripts/api/get-set-list.js';
@@ -67,7 +67,7 @@ document.getElementById('form').addEventListener('submit', async (event) => {
   try {
     const set = await readForm();
     const numPackets = await api.getNumPackets(set.setName);
-    showPackets(set.packets);
+    showPacketPreview(set.packets);
     showResult('alert-warning', getPreviewMessage({ numPackets, setName: set.setName }));
     document.getElementById('upload').classList.remove('d-none');
     preview = set;

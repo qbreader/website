@@ -1,4 +1,8 @@
-export default function showPackets (packets) {
+/**
+ * Fills and shows the preview table: one row per packet about to be uploaded, with its number, name and question counts.
+ * @param {{ data: object, packetName: string }[]} packets - in upload order
+ */
+export default function showPacketPreview (packets) {
   const table = document.getElementById('packets');
   table.tBodies[0].replaceChildren();
   for (const [index, { data, packetName }] of packets.entries()) {
