@@ -40,9 +40,9 @@ Think carefully about using innerHTML on user input, but it's generally fine to 
 
 # Style Guide
 
-You must use [semistandard](https://github.com/standard/semistandard) to format your javascript code, which you can do by running `npm run lint`.
+Your JavaScript must pass [ESLint](https://eslint.org/) with [neostandard](https://github.com/neostandard/neostandard) and semicolons. Run `npm run lint` to check and auto-fix it.
 Github actions will fail if this requirement is not met.
-You can install [this VS Code extension](https://marketplace.visualstudio.com/items?itemName=standard.vscode-standard) to autoformat your code.
+You can install [the ESLint VS Code extension](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint) to autoformat your code.
 
 - Classes with a lowercase name should consist of all static methods.
   Conversely, one should expect to make instances of classes that begin with a capital letter.

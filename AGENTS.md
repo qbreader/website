@@ -28,7 +28,7 @@ These are the principles this codebase is built on. Work within them rather than
 
 5. **Small files, one job each.** Database functions are one-per-file (`get-tossup.js`, `create-user.js`). Routes mirror the URL structure one-per-file. Follow this granularity; don't create grab-bag utility files.
 
-6. **Match the house style exactly.** Lint (`semistandard`) is a hard CI gate. Beyond lint, follow the naming and ordering conventions below — consistency is valued over personal preference.
+6. **Match the house style exactly.** Lint (ESLint with `neostandard`) is a hard CI gate. Beyond lint, follow the naming and ordering conventions below — consistency is valued over personal preference.
 
 7. **Verify in proportion, and report honestly.** There is no automated test suite. Lint and build every code change; run the app when it's worth the time (see Verification expectations). Say what you did and didn't verify.
 
@@ -102,7 +102,7 @@ Client counterparts live in `client/play/common/` (`Client` → `QuestionClient`
 npm install
 npm run build        # webpack (.jsx → .min.js) + sass (scss → client/style.css)
 npm start            # serve on localhost:3000
-npm run lint         # semistandard --fix (CI gate)
+npm run lint         # eslint --fix (CI runs it without --fix)
 
 npm run webpack -- --watch   # rebuild .jsx on change
 npm run sass -- --watch      # rebuild .scss on change
@@ -129,7 +129,7 @@ Runtime testing (running the server, loading pages, driving a browser) is option
 
 ## Code Conventions
 
-- **Style**: [semistandard](https://github.com/standard/semistandard) — 2-space indent, semicolons, single quotes. CI fails otherwise.
+- **Style**: [neostandard](https://github.com/neostandard/neostandard) with semicolons — 2-space indent, single quotes. See `eslint.config.js`. CI fails otherwise.
 - **Guard statements**: always use braces, and keep a short `if` guard on one line when it fits, e.g. `if (!user) { return; }` — not `if (!user) return;` and not a multi-line block. Use the multi-line form only when the body has multiple statements or the line would be too long.
 - **Modules**: ESM everywhere (`"type": "module"`). Use explicit file extensions in imports (`./foo.js`).
 - **Import grouping**: keep relative imports on consecutive lines and package imports on consecutive lines, with relative imports first and a single blank line between the two groups.

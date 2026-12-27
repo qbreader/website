@@ -386,13 +386,13 @@ function QueryForm () {
       {
         tossupCount > 0
           ? <div className='float-row mb-3'>
-            <span className='text-muted float-start'>Showing {tossups.length} of {tossupCount} results ({queryTime} seconds)</span>&nbsp;
-            <span className='text-muted float-end'>
-              <a className='clickable' role='button' tabIndex={0} onClick={() => window.scrollTo({ top: document.getElementById('bonuses').offsetTop, behavior: 'smooth' })} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); window.scrollTo({ top: document.getElementById('bonuses').offsetTop, behavior: 'smooth' }); } }}>
-                Jump to bonuses
-              </a>
-            </span>
-        </div> // eslint-disable-line
+              <span className='text-muted float-start'>Showing {tossups.length} of {tossupCount} results ({queryTime} seconds)</span>&nbsp;
+              <span className='text-muted float-end'>
+                <a className='clickable' role='button' tabIndex={0} onClick={() => window.scrollTo({ top: document.getElementById('bonuses').offsetTop, behavior: 'smooth' })} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); window.scrollTo({ top: document.getElementById('bonuses').offsetTop, behavior: 'smooth' }); } }}>
+                  Jump to bonuses
+                </a>
+              </span>
+            </div>
           : <div className='text-muted'>No tossups found</div>
       }
       <div>{tossupCards}</div>
@@ -445,18 +445,18 @@ function QueryForm () {
       {
         bonusCount > 0
           ? <div className='float-row mb-3'>
-            <span className='text-muted float-start'>Showing {bonuses.length} of {bonusCount} results ({queryTime} seconds)</span>&nbsp;
-            <span className='text-muted float-end'>
-              <a className='clickable' role='button' tabIndex={0} onClick={() => window.scrollTo({ top: document.getElementById('tossups').offsetTop, behavior: 'smooth' })} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); window.scrollTo({ top: document.getElementById('tossups').offsetTop, behavior: 'smooth' }); } }}>
-                Jump to tossups
-              </a>
-            </span>
-            </div> // eslint-disable-line
+              <span className='text-muted float-start'>Showing {bonuses.length} of {bonusCount} results ({queryTime} seconds)</span>&nbsp;
+              <span className='text-muted float-end'>
+                <a className='clickable' role='button' tabIndex={0} onClick={() => window.scrollTo({ top: document.getElementById('tossups').offsetTop, behavior: 'smooth' })} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); window.scrollTo({ top: document.getElementById('tossups').offsetTop, behavior: 'smooth' }); } }}>
+                  Jump to tossups
+                </a>
+              </span>
+            </div>
           : <div className='text-muted'>No bonuses found</div>
       }
       <div>{bonusCards}</div>
       {
-      bonusPaginationLength > 1 &&
+        bonusPaginationLength > 1 &&
         <nav aria-label='bonus nagivation'>
           <ul className='pagination justify-content-center'>
             <li className='page-item'>

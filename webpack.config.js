@@ -1,3 +1,5 @@
+import path from 'path';
+
 export default {
   mode: 'production',
   experiments: { outputModule: true },
@@ -13,7 +15,7 @@ export default {
   },
   output: {
     filename: '[name].min.js',
-    path: import.meta.dirname + '/client',
+    path: path.join(import.meta.dirname, 'client'),
     module: true // needed since .jsx files import from CDNs
   },
   // below is copied from https://www.npmjs.com/package/babel-loader
