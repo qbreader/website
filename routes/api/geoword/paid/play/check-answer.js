@@ -27,8 +27,6 @@ router.get('/', async (req, res) => {
     const isCorrect = directive === 'accept';
     saved = !!(await recordBuzz({ celerity, division, givenAnswer, isCorrect, packetName, prompts, questionNumber, userId }));
   } catch (error) {
-    // the unique index on buzzes allows one per player per question
-    if (error.code === 11000) { return res.status(409).send('You have already answered this question.'); }
     console.error(error);
   }
 
