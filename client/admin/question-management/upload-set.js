@@ -33,33 +33,19 @@ function resetPreview () {
   document.getElementById('upload').classList.add('d-none');
 }
 
-/**
- * Shows what uploading the form would do, without writing anything.
- * @returns {Promise<object>} the request body for `uploadSet`
- */
-async function previewSet () {
-  const setName = document.getElementById('set-name').value.trim();
+/** @returns {Promise<object>} the request body for `uploadSet` */
+async function readForm () {
   const packets = await readPackets(document.getElementById('packet-files').files);
   if (packets.length === 0) { throw new Error('No JSON files found.'); }
 
-  const set = {
+  return {
     difficulty: parseInt(document.getElementById('difficulty').value),
     packets,
     preserveCategory: document.getElementById('preserve-category').checked,
-    setName,
+    setName: document.getElementById('set-name').value.trim(),
     standard: document.getElementById('standard').checked,
     zeroIndexQuestions: document.getElementById('zero-index-questions').checked
   };
-  showPackets(packets);
-
-  const numPackets = await api.getNumPackets(setName);
-  if (numPackets > 0) {
-    showResult('alert-warning', `${setName} already has ${numPackets} packets. Uploading overwrites questions with the same packet and question numbers.`);
-  } else {
-    showResult('alert-warning', `${setName} is a new set and will be created.`);
-  }
-  document.getElementById('upload').classList.remove('d-none');
-  return set;
 }
 
 async function uploadSet (set) {
@@ -69,12 +55,19 @@ async function uploadSet (set) {
     body: JSON.stringify(set)
   });
   if (!response.ok) { throw new Error(await response.text()); }
+  return await response.json();
+}
 
-  const { bonusesNotInUpload, tossupsNotInUpload } = await response.json();
+function getPreviewMessage ({ numPackets, setName }) {
+  if (numPackets === 0) { return `${setName} is a new set and will be created.`; }
+  return `${setName} already has ${numPackets} packets. Uploading overwrites questions with the same packet and question numbers.`;
+}
+
+function getSuccessMessage ({ bonusesNotInUpload, numPackets, setName, tossupsNotInUpload }) {
+  const message = `Uploaded ${numPackets} packets to ${setName}.`;
   const leftovers = bonusesNotInUpload + tossupsNotInUpload;
-  let message = `Uploaded ${set.packets.length} packets to ${set.setName}.`;
-  if (leftovers > 0) { message += ` ${leftovers} existing questions were not in the upload and were left alone.`; }
-  showResult('alert-success', message);
+  if (leftovers === 0) { return message; }
+  return `${message} ${leftovers} existing questions were not in the upload and were left alone.`;
 }
 
 document.getElementById('set-list').innerHTML = SET_LIST.map(setName => `<option>${setName}</option>`).join('');
@@ -95,7 +88,12 @@ document.getElementById('form').addEventListener('submit', async (event) => {
   const fields = document.getElementById('fields');
   fields.disabled = true;
   try {
-    preview = await previewSet();
+    const set = await readForm();
+    const numPackets = await api.getNumPackets(set.setName);
+    showPackets(set.packets);
+    showResult('alert-warning', getPreviewMessage({ numPackets, setName: set.setName }));
+    document.getElementById('upload').classList.remove('d-none');
+    preview = set;
   } catch (error) {
     showResult('alert-danger', error.message);
   } finally {
@@ -109,7 +107,9 @@ document.getElementById('upload').addEventListener('click', async function () {
   this.classList.add('d-none');
   showResult('alert-info', 'Uploading...');
   try {
-    await uploadSet(preview);
+    const { bonusesNotInUpload, tossupsNotInUpload } = await uploadSet(preview);
+    const { packets, setName } = preview;
+    showResult('alert-success', getSuccessMessage({ bonusesNotInUpload, numPackets: packets.length, setName, tossupsNotInUpload }));
   } catch (error) {
     showResult('alert-danger', `The upload failed: ${error.message}`);
   } finally {
