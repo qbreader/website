@@ -17,7 +17,7 @@ async function updateUser (userId, values) {
 
   const oldUsername = user.username;
 
-  if (values.email && values.email !== user.email) {
+  if (values.email !== undefined && values.email !== user.email) {
     values.verifiedEmail = false;
   }
 
