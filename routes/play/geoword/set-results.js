@@ -4,8 +4,7 @@ import { Router } from 'express';
 const router = Router();
 
 router.use((req, res, next) => {
-  const { username, token } = req.session;
-  if (!checkToken(username, token)) {
+  if (!checkToken(req.session.token)) {
     delete req.session;
     return res.redirect('/play/geoword/login');
   }

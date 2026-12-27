@@ -16,8 +16,7 @@ import { Router } from 'express';
 const router = Router();
 
 router.use(async (req, res, next) => {
-  const { username, token } = req.session;
-  const userId = checkToken(username, token);
+  const userId = checkToken(req.session.token);
   if (!userId) {
     delete req.session;
     res.redirect('/geoword/login');

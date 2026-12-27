@@ -19,7 +19,6 @@ router.post('/', async (req, res) => {
 
   const expires = Date.now() + COOKIE_MAX_AGE;
   const verifiedEmail = await getUserField(userId, 'verifiedEmail');
-  req.session.username = username;
   req.session.token = generateToken(userId, verifiedEmail);
   req.session.expires = expires;
   return res.status(200).send(JSON.stringify({ expires }));

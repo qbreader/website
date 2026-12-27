@@ -7,7 +7,7 @@ const router = Router();
 
 router.get('/', async (req, res, next) => {
   const packetName = req.query.packetName;
-  const userId = checkToken(req.session.username, req.session.token);
+  const userId = checkToken(req.session.token);
   const paid = await checkPayment(packetName, userId);
 
   if (paid) {

@@ -41,7 +41,6 @@ router.post('/', async (req, res) => {
 
   // log the user in when they sign up
   const expires = Date.now() + COOKIE_MAX_AGE;
-  req.session.username = username;
   req.session.token = generateToken(userId);
   req.session.expires = expires;
   // console.log(`/api/auth: SIGNUP: User ${username} successfully signed up.`);

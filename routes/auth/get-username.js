@@ -7,7 +7,7 @@ const router = Router();
 
 router.get('/', async (req, res) => {
   const { token, expires } = req.session;
-  const userId = checkToken(req.session.username, token);
+  const userId = checkToken(token);
   const username = userId && await getUsername(userId);
   if (!username) {
     delete req.session;
