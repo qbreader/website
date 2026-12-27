@@ -12,27 +12,25 @@ export default async function readPackets (files) {
       continue;
     }
 
-    for (const entry of Object.values((await JSZip.loadAsync(file)).files)) {
+    const zip = await JSZip.loadAsync(file);
+    for (const entry of Object.values(zip.files)) {
       const name = entry.name.split('/').pop();
       // names starting with a dot include the metadata files that macOS adds to zips
-      if (
-        entry.dir ||
-        name.startsWith('.') ||
-        !name.endsWith('.json')
-      ) {
-        continue;
-      }
+      if (entry.dir || name.startsWith('.') || !name.endsWith('.json')) { continue; }
       jsonFiles.push({ name, text: await entry.async('string') });
     }
   }
 
-  return jsonFiles
-    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
-    .map(({ name, text }) => {
-      try {
-        return { data: JSON.parse(text), packetName: name.replace(/\.json$/, '') };
-      } catch {
-        throw new Error(`${name} is not valid JSON.`);
-      }
-    });
+  jsonFiles.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+
+  const packets = [];
+  for (const { name, text } of jsonFiles) {
+    const packetName = name.replace(/\.json$/, '');
+    try {
+      packets.push({ data: JSON.parse(text), packetName });
+    } catch {
+      throw new Error(`${name} is not valid JSON.`);
+    }
+  }
+  return packets;
 }

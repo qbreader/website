@@ -1,4 +1,5 @@
 import readPackets from './read-packets.js';
+import api from '../../scripts/api/index.js';
 import getSetList from '../../scripts/api/get-set-list.js';
 import { DIFFICULTIES } from '../../../shared/constants.js';
 import parseSetYear from '../../../shared/parse-set-year.js';
@@ -17,18 +18,19 @@ function showPackets (packets) {
   table.tBodies[0].replaceChildren();
   for (const [index, { data, packetName }] of packets.entries()) {
     const row = table.tBodies[0].insertRow();
-    for (const value of [index + 1, packetName, data?.tossups?.length, data?.bonuses?.length]) {
-      row.insertCell().textContent = value ?? '';
-    }
+    row.insertCell().textContent = index + 1;
+    row.insertCell().textContent = packetName;
+    row.insertCell().textContent = data?.tossups?.length ?? '';
+    row.insertCell().textContent = data?.bonuses?.length ?? '';
   }
   table.classList.remove('d-none');
 }
 
 function resetPreview () {
   preview = null;
-  for (const id of ['upload', 'result', 'packets']) {
-    document.getElementById(id).classList.add('d-none');
-  }
+  document.getElementById('packets').classList.add('d-none');
+  document.getElementById('result').classList.add('d-none');
+  document.getElementById('upload').classList.add('d-none');
 }
 
 document.getElementById('set-list').innerHTML = SET_LIST.map(setName => `<option>${setName}</option>`).join('');
@@ -61,11 +63,14 @@ document.getElementById('form').addEventListener('submit', async (event) => {
       standard: document.getElementById('standard').checked,
       zeroIndexQuestions: document.getElementById('zero-index-questions').checked
     };
-    const { numPackets } = await (await fetch(`/api/num-packets?${new URLSearchParams({ setName })}`)).json();
     showPackets(packets);
-    showResult('alert-warning', SET_LIST.includes(setName)
-      ? `${setName} already has ${numPackets} packets. Uploading overwrites questions with the same packet and question numbers.`
-      : `${setName} is a new set and will be created.`);
+
+    const numPackets = await api.getNumPackets(setName);
+    if (numPackets > 0) {
+      showResult('alert-warning', `${setName} already has ${numPackets} packets. Uploading overwrites questions with the same packet and question numbers.`);
+    } else {
+      showResult('alert-warning', `${setName} is a new set and will be created.`);
+    }
     document.getElementById('upload').classList.remove('d-none');
   } catch (error) {
     showResult('alert-danger', error.message);
@@ -89,7 +94,6 @@ document.getElementById('upload').addEventListener('click', async function () {
 
     const { bonusesNotInUpload, tossupsNotInUpload } = await response.json();
     const leftovers = bonusesNotInUpload + tossupsNotInUpload;
-    if (!SET_LIST.includes(preview.setName)) { SET_LIST.push(preview.setName); }
     let message = `Uploaded ${preview.packets.length} packets to ${preview.setName}.`;
     if (leftovers > 0) { message += ` ${leftovers} existing questions were not in the upload and were left alone.`; }
     showResult('alert-success', message);
