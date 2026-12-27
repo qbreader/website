@@ -1,4 +1,6 @@
 import readPackets from './read-packets.js';
+import showPackets from './show-packets.js';
+import { getPreviewMessage, getSuccessMessage } from './upload-set-messages.js';
 import api from '../../scripts/api/index.js';
 import getSetList from '../../scripts/api/get-set-list.js';
 import { DIFFICULTIES } from '../../../shared/constants.js';
@@ -11,19 +13,6 @@ function showResult (className, text) {
   const result = document.getElementById('result');
   result.className = `alert mt-3 ${className}`;
   result.textContent = text;
-}
-
-function showPackets (packets) {
-  const table = document.getElementById('packets');
-  table.tBodies[0].replaceChildren();
-  for (const [index, { data, packetName }] of packets.entries()) {
-    const row = table.tBodies[0].insertRow();
-    row.insertCell().textContent = index + 1;
-    row.insertCell().textContent = packetName;
-    row.insertCell().textContent = data?.tossups?.length ?? '';
-    row.insertCell().textContent = data?.bonuses?.length ?? '';
-  }
-  table.classList.remove('d-none');
 }
 
 function resetPreview () {
@@ -56,18 +45,6 @@ async function uploadSet (set) {
   });
   if (!response.ok) { throw new Error(await response.text()); }
   return await response.json();
-}
-
-function getPreviewMessage ({ numPackets, setName }) {
-  if (numPackets === 0) { return `${setName} is a new set and will be created.`; }
-  return `${setName} already has ${numPackets} packets. Uploading overwrites questions with the same packet and question numbers.`;
-}
-
-function getSuccessMessage ({ bonusesNotInUpload, numPackets, setName, tossupsNotInUpload }) {
-  const message = `Uploaded ${numPackets} packets to ${setName}.`;
-  const leftovers = bonusesNotInUpload + tossupsNotInUpload;
-  if (leftovers === 0) { return message; }
-  return `${message} ${leftovers} existing questions were not in the upload and were left alone.`;
 }
 
 document.getElementById('set-list').innerHTML = SET_LIST.map(setName => `<option>${setName}</option>`).join('');
