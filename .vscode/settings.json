@@ -13,7 +13,8 @@
         "editor.formatOnSave": false
     },
     "eslint.validate": [
-        "javascript"
+        "javascript",
+        "javascriptreact"
     ],
     "html.format.wrapLineLength": 135,
     // based on https://codeguide.co/#attribute-order

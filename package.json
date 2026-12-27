@@ -5,7 +5,7 @@
     "scripts": {
         "build": "npm run webpack && npm run sass",
         "dev": "npm run build && npm run start",
-        "lint": "npx semistandard --fix",
+        "lint": "eslint --fix .",
         "sass": "sass scss/custom.scss client/style.css --style compressed",
         "start": "node server.js",
         "webpack": "webpack --config webpack.config.js"
@@ -34,17 +34,11 @@
         "@babel/core": "^7.20.2",
         "@babel/preset-react": "^7.18.6",
         "babel-loader": "^10.0.0",
+        "eslint": "^10.17.0",
+        "neostandard": "^0.14.2",
         "sass": "^1.56.2",
-        "semistandard": "^17.0.0",
         "webpack": "^5.100.2",
         "webpack-cli": "^6.0.1",
         "yargs": "^18.0.0"
-    },
-    "semistandard": {
-        "globals": [
-            "bootstrap",
-            "React",
-            "ReactDOM"
-        ]
     }
 }
