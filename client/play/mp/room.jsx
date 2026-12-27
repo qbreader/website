@@ -28,14 +28,17 @@ const room = {
 };
 
 const ROOM_NAME = decodeURIComponent(window.location.pathname.split('/').at(-1));
-const USER_ID = window.localStorage.getItem('USER_ID') || 'unknown';
+const USER_SECRET = window.localStorage.getItem('USER_SECRET') || window.crypto.randomUUID();
+window.localStorage.setItem('USER_SECRET', USER_SECRET);
+// sent as a cookie because URLs end up in server logs
+const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+document.cookie = `userSecret=${USER_SECRET}; Path=/play/mp; Max-Age=31536000; SameSite=Strict${secure}`;
 
 const socket = new window.WebSocket(
   window.location.href.replace('http', 'ws').split('?')[0] + '?' +
     new URLSearchParams({
       ...Object.fromEntries(new URLSearchParams(window.location.search)),
       roomName: ROOM_NAME,
-      userId: USER_ID,
       username: room.username
     }).toString()
 );
@@ -46,7 +49,7 @@ socket.onclose = function (event) {
   if (code !== 3000) { showAlert('Disconnected from server'); }
 };
 
-const client = new MultiplayerTossupBonusClient(room, USER_ID, socket);
+const client = new MultiplayerTossupBonusClient(room, 'unknown', socket);
 socket.onmessage = (message) => client.onmessage(message);
 window.history.pushState({}, '', './' + encodeURIComponent(ROOM_NAME));
 
