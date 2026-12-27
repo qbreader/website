@@ -1,10 +1,10 @@
 import readPackets from './read-packets.js';
 import showPacketPreview from './show-packet-preview.js';
-import { getPreviewMessage, getSuccessMessage } from './upload-set-messages.js';
-import api from '../../scripts/api/index.js';
-import getSetList from '../../scripts/api/get-set-list.js';
-import { DIFFICULTIES } from '../../../shared/constants.js';
-import parseSetYear from '../../../shared/parse-set-year.js';
+import { getPreviewMessage, getSuccessMessage } from './messages.js';
+import api from '../../../scripts/api/index.js';
+import getSetList from '../../../scripts/api/get-set-list.js';
+import { DIFFICULTIES } from '../../../../shared/constants.js';
+import parseSetYear from '../../../../shared/parse-set-year.js';
 
 const SET_LIST = await getSetList();
 let preview = null;
