@@ -46,8 +46,8 @@ const argv = yargs(hideBin(process.argv))
     if (argv._.length > 2) {
       throw new Error('Too many positional arguments. Expected at most: setName and difficulty');
     }
-    if (!argv.setName) throw new Error('Missing required argument: setName');
-    if (argv.difficulty === undefined) throw new Error('Missing required argument: difficulty');
+    if (!argv.setName) { throw new Error('Missing required argument: setName'); }
+    if (argv.difficulty === undefined) { throw new Error('Missing required argument: difficulty'); }
     return true;
   })
   .help()

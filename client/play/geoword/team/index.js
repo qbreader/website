@@ -92,7 +92,8 @@ document.getElementById('form').addEventListener('submit', async event => {
   });
 
   if (response.ok) {
-    showTeam((await response.json()).team);
+    const { team } = await response.json();
+    showTeam(team);
   } else {
     document.getElementById('error').textContent = response.status === 401
       ? 'You must log in first.'
@@ -114,7 +115,8 @@ document.getElementById('join-form').addEventListener('submit', async event => {
   });
 
   if (response.ok) {
-    showTeam((await response.json()).team);
+    const { team } = await response.json();
+    showTeam(team);
   } else {
     document.getElementById('join-error').textContent = response.status === 429
       ? 'Too many attempts. Try again later.'

@@ -19,8 +19,8 @@ document.getElementById('form').addEventListener('submit', (event) => {
 
   const params = new URLSearchParams();
 
-  if (isPrivate) params.set('private', 'true');
-  if (isControlled) params.set('controlled', 'true');
+  if (isPrivate) { params.set('private', 'true'); }
+  if (isControlled) { params.set('controlled', 'true'); }
 
   window.location.href = `./${encodeURIComponent(roomName)}?${params.toString()}`;
 });

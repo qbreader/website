@@ -26,7 +26,7 @@ export default function (req, res, next) {
   // prevent directory traversal attack
   if (!filePath.startsWith(path.resolve('./client'))) { return next(); }
   fs.readFile(filePath, 'utf8', (err, data) => {
-    if (err) return next();
+    if (err) { return next(); }
     data = replaceSSI(data);
     res.send(data);
   });

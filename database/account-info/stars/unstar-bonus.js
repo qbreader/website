@@ -7,7 +7,8 @@ import { bonusStars } from '../collections.js';
  * @returns {Promise<number>} - the number of bonus star documents deleted
  */
 async function unstarBonus (userId, bonusId) {
-  return (await bonusStars.deleteMany({ user_id: userId, bonus_id: bonusId })).deletedCount;
+  const { deletedCount } = await bonusStars.deleteMany({ user_id: userId, bonus_id: bonusId });
+  return deletedCount;
 }
 
 export default unstarBonus;

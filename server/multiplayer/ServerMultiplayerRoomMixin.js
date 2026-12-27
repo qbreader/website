@@ -422,7 +422,7 @@ const ServerMultiplayerRoomMixin = (RoomClass) => class extends RoomClass {
   }
 
   toggleMute ({ userId }, { targetId, targetUsername, muteStatus }) {
-    if (userId !== this.ownerId) return;
+    if (userId !== this.ownerId) { return; }
     this.sendToSocket(userId, { type: MULTIPLAYER_CLIENT_MESSAGE_TYPE.MUTE_PLAYER, targetId, targetUsername, muteStatus });
   }
 

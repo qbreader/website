@@ -14,7 +14,7 @@ class RateLimit {
     const last = Symbol('last'); const count = Symbol('count');
     setInterval(() => ++now, interval);
     return o => {
-      if (o[last] === now) return ++o[count] > limit;
+      if (o[last] === now) { return ++o[count] > limit; }
       o[last] = now;
       o[count] = 1;
     };

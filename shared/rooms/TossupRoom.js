@@ -267,7 +267,7 @@ export const TossupRoomMixin = (QuestionRoomClass) => class extends QuestionRoom
   }
 
   revealTossupAnswer () {
-    if (Object.keys(this.tossup || {}).length === 0) return;
+    if (Object.keys(this.tossup || {}).length === 0) { return; }
     this.tossupProgress = TOSSUP_PROGRESS_ENUM.ANSWER_REVEALED;
     this.tossup.markedQuestion = insertTokensIntoHTML(this.tossup.question, this.tossup.question_sanitized, { ' (#) ': this.buzzpointIndices });
     this.emitMessage({

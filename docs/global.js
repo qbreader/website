@@ -4,7 +4,7 @@
  */
 
 function isTouchDevice () {
-  if ('ontouchstart' in window) return true;
+  if ('ontouchstart' in window) { return true; }
 
   // eslint-disable-next-line no-undef
   return window.DocumentTouch && document instanceof DocumentTouch;
@@ -12,7 +12,7 @@ function isTouchDevice () {
 
 const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
 for (const tooltipTriggerEl of tooltipTriggerList) {
-  if (isTouchDevice()) continue;
+  if (isTouchDevice()) { continue; }
 
   // eslint-disable-next-line no-new
   new bootstrap.Tooltip(tooltipTriggerEl);

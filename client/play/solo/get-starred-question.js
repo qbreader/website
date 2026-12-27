@@ -14,7 +14,8 @@ export async function getStarredQuestion (questionType) {
     const response = await fetch(starredIdsUrl);
     if (!response.ok) { return null; }
     // random shuffle
-    starredIds[questionType] = (await response.json()).sort(() => Math.random() - 0.5);
+    const ids = await response.json();
+    starredIds[questionType] = ids.sort(() => Math.random() - 0.5);
   }
 
   if (starredIds[questionType].length === 0) { return null; }
