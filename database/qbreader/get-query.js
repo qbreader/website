@@ -1,4 +1,3 @@
-import anchorLookaheads from './anchor-lookaheads.js';
 import { bonuses, tossups } from './collections.js';
 import { OKCYAN, ENDC, OKGREEN } from '../../server/bcolors.js';
 import { escapeRegExp, unformatString } from '../../shared/string-utils.js';
@@ -76,8 +75,6 @@ function validateOptions ({
 
   if (ignoreWordOrder) {
     words = queryString.split(' ').filter(word => word !== '');
-  } else if (regex && searchType !== 'exactAnswer') {
-    words = [anchorLookaheads(queryString)];
   } else {
     words = [queryString];
   }

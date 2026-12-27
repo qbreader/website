@@ -41,5 +41,8 @@
         "webpack": "^5.100.2",
         "webpack-cli": "^6.0.1",
         "yargs": "^18.0.0"
+    },
+    "allowScripts": {
+        "@parcel/watcher@2.6.0": true
     }
 }
