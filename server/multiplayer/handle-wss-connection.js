@@ -56,6 +56,11 @@ function createAndReturnRoom (roomName, userId, isPrivate = false, isControlled 
   return tossupBonusRooms.get(roomName);
 }
 
+function getCookie (req, name) {
+  const cookies = req.headers.cookie?.split(';') ?? [];
+  return cookies.find(cookie => cookie.trim().startsWith(`${name}=`))?.split('=')[1];
+}
+
 /**
  * Handle WebSocket connection
  * @param {WebSocket} ws
@@ -75,7 +80,7 @@ export default function handleWssConnection (ws, req) {
   const isPrivate = parsedUrl.searchParams.get('private') === 'true';
   const isControlled = parsedUrl.searchParams.get('controlled') === 'true';
   const roomName = parsedUrl.searchParams.get('roomName');
-  const userSecret = parsedUrl.searchParams.get('userSecret');
+  const userSecret = getCookie(req, 'userSecret');
   let username = parsedUrl.searchParams.get('username') ?? getRandomName();
 
   // other players see userId, so it is derived from a secret that only this player's browser has
@@ -112,8 +117,7 @@ export default function handleWssConnection (ws, req) {
   if (room.settings.loginRequired === true) {
     let valid = true;
     try {
-      const cookieString = (req?.headers?.cookie ?? 'session=;').split(';').find(token => token.trim().startsWith('session='));
-      const cookieBuffer = Buffer.from(cookieString.split('=')[1], 'base64');
+      const cookieBuffer = Buffer.from(getCookie(req, 'session'), 'base64');
       const cookies = JSON.parse(cookieBuffer.toString('utf-8'));
       valid = checkToken(cookies.token, true);
     } catch (e) { valid = false; }
