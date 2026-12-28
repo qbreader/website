@@ -6,7 +6,9 @@ import { Router } from 'express';
 
 const router = Router();
 
-router.get('/', loadPlayerTeams, async (req, res) => {
+router.use(loadPlayerTeams);
+
+router.get('/', async (req, res) => {
   const { teams } = res.locals;
   const { division, packetName } = validate(req.query, {
     division: rules.string(),

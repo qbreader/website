@@ -18,7 +18,10 @@ async function loadPacketSetId (req, res, next) {
   next();
 }
 
-router.get('/', loadPacketSetId, loadNamedTeams, async (req, res) => {
+router.use(loadPacketSetId);
+router.use(loadNamedTeams);
+
+router.get('/', async (req, res) => {
   const { teams } = res.locals;
   const { division, packetName } = validate(req.query, {
     division: rules.string(),

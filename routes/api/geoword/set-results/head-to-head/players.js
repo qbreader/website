@@ -5,7 +5,9 @@ import { Router } from 'express';
 
 const router = Router();
 
-router.get('/', loadPlayerTeams, async (req, res) => {
+router.use(loadPlayerTeams);
+
+router.get('/', async (req, res) => {
   const { packetNames, teams, userId } = res.locals;
 
   // Includes buzzes left out of rankings, such as an admin's

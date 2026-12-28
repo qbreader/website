@@ -5,7 +5,9 @@ import { Router } from 'express';
 
 const router = Router();
 
-router.get('/', loadNamedTeams, async (req, res) => {
+router.use(loadNamedTeams);
+
+router.get('/', async (req, res) => {
   const { packetNames, teams, userId } = res.locals;
 
   const matches = await getSetMatches({ packetNames, teams, viewerId: userId });
