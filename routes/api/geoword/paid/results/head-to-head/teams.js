@@ -1,28 +1,32 @@
 import getPacketSet from '../../../../../../database/geoword/get-packet-set.js';
-import getTeamByName from '../../../../../../database/geoword/get-team-by-name.js';
 import getMatch from '../../../../../../database/geoword/paid/results/get-match.js';
+import loadTeamMatchup from '../../../load-team-matchup.js';
 import validate, { rules } from '../../../../../validators/schema.js';
 
 import { Router } from 'express';
 
 const router = Router();
 
-router.get('/', async (req, res) => {
-  const { division, opponentTeamName, packetName, teamName } = validate(req.query, {
-    division: rules.string(),
-    opponentTeamName: rules.string(),
-    packetName: rules.string(),
-    teamName: rules.string()
-  });
-
+async function loadPacketSetId (req, res, next) {
+  const { packetName } = validate(req.query, { packetName: rules.string() });
   const set = await getPacketSet(packetName);
-  const teams = set ? await Promise.all([teamName, opponentTeamName].map(name => getTeamByName(set._id, name))) : [];
-  if (teams.length === 0 || teams.some(team => !team)) {
-    return res.status(404).send('No team has that name.');
+  if (!set) {
+    return res.status(404).send('That packet does not exist.');
   }
-  if (teams[0]._id.equals(teams[1]._id)) {
-    return res.status(400).send('A match needs two different teams.');
-  }
+
+  res.locals.setId = set._id;
+  next();
+}
+
+router.use(loadPacketSetId);
+router.use(loadTeamMatchup);
+
+router.get('/', async (req, res) => {
+  const { teams } = res.locals;
+  const { division, packetName } = validate(req.query, {
+    division: rules.string(),
+    packetName: rules.string()
+  });
 
   const match = await getMatch({ packetName, division, teams });
   if (!match) {
