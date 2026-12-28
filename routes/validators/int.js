@@ -27,6 +27,10 @@ export default function validateInt (object, field, { defaultValue, lowerBound, 
   return object;
 }
 
+export function bonusLength (object) {
+  return validateInt(object, 'bonusLength', { lowerBound: 1 });
+}
+
 export function bonusPagination (object) {
   return validateInt(object, 'bonusPagination', { defaultValue: 1, lowerBound: 1 });
 }
