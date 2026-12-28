@@ -160,7 +160,7 @@ The maintainer reads every line of a diff they review, so write what a person wo
 - **Deprecated API routes** (`routes/api/deprecated/`) are kept for external consumers. Don't delete or change their behavior.
 - **The answer checker is a separate package** ([qb-answer-checker](https://github.com/qbreader/qb-answer-checker)). Answer-judging bugs are usually fixed there, not here.
 - **`docs/` is not documentation** — it's static assets for GitHub Pages. Real contributor docs are `README.md` and `.github/CONTRIBUTING.md`.
-- **`docs/global.js` is pinned by hash** — `ssi/head.html` loads it from GitHub Pages with an `integrity` attribute, so any edit, even whitespace, makes browsers block it. If it must change, update the hash in the same PR (`openssl dgst -sha384 -binary docs/global.js | base64`), and expect pages to block the script until both GitHub Pages and the server have deployed. ESLint's `curly` rule is off for it so `--fix` leaves it alone.
+- **`docs/global.v2.js` is pinned by hash**: `ssi/head.html` loads it from GitHub Pages with an `integrity` attribute, and CI checks that the two match. Don't edit a published copy, since running servers still expect the old hash. Add the change as a new file (`global.v3.js`), point `ssi/head.html` at it, and delete the old file once the server has restarted.
 - The MongoDB data itself is shared infrastructure. Tools in `tools/` mutate the live database — never run them speculatively.
 
 ## How to Approach a Task
