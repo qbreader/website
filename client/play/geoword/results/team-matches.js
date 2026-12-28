@@ -1,25 +1,7 @@
+import appendCells from '../append-cells.js';
+import getResult, { RESULT_LABELS } from '../get-result.js';
+
 const scrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-const RESULT_LABELS = { W: 'Win', L: 'Loss', T: 'Tie' };
-
-/**
- * @param {number} own - the team's points
- * @param {number} other - the opponent's points
- * @returns {'W' | 'L' | 'T'}
- */
-function getResult (own, other) {
-  if (own === other) { return 'T'; }
-  return own > other ? 'W' : 'L';
-}
-
-/**
- * @param {HTMLTableRowElement} row
- * @param {Array<string | number | Node>} values - one per cell; text is never parsed as HTML
- */
-function appendCells (row, values) {
-  for (const value of values) {
-    row.insertCell().append(value);
-  }
-}
 
 /**
  * @param {object} match

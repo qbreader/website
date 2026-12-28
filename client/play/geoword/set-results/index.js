@@ -1,4 +1,5 @@
 import { readSetStats, showSetPackets } from './set-stats.js';
+import appendCells from '../append-cells.js';
 import createSortableTable from '../create-sortable-table.js';
 import formatRank from '../format-rank.js';
 import showResultsHeader from '../header/show-results-header.js';
@@ -8,12 +9,6 @@ import { titleCase } from '../../../../shared/string-utils.js';
 
 const search = new URLSearchParams(window.location.search);
 const setName = search.get('setName');
-
-function appendCells (row, values) {
-  for (const value of values) {
-    row.insertCell().textContent = value;
-  }
-}
 
 function getStatsCells (buzzes) {
   const { averageCorrectCelerity, bestCelerity, numberCorrect, points, pointsPerTossup, tossupsHeard } = summarizeBuzzes(buzzes);

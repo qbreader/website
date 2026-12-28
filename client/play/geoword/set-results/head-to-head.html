@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>QBReader - Play - Geoword - Set Results - Head-to-head</title>
+    <!--#include virtual="/ssi/head.html" -->
+    <meta name="description" content="Compare two players or teams across a geoword set.">
+</head>
+
+<body>
+    <!--#include virtual="/ssi/nav.html" -->
+
+    <div class="container-xl mt-3 mb-5 pb-5">
+        <div id="results-header"></div>
+        <p class="text-body-secondary small" id="packets-note"></p>
+        <div class="row g-3 mb-4">
+            <form class="col-lg-6" id="player-form">
+                <input type="hidden" name="setName">
+                <label class="form-label" for="player">Compare yourself with a player</label>
+                <div class="input-group">
+                    <input class="form-control" id="player" name="player" placeholder="Username" required>
+                    <button class="btn btn-primary" type="submit">Compare</button>
+                </div>
+            </form>
+            <form class="col-lg-6 d-none" id="team-form">
+                <input type="hidden" name="setName">
+                <label class="form-label" for="opponent">Compare your team with another</label>
+                <div class="input-group">
+                    <select class="form-select" id="opponent" name="opponent"></select>
+                    <button class="btn btn-primary" type="submit">Show</button>
+                </div>
+            </form>
+        </div>
+        <p class="text-danger d-none" id="error"></p>
+        <div class="table-responsive" id="matches"></div>
+    </div>
+
+    <script type="module" src="./head-to-head.js"></script>
+</body>
+
+</html>
