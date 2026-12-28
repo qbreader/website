@@ -94,22 +94,24 @@ export default class star {
 
   static async getStarredTossupIds () {
     if (!(await account.getUsername())) {
-      return [];
+      return new Set();
     }
 
     return await fetch('/auth/stars/tossup-ids')
       .then(response => response.json())
-      .catch(_error => []);
+      .then(ids => new Set(ids))
+      .catch(_error => new Set());
   }
 
   static async getStarredBonusIds () {
     if (!(await account.getUsername())) {
-      return [];
+      return new Set();
     }
 
     return await fetch('/auth/stars/bonus-ids')
       .then(response => response.json())
-      .catch(_error => []);
+      .then(ids => new Set(ids))
+      .catch(_error => new Set());
   }
 
   static async clearStarredTossups () {

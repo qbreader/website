@@ -1,7 +1,7 @@
 import star from '../../scripts/auth/star.js';
 import { removeParentheses } from '../../../shared/string-utils.js';
 
-const starredTossupIds = new Set(await star.getStarredTossupIds());
+const starredTossupIds = await star.getStarredTossupIds();
 
 /**
  * Creates a card for a tossup question and appends it to the room history element.

@@ -2,7 +2,7 @@ import star from '../../scripts/auth/star.js';
 import { removeParentheses } from '../../../shared/string-utils.js';
 import getBonusPartLabel from '../../scripts/utilities/get-bonus-part-label.js';
 
-const starredBonusIds = new Set(await star.getStarredBonusIds());
+const starredBonusIds = await star.getStarredBonusIds();
 
 /**
  * See tossup-game-card.js for documentation.
