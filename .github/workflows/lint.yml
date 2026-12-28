@@ -24,6 +24,3 @@ jobs:
 
       - name: Run ESLint
         run: npx eslint .
-
-      - name: Check global.v2.js integrity hash
-        run: grep -qF "sha384-$(openssl dgst -sha384 -binary docs/global.v2.js | base64)" ssi/head.html

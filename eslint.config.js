@@ -22,8 +22,6 @@ export default [
       ]
     }
   },
-  // still loaded by servers running the previous ssi/head.html, so its hash must not change
-  { ignores: ['docs/global.js'] },
   {
     files: ['shared/**'],
     ignores: ['shared/category-manager.js'],
