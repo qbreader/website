@@ -9,8 +9,5 @@ fetch('/api/geoword/paid/results/team-leaderboard?' + new URLSearchParams({ pack
   .then(data => showTeamLeaderboard(data.teamLeaderboard, packetName));
 
 document.getElementById('team-link').href = `./team?packetName=${packetName}`;
-fetch('/api/geoword/paid/results/has-team?' + new URLSearchParams({ packetName }))
-  .then(response => response.json())
-  .then(({ hasTeam }) => document.getElementById('team-link-container').classList.toggle('d-none', !hasTeam));
 
 showResultsHeader({ packetName, view: 'teams' });
