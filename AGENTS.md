@@ -32,7 +32,7 @@ These are the principles this codebase is built on. Work within them rather than
 
 7. **Verify in proportion, and report honestly.** There is no automated test suite. Lint and build every code change; run the app when it's worth the time (see Verification expectations). Say what you did and didn't verify.
 
-8. **One source of truth, loosely coupled pieces.** Before writing logic, find the function that already makes that decision and call it, rather than reimplementing it somewhere convenient (a Mongo pipeline, the client, another module). If two places must agree, changing one should never require remembering to change the other: derive one from the other, or have both call a shared function. Prefer pure functions that take data and return data (e.g. `server/geoword/merge-buzzes.js`, `shared/geoword-scoring.js`), and keep database reads, network calls and DOM writes out of functions that contain logic: read the data first, pass it to the logic, then write the result. Compose small functions instead of adding flags or branches to large ones. The exception is the room and client class hierarchies, which are built on inheritance and mixins on purpose: extend them in that style (e.g. a new mixin like `VotekickMixin`) rather than restructuring them.
+8. **One source of truth; decisions live in pure functions.** Anything that filters, ranks, scores, summarizes or decides goes in a pure function: data in, data out, with no `fetch`, database or `document` (e.g. `server/geoword/merge-buzzes.js`, `shared/geoword-scoring.js`). Routes and page scripts do the reads and writes: read the data, pass it to the function, then write the result. Plain DOM building makes no such decision, so don't split it out just for the sake of it. Call the function that already makes a decision rather than reimplementing it somewhere convenient (a Mongo pipeline, the client, another module). If two places must agree, changing one should never require remembering to change the other: derive one from the other, or have both call a shared function. Compose small functions instead of adding flags or branches to large ones. The exception is the room and client class hierarchies, which are built on inheritance and mixins on purpose: extend them in that style (e.g. a new mixin like `VotekickMixin`) rather than restructuring them.
 
 ## Repository Layout
 
@@ -168,6 +168,7 @@ The maintainer reads every line of a diff they review, so write what a person wo
 1. **Locate by URL.** Given a page or endpoint, the file is where the URL says it is: `/api/query` → `routes/api/query.js`; `/play/tossups` → `client/play/tossups/`.
 2. **Trace the layer boundary.** Route → validator → database function, or client → room message → client handler. Make your change at the correct layer.
 3. **Check `shared/` impact.** If your change touches anything in `shared/`, it affects solo play, multiplayer, and possibly the server simultaneously.
+4. **Search before writing.** Search for the data and the decision involved (e.g. the collection and fields, or "has this user finished the packet"), not only the function name you have in mind. In the PR description, list what you reused and any similar code you left alone.
 
 ## Answering Questions
 
