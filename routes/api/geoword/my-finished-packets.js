@@ -7,9 +7,7 @@ const router = Router();
 
 router.get('/', async (req, res) => {
   const userId = checkToken(req.session.token);
-  if (!userId) {
-    return res.json({ packetNames: [] });
-  }
+  if (!userId) { return res.json({ packetNames: [] }); }
 
   res.json({ packetNames: await getFinishedPacketNames(userId) });
 });
