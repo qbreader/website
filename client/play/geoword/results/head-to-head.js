@@ -114,10 +114,10 @@ document.querySelector('input[name="division"]').value = division;
 showTeamPicker({ division, opponentName, packetName, teamName });
 
 if (opponentPlayer || opponentName) {
-  const query = opponentPlayer
-    ? { division, opponentPlayer, packetName }
-    : { division, opponentName, packetName, teamName };
-  const response = await fetch('/api/geoword/paid/results/head-to-head?' + new URLSearchParams(query));
+  const url = opponentPlayer
+    ? '/api/geoword/paid/results/head-to-head/players?' + new URLSearchParams({ division, opponentUsername: opponentPlayer, packetName })
+    : '/api/geoword/paid/results/head-to-head/teams?' + new URLSearchParams({ division, opponentTeamName: opponentName, packetName, teamName });
+  const response = await fetch(url);
 
   if (!response.ok) {
     const error = document.getElementById('error');

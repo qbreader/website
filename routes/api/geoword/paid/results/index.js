@@ -4,7 +4,7 @@ import getQuestionCount from '../../../../../database/geoword/get-question-count
 import audioRouter from './audio.js';
 import buzzpointsRouter from './buzzpoints.js';
 import categoryStatsRouter from './category-stats.js';
-import headToHeadRouter from './head-to-head.js';
+import headToHeadRouter from './head-to-head/index.js';
 import leaderboardRouter from './leaderboard.js';
 import packetRouter from './packet.js';
 import statsRouter from './stats.js';
