@@ -1,6 +1,6 @@
 import createMatchTable from './create-match-table.js';
-import { readSetStats, showSetPackets } from './set-stats.js';
-import showResultsHeader from '../header/show-results-header.js';
+import { readSetStats, showSetPackets } from '../set-stats.js';
+import showResultsHeader from '../../header/show-results-header.js';
 
 const search = new URLSearchParams(window.location.search);
 const setName = search.get('setName');

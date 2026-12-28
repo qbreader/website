@@ -1,14 +1,14 @@
 import summarizeMatches from './summarize-matches.js';
-import appendCells from '../append-cells.js';
-import getResult, { RESULT_LABELS } from '../get-result.js';
-import { titleCase } from '../../../../shared/string-utils.js';
+import appendCells from '../../append-cells.js';
+import getResult, { RESULT_LABELS } from '../../get-result.js';
+import { titleCase } from '../../../../../shared/string-utils.js';
 
 function createPacketLink ({ division, packetName, teams }, opponentUsername) {
   const opponentParams = opponentUsername
     ? { player: opponentUsername }
     : { opponent: teams[1].teamName, team: teams[0].teamName };
   const link = document.createElement('a');
-  link.href = '../results/head-to-head?' + new URLSearchParams({ division, packetName, ...opponentParams });
+  link.href = '../../results/head-to-head?' + new URLSearchParams({ division, packetName, ...opponentParams });
   link.textContent = titleCase(packetName);
   return link;
 }

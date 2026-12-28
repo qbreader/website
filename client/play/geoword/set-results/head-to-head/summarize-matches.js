@@ -1,4 +1,4 @@
-import getResult from '../get-result.js';
+import getResult from '../../get-result.js';
 
 /**
  * @param {Array<{ teams: Array<{ points: number }> }>} matches - each with your side first
