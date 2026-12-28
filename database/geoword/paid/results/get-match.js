@@ -78,17 +78,18 @@ function getTeamPlayerStats ({ team, side, teamBuzzes, questionResults, username
  * @param {Object} options
  * @param {String} options.packetName
  * @param {String} options.division
- * @param {Object[]} options.teams - two documents from the `teams` collection
+ * @param {Boolean} [options.includeInactive] - count buzzes excluded from rankings
+ * @param {Object[]} options.teams - two sides, each a `teamName` and its `members`
  * @returns {Promise<{ teams: MatchTeam[], questions: MatchQuestion[] } | null>} `teams` and each
  * question's `sides` are in the order given. null if either team has no member who has finished
  */
-async function getMatch ({ packetName, division, teams }) {
+async function getMatch ({ packetName, division, includeInactive = false, teams }) {
   const [divisionBuzzes, questionCount, tossups] = await Promise.all([
     buzzes.find({
       'packet.name': packetName,
       division,
       user_id: { $in: teams.flatMap(team => team.members) },
-      active: true
+      ...(!includeInactive && { active: true })
     }).toArray(),
     getQuestionCount(packetName, division),
     getPacket(packetName, division)

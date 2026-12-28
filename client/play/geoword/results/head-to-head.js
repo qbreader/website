@@ -1,12 +1,12 @@
-import { titleCase } from '../../../../shared/string-utils.js';
+import showTeamPicker from './show-team-picker.js';
 import formatCelerity from '../../../scripts/utilities/format-celerity.js';
 import showResultsHeader from '../header/show-results-header.js';
 
 const search = new URLSearchParams(window.location.search);
 const packetName = search.get('packetName');
-const division = search.get('division');
 const teamName = search.get('team');
 const opponentName = search.get('opponent');
+const opponentPlayer = search.get('player');
 
 /**
  * @param {string} tag
@@ -100,21 +100,41 @@ function showQuestions (teams, questions) {
   }));
 }
 
-document.getElementById('packet-name').textContent = `${titleCase(packetName)} (${division})`;
-document.getElementById('packet-link').href = './packet/?' + new URLSearchParams([['packetName', packetName], ['team', teamName], ['team', opponentName]]);
+for (const input of document.querySelectorAll('input[name="packetName"]')) {
+  input.value = packetName;
+}
+document.getElementById('player').value = opponentPlayer ?? '';
 
-showResultsHeader({ packetName, view: 'teams' });
+showResultsHeader({ packetName, view: 'head-to-head' });
 
-const response = await fetch('/api/geoword/paid/results/match?' + new URLSearchParams({ packetName, division, teamName, opponentName }));
+const division = search.get('division') ?? await fetch('/api/geoword/paid/play/division-choice?' + new URLSearchParams({ packetName }))
+  .then(response => response.json())
+  .then(data => data.division);
+document.querySelector('input[name="division"]').value = division;
+showTeamPicker({ division, opponentName, packetName, teamName });
 
-if (!response.ok) {
-  const error = document.getElementById('error');
-  error.textContent = response.status === 401 ? 'You must log in first.' : await response.text();
-  error.classList.remove('d-none');
-} else {
-  const { teams, questions } = await response.json();
-  document.getElementById('final-score').textContent = teams.map(team => `${team.teamName} ${team.points}`).join(', ');
-  document.getElementById('box-scores').replaceChildren(...teams.map(createBoxScore));
-  showQuestions(teams, questions);
-  document.getElementById('match').classList.remove('d-none');
+if (opponentPlayer || opponentName) {
+  const query = opponentPlayer
+    ? { division, opponentPlayer, packetName }
+    : { division, opponentName, packetName, teamName };
+  const response = await fetch('/api/geoword/paid/results/head-to-head?' + new URLSearchParams(query));
+
+  if (!response.ok) {
+    const error = document.getElementById('error');
+    error.textContent = response.status === 401 ? 'You must log in first.' : await response.text();
+    error.classList.remove('d-none');
+  } else {
+    const { teams, questions } = await response.json();
+    document.getElementById('final-score').textContent = teams.map(team => `${team.teamName} ${team.points}`).join(', ');
+    document.getElementById('division').textContent = division;
+    document.getElementById('box-scores').replaceChildren(...teams.map(createBoxScore));
+    showQuestions(teams, questions);
+    document.getElementById('match').classList.remove('d-none');
+  }
+}
+
+// The Tossups page can only filter by team
+if (!opponentPlayer && opponentName) {
+  document.getElementById('packet-link').href = '../results/packet/?' + new URLSearchParams([['packetName', packetName], ['team', teamName], ['team', opponentName]]);
+  document.getElementById('packet-link-container').classList.remove('d-none');
 }
