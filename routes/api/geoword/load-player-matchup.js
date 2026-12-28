@@ -2,7 +2,7 @@ import getPlayersAsTeams from '../../../database/geoword/get-players-as-teams.js
 import validate, { rules } from '../../validators/schema.js';
 
 /** Sets `res.locals.teams` to the viewer and the player named by `opponentUsername`, as one-person teams. */
-export default async function loadPlayerTeams (req, res, next) {
+export default async function loadPlayerMatchup (req, res, next) {
   const { userId } = res.locals;
   const { opponentUsername } = validate(req.query, { opponentUsername: rules.string() });
 

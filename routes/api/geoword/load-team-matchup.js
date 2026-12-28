@@ -2,7 +2,7 @@ import getTeamByName from '../../../database/geoword/get-team-by-name.js';
 import validate, { rules } from '../../validators/schema.js';
 
 /** Sets `res.locals.teams` to the teams of the set `res.locals.setId` named by `teamName` and `opponentTeamName`. */
-export default async function loadNamedTeams (req, res, next) {
+export default async function loadTeamMatchup (req, res, next) {
   const { setId } = res.locals;
   const { opponentTeamName, teamName } = validate(req.query, {
     opponentTeamName: rules.string(),

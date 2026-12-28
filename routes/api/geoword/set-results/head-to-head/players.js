@@ -1,11 +1,11 @@
 import getSetMatches from '../../../../../database/geoword/paid/results/get-set-matches.js';
-import loadPlayerTeams from '../../load-player-teams.js';
+import loadPlayerMatchup from '../../load-player-matchup.js';
 
 import { Router } from 'express';
 
 const router = Router();
 
-router.use(loadPlayerTeams);
+router.use(loadPlayerMatchup);
 
 router.get('/', async (req, res) => {
   const { packetNames, teams, userId } = res.locals;

@@ -1,6 +1,6 @@
 import getPacketSet from '../../../../../../database/geoword/get-packet-set.js';
 import getMatch from '../../../../../../database/geoword/paid/results/get-match.js';
-import loadNamedTeams from '../../../load-named-teams.js';
+import loadTeamMatchup from '../../../load-team-matchup.js';
 import validate, { rules } from '../../../../../validators/schema.js';
 
 import { Router } from 'express';
@@ -19,7 +19,7 @@ async function loadPacketSetId (req, res, next) {
 }
 
 router.use(loadPacketSetId);
-router.use(loadNamedTeams);
+router.use(loadTeamMatchup);
 
 router.get('/', async (req, res) => {
   const { teams } = res.locals;
