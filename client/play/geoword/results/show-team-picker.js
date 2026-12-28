@@ -1,6 +1,7 @@
+import chooseTeams from './choose-teams.js';
+
 /**
  * Fills the team matchup form with a division's teams, and shows it if there are two to choose between.
- * The viewer's team is the default first side.
  * @param {object} options
  * @param {string} options.division
  * @param {string | null} options.opponentName
@@ -20,8 +21,8 @@ export default async function showTeamPicker ({ division, opponentName, packetNa
     opponentSelect.add(new window.Option(team.teamName));
   }
 
-  const yourTeamName = teams.find(team => team.isYourTeam)?.teamName;
-  teamSelect.value = teamName ?? yourTeamName ?? teams[0].teamName;
-  opponentSelect.value = opponentName ?? teams.find(team => team.teamName !== teamSelect.value).teamName;
+  const chosen = chooseTeams({ opponentName, teamName, teams });
+  teamSelect.value = chosen.teamName;
+  opponentSelect.value = chosen.opponentName;
   document.getElementById('team-form').classList.remove('d-none');
 }

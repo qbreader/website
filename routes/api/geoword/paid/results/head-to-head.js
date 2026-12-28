@@ -2,6 +2,7 @@ import getDivisionChoice from '../../../../../database/geoword/get-division-choi
 import getMatchSides from '../../../../../database/geoword/get-match-sides.js';
 import getPacketSet from '../../../../../database/geoword/get-packet-set.js';
 import getMatch from '../../../../../database/geoword/paid/results/get-match.js';
+import getMatchSidesError from '../../../../../server/geoword/get-match-sides-error.js';
 import validate, { rules } from '../../../../validators/schema.js';
 
 import { Router } from 'express';
@@ -20,11 +21,9 @@ router.get('/', async (req, res) => {
 
   const set = await getPacketSet(packetName);
   const sides = set && await getMatchSides({ opponentName, opponentPlayer, setId: set._id, teamName, viewerId: userId });
-  if (!sides) {
-    return res.status(404).send(opponentPlayer ? 'No player has that username.' : 'No team has that name.');
-  }
-  if (String(sides[0].members) === String(sides[1].members)) {
-    return res.status(400).send('Choose two different sides.');
+  const error = getMatchSidesError({ againstPlayer: Boolean(opponentPlayer), sides });
+  if (error) {
+    return res.status(error.status).send(error.message);
   }
 
   const match = await getMatch({
