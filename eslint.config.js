@@ -22,6 +22,8 @@ export default [
       ]
     }
   },
+  // ssi/head.html pins the hash of docs/global.js, so --fix must not add braces to it
+  { files: ['docs/global.js'], rules: { curly: 'off' } },
   {
     files: ['shared/**'],
     ignores: ['shared/category-manager.js'],
