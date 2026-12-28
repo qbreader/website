@@ -1,4 +1,6 @@
 import 'dotenv/config';
+// sends errors from async routes to Express instead of crashing; must come before the routes
+import 'express-async-errors';
 
 import indexRouter from './routes/index.js';
 import webhookRouter from './routes/api/webhook.js';
