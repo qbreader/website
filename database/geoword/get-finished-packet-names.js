@@ -1,19 +1,20 @@
 import { buzzes } from './collections.js';
-import getBuzzCount from './get-buzz-count.js';
 import getQuestionCount from './get-question-count.js';
+import hasFinished from '../../server/geoword/has-finished.js';
 
 /**
  * @param {ObjectId} userId
  * @returns {Promise<String[]>} the packets the user has finished
  */
 async function getFinishedPacketNames (userId) {
-  const startedPacketNames = await buzzes.distinct('packet.name', { user_id: userId });
-  const finished = await Promise.all(startedPacketNames.map(async packetName => {
-    const [buzzCount, questionCount] = await Promise.all([getBuzzCount(packetName, userId), getQuestionCount(packetName)]);
-    return buzzCount >= questionCount;
-  }));
+  const userBuzzes = await buzzes.find({ user_id: userId }, { projection: { 'packet.name': 1 } }).toArray();
+  const buzzesByPacketName = Map.groupBy(userBuzzes, buzz => buzz.packet.name);
 
-  return startedPacketNames.filter((_, index) => finished[index]);
+  const startedPacketNames = [...buzzesByPacketName.keys()];
+  const questionCounts = await Promise.all(startedPacketNames.map(packetName => getQuestionCount(packetName)));
+
+  return startedPacketNames.filter((packetName, index) =>
+    hasFinished({ buzzes: buzzesByPacketName.get(packetName), questionCount: questionCounts[index] }));
 }
 
 export default getFinishedPacketNames;

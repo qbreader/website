@@ -21,18 +21,26 @@ fetch('/api/geoword/has-admin-access')
 /**
  * @param {{ name: string, costInCents?: number }} packet
  * @param {boolean} finished
- * @returns {HTMLLIElement} the packet's name with a link to play it, or to its results once finished
+ * @returns {{ href: string, label: 'Play' | 'Results' }} where the packet's button goes
  */
-function createPacketRow ({ name, costInCents }, finished) {
-  const title = document.createElement('span');
-  title.textContent = titleCase(name);
-
+function getPacketAction ({ name, costInCents }, finished) {
   const playPage = costInCents ? 'payment' : 'division/';
+  return {
+    href: `./${finished ? 'results/' : playPage}?` + new URLSearchParams({ packetName: name }),
+    label: finished ? 'Results' : 'Play'
+  };
+}
+
+function createPacketRow (packet, finished) {
+  const title = document.createElement('span');
+  title.textContent = titleCase(packet.name);
+
+  const { href, label } = getPacketAction(packet, finished);
   const link = document.createElement('a');
   link.className = finished ? 'btn btn-sm btn-success' : 'btn btn-sm btn-primary';
-  link.href = `./${finished ? 'results/' : playPage}?` + new URLSearchParams({ packetName: name });
-  link.textContent = finished ? 'Results' : 'Play';
-  link.setAttribute('aria-label', `${link.textContent} ${title.textContent}`);
+  link.href = href;
+  link.textContent = label;
+  link.setAttribute('aria-label', `${label} ${title.textContent}`);
 
   const row = document.createElement('li');
   row.className = 'list-group-item d-flex justify-content-between align-items-center gap-2';
