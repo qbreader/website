@@ -14,7 +14,7 @@
         <div id="results-header"></div>
         <p class="text-body-secondary small" id="packets-note"></p>
         <div class="row g-3 mb-4">
-            <form class="col-lg-6" id="player-form">
+            <form class="col-lg-5" id="player-form">
                 <input type="hidden" name="setName">
                 <label class="form-label" for="player">Compare yourself with a player</label>
                 <div class="input-group">
@@ -22,11 +22,13 @@
                     <button class="btn btn-primary" type="submit">Compare</button>
                 </div>
             </form>
-            <form class="col-lg-6 d-none" id="team-form">
+            <form class="col-lg-7 d-none" id="team-form">
                 <input type="hidden" name="setName">
-                <label class="form-label" for="opponent">Compare your team with another</label>
+                <label class="form-label" for="team">Team matchup</label>
                 <div class="input-group">
-                    <select class="form-select" id="opponent" name="opponent"></select>
+                    <select class="form-select" id="team" name="team"></select>
+                    <span class="input-group-text">vs</span>
+                    <select class="form-select" id="opponent" name="opponent" aria-label="Opponent"></select>
                     <button class="btn btn-primary" type="submit">Show</button>
                 </div>
             </form>

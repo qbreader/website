@@ -1,16 +1,18 @@
 import createMatchTable from './create-match-table.js';
 import { readSetStats, showSetPackets } from '../set-stats.js';
 import showResultsHeader from '../../header/show-results-header.js';
+import showTeamPicker from '../../results/show-team-picker.js';
 
 const search = new URLSearchParams(window.location.search);
 const setName = search.get('setName');
+const teamName = search.get('team');
 const opponentTeamName = search.get('opponent');
 const opponentUsername = search.get('player');
 
 async function showMatches () {
   const url = opponentUsername
     ? '/api/geoword/set-results/head-to-head/players?' + new URLSearchParams({ opponentUsername, setName })
-    : '/api/geoword/set-results/head-to-head/teams?' + new URLSearchParams({ opponentTeamName, setName });
+    : '/api/geoword/set-results/head-to-head/teams?' + new URLSearchParams({ opponentTeamName, setName, teamName });
   const response = await fetch(url);
 
   if (!response.ok) {
@@ -29,22 +31,6 @@ async function showMatches () {
   container.append(createMatchTable({ matches, opponentUsername }));
 }
 
-/** Offers every other team, if you're on one. */
-function showTeamForm (teamLeaderboard) {
-  const teams = Object.values(teamLeaderboard).flat();
-  const isOnTeam = teams.some(team => team.isYourTeam);
-  const otherTeams = teams.filter(team => !team.isYourTeam);
-  // A team is listed once for each division it has played
-  const otherTeamNames = new Set(otherTeams.map(team => team.teamName));
-  if (!isOnTeam || otherTeamNames.size === 0) { return; }
-
-  const select = document.getElementById('opponent');
-  for (const teamName of otherTeamNames) {
-    select.add(new window.Option(teamName, teamName, false, teamName === opponentTeamName));
-  }
-  document.getElementById('team-form').classList.remove('d-none');
-}
-
 for (const input of document.querySelectorAll('input[name="setName"]')) {
   input.value = setName;
 }
@@ -54,7 +40,7 @@ fetch('/api/geoword/set-results/team-leaderboard?' + new URLSearchParams({ setNa
   .then(readSetStats)
   .then(data => {
     showSetPackets(data.packetNames);
-    showTeamForm(data.teamLeaderboard);
+    showTeamPicker({ opponentTeamName, teamName, teams: Object.values(data.teamLeaderboard).flat() });
   });
 
 if (opponentUsername || opponentTeamName) { showMatches(); }
