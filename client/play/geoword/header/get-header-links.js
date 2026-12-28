@@ -1,12 +1,13 @@
 import { titleCase } from '../../../../shared/string-utils.js';
 
+// Each view is at results/<page> for a packet and, with `hasSetPage`, set-results/<page> for a set
 const VIEWS = [
-  { view: 'you', label: 'You', packetPage: 'results/' },
-  { view: 'players', label: 'Players', packetPage: 'results/leaderboard', setPage: 'set-results/leaderboard' },
-  { view: 'teams', label: 'Teams', packetPage: 'results/team-leaderboard', setPage: 'set-results/team-leaderboard' },
-  { view: 'categories', label: 'Categories', packetPage: 'results/category-stats', setPage: 'set-results/category-stats' },
-  { view: 'tossups', label: 'Tossups', packetPage: 'results/packet/' },
-  { view: 'head-to-head', label: 'Head-to-head', packetPage: 'results/compare' }
+  { view: 'you', label: 'You', page: '' },
+  { view: 'players', label: 'Players', page: 'leaderboard', hasSetPage: true },
+  { view: 'teams', label: 'Teams', page: 'team-leaderboard', hasSetPage: true },
+  { view: 'categories', label: 'Categories', page: 'category-stats', hasSetPage: true },
+  { view: 'tossups', label: 'Tossups', page: 'packet/' },
+  { view: 'head-to-head', label: 'Head-to-head', page: 'head-to-head' }
 ];
 
 function getPageHref (page, params) {
@@ -15,25 +16,24 @@ function getPageHref (page, params) {
 
 /** The views of the current packet, or of the whole set if there is no `packetName`. */
 function getViewLinks ({ packetName, setName, view }) {
-  const available = packetName ? VIEWS : VIEWS.filter(({ setPage }) => setPage);
-  return available.map(({ label, packetPage, setPage, view: otherView }) => {
-    const page = packetName ? packetPage : setPage;
-    const params = packetName ? { packetName } : { setName };
-    return { active: otherView === view, href: getPageHref(page, params), label };
-  });
+  const available = packetName ? VIEWS : VIEWS.filter(({ hasSetPage }) => hasSetPage);
+  const folder = packetName ? 'results' : 'set-results';
+  const params = packetName ? { packetName } : { setName };
+  return available.map(({ label, page, view: otherView }) =>
+    ({ active: otherView === view, href: getPageHref(`${folder}/${page}`, params), label }));
 }
 
 /** The current view for each packet, and for the whole set if the view has a set-wide page. */
 function getScopeLinks ({ packetName, packetNames, setName, view }) {
-  const { packetPage, setPage } = VIEWS.find(other => other.view === view);
+  const { page, hasSetPage } = VIEWS.find(other => other.view === view);
   const links = packetNames.map(name => ({
-    href: getPageHref(packetPage, { packetName: name }),
+    href: getPageHref(`results/${page}`, { packetName: name }),
     label: titleCase(name),
     selected: name === packetName
   }));
 
-  if (setName && setPage) {
-    links.unshift({ href: getPageHref(setPage, { setName }), label: 'All packets', selected: !packetName });
+  if (setName && hasSetPage) {
+    links.unshift({ href: getPageHref(`set-results/${page}`, { setName }), label: 'All packets', selected: !packetName });
   }
   return links;
 }
