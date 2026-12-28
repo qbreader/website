@@ -157,14 +157,14 @@ function QueryForm () {
     const filteredParams = filterParams(unfilteredParams);
     const params = new window.URLSearchParams(filteredParams);
 
+    let errorMessage = 'Something went wrong. Please try again.';
+
     fetch(`/api/query?${params}`)
-      .then(response => {
-        if (response.status === 400) {
-          throw new Error('Invalid query');
-        }
-        return response;
+      .then(async response => {
+        if (response.status === 400) { errorMessage = await response.text(); }
+        if (!response.ok) { throw new Error(errorMessage); }
+        return response.json();
       })
-      .then(response => response.json())
       .then(response => {
         const { tossups, bonuses, queryString: modifiedQueryString } = response;
         const regExp = RegExp(modifiedQueryString, caseSensitive ? 'g' : 'ig');
@@ -214,7 +214,7 @@ function QueryForm () {
       })
       .catch(error => {
         console.error('Error:', error);
-        window.alert('Invalid query. Please check your search parameters and try again.');
+        window.alert(errorMessage);
       })
       .finally(() => {
         document.querySelectorAll('b.collapsed[data-bs-toggle="collapse"]').forEach(element => element.classList.remove('collapsed'));
