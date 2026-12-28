@@ -50,7 +50,7 @@ function getAggregation ({ division, includeInactive, packetNames }) {
       $group: {
         _id: '$_id.category',
         averageCorrectCelerity: { $avg: '$user.averageCorrectCelerity' },
-        averagePoints: { $avg: '$user.points' },
+        averagePointsPerTossup: { $avg: '$user.pointsPerTossup' },
         number: { $max: '$number' },
         users: { $push: { user: '$user', user_id: '$_id.user_id' } }
       }
