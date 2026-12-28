@@ -30,10 +30,10 @@ router.use('/', homeRouter);
 router.use('/play', playRouter);
 router.use('/user', userRouter);
 
-router.use('/shared', express.static('shared'));
+router.use('/shared', express.static('shared', { maxAge: '10m' }));
 
 router.use(ssiMiddleware);
-router.use(express.static('client', { extensions: ['html'] }));
+router.use(express.static('client', { extensions: ['html'], maxAge: '10m' }));
 // The font URL carries a content hash (?<hash>) that changes with each bootstrap-icons release, so it is safe to cache for a long time.
 router.use('/bootstrap-icons', express.static('node_modules/bootstrap-icons', { maxAge: '30d' }));
 router.use(express.static('node_modules'));
