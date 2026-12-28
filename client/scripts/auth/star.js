@@ -3,6 +3,9 @@ import account from '../accounts.js';
 export default class star {
   static starredSvg = '<i class="bi bi-star-fill"></i>';
   static unstarredSvg = '<i class="bi bi-star"></i>';
+  // fetched once per page, so that each question doesn't need its own request
+  static bonusIds = null;
+  static tossupIds = null;
 
   static async starBonus (bonusId) {
     return fetch('/auth/stars/star-bonus', {
@@ -20,7 +23,7 @@ export default class star {
     }).catch(_error => {
       window.alert('There was an error starring the bonus.');
       return false;
-    });
+    }).finally(() => { star.bonusIds = null; });
   }
 
   static async starTossup (tossupId) {
@@ -39,7 +42,7 @@ export default class star {
     }).catch(_error => {
       window.alert('There was an error starring the bonus.');
       return false;
-    });
+    }).finally(() => { star.tossupIds = null; });
   }
 
   static async unstarBonus (bonusId) {
@@ -58,7 +61,7 @@ export default class star {
     }).catch(_error => {
       window.alert('There was an error unstarring the bonus.');
       return false;
-    });
+    }).finally(() => { star.bonusIds = null; });
   }
 
   static async unstarTossup (tossupId) {
@@ -77,33 +80,25 @@ export default class star {
     }).catch(_error => {
       window.alert('There was an error unstarring the bonus.');
       return false;
-    });
+    }).finally(() => { star.tossupIds = null; });
   }
 
   static async isStarredBonus (bonusId) {
-    if (!(await account.getUsername())) {
-      return false;
-    }
-
-    return await fetch(`/auth/stars/is-starred-bonus?bonus_id=${bonusId}`)
-      .then(response => response.json())
-      .then(response => response.isStarred)
+    star.bonusIds ??= star.getStarredBonusIds();
+    return await star.bonusIds
+      .then(ids => ids.includes(bonusId))
       .catch(_error => {
-        // window.alert('There was an error checking if the bonus is starred.');
+        star.bonusIds = null;
         return false;
       });
   }
 
   static async isStarredTossup (tossupId) {
-    if (!(await account.getUsername())) {
-      return false;
-    }
-
-    return await fetch(`/auth/stars/is-starred-tossup?tossup_id=${tossupId}`)
-      .then(response => response.json())
-      .then(response => response.isStarred)
+    star.tossupIds ??= star.getStarredTossupIds();
+    return await star.tossupIds
+      .then(ids => ids.includes(tossupId))
       .catch(_error => {
-        // window.alert('There was an error checking if the tossup is starred.');
+        star.tossupIds = null;
         return false;
       });
   }
