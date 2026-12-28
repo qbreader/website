@@ -2,20 +2,16 @@ import bonusRouter from './bonus/index.js';
 import tossupRouter from './tossup/index.js';
 import wrappedRouter from './wrapped.js';
 import requireUser from '../../require-user.js';
-import { checkToken } from '../../../server/authentication.js';
+import requireVerifiedEmail from '../../require-verified-email.js';
 
 import { Router } from 'express';
 
 const router = Router();
 
 router.use(requireUser);
+router.use(requireVerifiedEmail);
 
 router.use((req, res, next) => {
-  if (!checkToken(req.session.token, true)) {
-    res.sendStatus(403);
-    return;
-  }
-
   if (req.query.difficulties) {
     req.query.difficulties = req.query.difficulties
       .split(',')
