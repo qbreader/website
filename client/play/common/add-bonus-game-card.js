@@ -2,6 +2,8 @@ import star from '../../scripts/auth/star.js';
 import { removeParentheses } from '../../../shared/string-utils.js';
 import getBonusPartLabel from '../../scripts/utilities/get-bonus-part-label.js';
 
+const starredBonusIds = await star.getStarredBonusIds();
+
 /**
  * See tossup-game-card.js for documentation.
  */
@@ -28,7 +30,7 @@ export default async function addBonusGameCard ({ bonus, starred }) {
     `;
   }
 
-  starred = starred ?? await star.isStarredBonus(_id);
+  starred = starred ?? starredBonusIds.has(_id);
 
   // append a card containing the question to the history element
   const card = document.createElement('div');

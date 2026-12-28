@@ -80,34 +80,6 @@ export default class star {
     });
   }
 
-  static async isStarredBonus (bonusId) {
-    if (!(await account.getUsername())) {
-      return false;
-    }
-
-    return await fetch(`/auth/stars/is-starred-bonus?bonus_id=${bonusId}`)
-      .then(response => response.json())
-      .then(response => response.isStarred)
-      .catch(_error => {
-        // window.alert('There was an error checking if the bonus is starred.');
-        return false;
-      });
-  }
-
-  static async isStarredTossup (tossupId) {
-    if (!(await account.getUsername())) {
-      return false;
-    }
-
-    return await fetch(`/auth/stars/is-starred-tossup?tossup_id=${tossupId}`)
-      .then(response => response.json())
-      .then(response => response.isStarred)
-      .catch(_error => {
-        // window.alert('There was an error checking if the tossup is starred.');
-        return false;
-      });
-  }
-
   static async getStarredTossups () {
     return await fetch('/auth/stars/tossups')
       .then(response => response.json())
@@ -122,22 +94,24 @@ export default class star {
 
   static async getStarredTossupIds () {
     if (!(await account.getUsername())) {
-      return [];
+      return new Set();
     }
 
     return await fetch('/auth/stars/tossup-ids')
       .then(response => response.json())
-      .then(ids => ids);
+      .then(ids => new Set(ids))
+      .catch(_error => new Set());
   }
 
   static async getStarredBonusIds () {
     if (!(await account.getUsername())) {
-      return [];
+      return new Set();
     }
 
     return await fetch('/auth/stars/bonus-ids')
       .then(response => response.json())
-      .then(ids => ids);
+      .then(ids => new Set(ids))
+      .catch(_error => new Set());
   }
 
   static async clearStarredTossups () {

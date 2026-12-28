@@ -12,8 +12,8 @@ import CategoryManager from '../../shared/category-manager.js';
 import reportQuestion from '../scripts/api/report-question.js';
 import getSetList from '../scripts/api/get-set-list.js';
 
-const starredTossupIds = new Set(await star.getStarredTossupIds());
-const starredBonusIds = new Set(await star.getStarredBonusIds());
+const starredTossupIds = await star.getStarredTossupIds();
+const starredBonusIds = await star.getStarredBonusIds();
 
 const fontSize = window.localStorage.getItem('database-font-size') === 'true' ? (window.localStorage.getItem('font-size') ?? 16) : 16;
 const paginationShiftLength = window.screen.width > 992 ? 10 : 5;
