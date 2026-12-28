@@ -1,14 +1,14 @@
-import chooseTeams from './choose-teams.js';
+import getDefaultMatchup from './get-default-matchup.js';
 
 /**
  * Fills the team matchup form with a division's teams, and shows it if there are two to choose between.
  * @param {object} options
  * @param {string} options.division
- * @param {string | null} options.opponentName
+ * @param {string | null} options.opponentTeamName
  * @param {string} options.packetName
  * @param {string | null} options.teamName
  */
-export default async function showTeamPicker ({ division, opponentName, packetName, teamName }) {
+export default async function showTeamPicker ({ division, opponentTeamName, packetName, teamName }) {
   const response = await fetch('/api/geoword/paid/results/team-leaderboard?' + new URLSearchParams({ packetName }));
   const { teamLeaderboard } = await response.json();
   const teams = teamLeaderboard[division] ?? [];
@@ -21,8 +21,8 @@ export default async function showTeamPicker ({ division, opponentName, packetNa
     opponentSelect.add(new window.Option(team.teamName));
   }
 
-  const chosen = chooseTeams({ opponentName, teamName, teams });
-  teamSelect.value = chosen.teamName;
-  opponentSelect.value = chosen.opponentName;
+  const matchup = getDefaultMatchup({ opponentTeamNameFromUrl: opponentTeamName, teamNameFromUrl: teamName, teams });
+  teamSelect.value = matchup.teamName;
+  opponentSelect.value = matchup.opponentTeamName;
   document.getElementById('team-form').classList.remove('d-none');
 }

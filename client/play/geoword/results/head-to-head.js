@@ -5,7 +5,7 @@ import showResultsHeader from '../header/show-results-header.js';
 const search = new URLSearchParams(window.location.search);
 const packetName = search.get('packetName');
 const teamName = search.get('team');
-const opponentName = search.get('opponent');
+const opponentTeamName = search.get('opponent');
 const opponentPlayer = search.get('player');
 
 /**
@@ -111,12 +111,12 @@ const division = search.get('division') ?? await fetch('/api/geoword/paid/play/d
   .then(response => response.json())
   .then(data => data.division);
 document.querySelector('input[name="division"]').value = division;
-showTeamPicker({ division, opponentName, packetName, teamName });
+showTeamPicker({ division, opponentTeamName, packetName, teamName });
 
-if (opponentPlayer || opponentName) {
+if (opponentPlayer || opponentTeamName) {
   const url = opponentPlayer
     ? '/api/geoword/paid/results/head-to-head/players?' + new URLSearchParams({ division, opponentUsername: opponentPlayer, packetName })
-    : '/api/geoword/paid/results/head-to-head/teams?' + new URLSearchParams({ division, opponentTeamName: opponentName, packetName, teamName });
+    : '/api/geoword/paid/results/head-to-head/teams?' + new URLSearchParams({ division, opponentTeamName, packetName, teamName });
   const response = await fetch(url);
 
   if (!response.ok) {
@@ -134,7 +134,7 @@ if (opponentPlayer || opponentName) {
 }
 
 // The Tossups page can only filter by team
-if (!opponentPlayer && opponentName) {
-  document.getElementById('packet-link').href = '../results/packet/?' + new URLSearchParams([['packetName', packetName], ['team', teamName], ['team', opponentName]]);
+if (!opponentPlayer && opponentTeamName) {
+  document.getElementById('packet-link').href = '../results/packet/?' + new URLSearchParams([['packetName', packetName], ['team', teamName], ['team', opponentTeamName]]);
   document.getElementById('packet-link-container').classList.remove('d-none');
 }
