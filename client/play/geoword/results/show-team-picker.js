@@ -1,7 +1,6 @@
-import getDefaultMatchup from './get-default-matchup.js';
-
 /**
  * Fills the team matchup form with a division's teams, and shows it if there are two to choose between.
+ * Teams not named in the URL default to your team (or the first one) against the first other team.
  * @param {object} options
  * @param {string} options.division
  * @param {string | null} options.opponentTeamName
@@ -21,8 +20,10 @@ export default async function showTeamPicker ({ division, opponentTeamName, pack
     opponentSelect.add(new window.Option(team.teamName));
   }
 
-  const matchup = getDefaultMatchup({ opponentTeamNameFromUrl: opponentTeamName, teamNameFromUrl: teamName, teams });
-  teamSelect.value = matchup.teamName;
-  opponentSelect.value = matchup.opponentTeamName;
+  const yourTeam = teams.find(team => team.isYourTeam);
+  teamSelect.value = teamName ?? yourTeam?.teamName ?? teams[0].teamName;
+
+  const firstOtherTeam = teams.find(team => team.teamName !== teamSelect.value);
+  opponentSelect.value = opponentTeamName ?? firstOtherTeam.teamName;
   document.getElementById('team-form').classList.remove('d-none');
 }
