@@ -37,24 +37,24 @@ function createTitleRow ({ allPacketsLink, dropdownLinks, title }) {
   heading.className = 'h4 mb-0';
   heading.textContent = title;
 
-  const select = document.createElement('select');
-  select.className = 'form-select w-auto';
-  select.setAttribute('aria-label', 'Packet');
+  const packetSelect = document.createElement('select');
+  packetSelect.className = 'form-select w-auto';
+  packetSelect.setAttribute('aria-label', 'Packet');
   if (!dropdownLinks.some(link => link.selected)) {
     const placeholder = new window.Option('Choose a packet', '', true, true);
     placeholder.disabled = true;
-    select.add(placeholder);
+    packetSelect.add(placeholder);
   }
   for (const { href, label, selected } of dropdownLinks) {
-    select.add(new window.Option(label, href, selected, selected));
+    packetSelect.add(new window.Option(label, href, selected, selected));
   }
-  select.addEventListener('change', () => { window.location.href = select.value; });
+  packetSelect.addEventListener('change', () => { window.location.href = packetSelect.value; });
 
-  const row = document.createElement('div');
-  row.className = 'd-flex flex-wrap align-items-center gap-3 mb-2';
-  row.append(heading, select);
-  if (allPacketsLink) { row.append(createAllPacketsLink(allPacketsLink)); }
-  return row;
+  const titleRow = document.createElement('div');
+  titleRow.className = 'd-flex flex-wrap align-items-center gap-3 mb-2';
+  titleRow.append(heading, packetSelect);
+  if (allPacketsLink) { titleRow.append(createAllPacketsLink(allPacketsLink)); }
+  return titleRow;
 }
 
 function createAllPacketsLink ({ active, href }) {
@@ -69,8 +69,8 @@ function createAllPacketsLink ({ active, href }) {
 }
 
 function createTabs (tabLinks) {
-  const list = document.createElement('ul');
-  list.className = 'nav nav-pills border-bottom pb-2 mb-3';
+  const tabList = document.createElement('ul');
+  tabList.className = 'nav nav-pills border-bottom pb-2 mb-3';
   for (const { active, href, label } of tabLinks) {
     const link = document.createElement('a');
     link.className = active ? 'nav-link active' : 'nav-link';
@@ -78,10 +78,10 @@ function createTabs (tabLinks) {
     link.href = href;
     link.textContent = label;
 
-    const item = document.createElement('li');
-    item.className = 'nav-item';
-    item.append(link);
-    list.append(item);
+    const tabItem = document.createElement('li');
+    tabItem.className = 'nav-item';
+    tabItem.append(link);
+    tabList.append(tabItem);
   }
-  return list;
+  return tabList;
 }

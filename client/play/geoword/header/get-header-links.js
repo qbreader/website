@@ -10,29 +10,29 @@ const VIEWS = [
   { view: 'head-to-head', label: 'Head-to-head', page: 'compare' }
 ];
 
-function getPageHref (page, params) {
-  return `/play/geoword/${page}?` + new URLSearchParams(params);
+function getPageHref (page, queryParams) {
+  return `/play/geoword/${page}?` + new URLSearchParams(queryParams);
 }
 
 function getTabLinks ({ packetName, setName, view }) {
-  const available = packetName ? VIEWS : VIEWS.filter(({ hasSetPage }) => hasSetPage);
-  const folder = packetName ? 'results' : 'set-results';
-  const params = packetName ? { packetName } : { setName };
-  return available.map(({ label, page, view: otherView }) =>
-    ({ active: otherView === view, href: getPageHref(`${folder}/${page}`, params), label }));
+  const availableViews = packetName ? VIEWS : VIEWS.filter(({ hasSetPage }) => hasSetPage);
+  const resultsFolder = packetName ? 'results' : 'set-results';
+  const queryParams = packetName ? { packetName } : { setName };
+  return availableViews.map(({ label, page, view: tabView }) =>
+    ({ active: tabView === view, href: getPageHref(`${resultsFolder}/${page}`, queryParams), label }));
 }
 
 function getDropdownLinks ({ packetName, packetNames, view }) {
-  const { page } = VIEWS.find(other => other.view === view);
-  return packetNames.map(name => ({
-    href: getPageHref(`results/${page}`, { packetName: name }),
-    label: titleCase(name),
-    selected: name === packetName
+  const { page } = VIEWS.find(viewEntry => viewEntry.view === view);
+  return packetNames.map(dropdownPacketName => ({
+    href: getPageHref(`results/${page}`, { packetName: dropdownPacketName }),
+    label: titleCase(dropdownPacketName),
+    selected: dropdownPacketName === packetName
   }));
 }
 
 function getAllPacketsLink ({ packetName, setName, view }) {
-  const { page, hasSetPage } = VIEWS.find(other => other.view === view);
+  const { page, hasSetPage } = VIEWS.find(viewEntry => viewEntry.view === view);
   if (!setName || !hasSetPage) { return null; }
   return { active: !packetName, href: getPageHref(`set-results/${page}`, { setName }) };
 }
@@ -49,15 +49,15 @@ function getAllPacketsLink ({ packetName, setName, view }) {
 export default function getHeaderLinks ({ finishedPacketNames, packetList, packetName, setName, view }) {
   // Hidden packets aren't listed, so their set is unknown
   const currentSetName = setName ?? packetList.find(packet => packet.name === packetName)?.set.name;
-  const packetNames = packetList
+  const switchablePacketNames = packetList
     .filter(packet => packet.set.name === currentSetName)
     .map(packet => packet.name)
-    .filter(name => name === packetName || finishedPacketNames.includes(name));
-  if (packetName && !packetNames.includes(packetName)) { packetNames.push(packetName); }
+    .filter(setPacketName => setPacketName === packetName || finishedPacketNames.includes(setPacketName));
+  if (packetName && !switchablePacketNames.includes(packetName)) { switchablePacketNames.push(packetName); }
 
   return {
     allPacketsLink: getAllPacketsLink({ packetName, setName: currentSetName, view }),
-    dropdownLinks: getDropdownLinks({ packetName, packetNames, view }),
+    dropdownLinks: getDropdownLinks({ packetName, packetNames: switchablePacketNames, view }),
     title: titleCase(currentSetName ?? packetName),
     tabLinks: getTabLinks({ packetName, setName: currentSetName, view })
   };
