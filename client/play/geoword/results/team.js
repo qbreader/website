@@ -1,5 +1,6 @@
 import { titleCase } from '../../../../shared/string-utils.js';
 import formatCelerity from '../../../scripts/utilities/format-celerity.js';
+import showResultsHeader from '../header/show-results-header.js';
 
 const search = new URLSearchParams(window.location.search);
 const packetName = search.get('packetName');
@@ -7,7 +8,6 @@ const teamName = search.get('teamName');
 const division = search.get('division');
 
 document.getElementById('packet-name').textContent = titleCase(packetName);
-document.getElementById('back-link').href = `./?packetName=${packetName}`;
 
 /**
  * @param {string} text
@@ -45,6 +45,8 @@ function createBuzzCell (buzz) {
   }
   return cell;
 }
+
+showResultsHeader({ packetName, view: 'teams' });
 
 const response = await fetch(teamName
   ? '/api/geoword/admin/team?' + new URLSearchParams({ packetName, teamName, division: division ?? '', includeInactive: true })

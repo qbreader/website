@@ -1,5 +1,6 @@
 import { titleCase } from '../../../../shared/string-utils.js';
 import formatCelerity from '../../../scripts/utilities/format-celerity.js';
+import showResultsHeader from '../header/show-results-header.js';
 
 const search = new URLSearchParams(window.location.search);
 const packetName = search.get('packetName');
@@ -100,8 +101,9 @@ function showQuestions (teams, questions) {
 }
 
 document.getElementById('packet-name').textContent = `${titleCase(packetName)} (${division})`;
-document.getElementById('back-link').href = './team-leaderboard?' + new URLSearchParams({ packetName });
 document.getElementById('packet-link').href = './packet/?' + new URLSearchParams([['packetName', packetName], ['team', teamName], ['team', opponentName]]);
+
+showResultsHeader({ packetName, view: 'teams' });
 
 const response = await fetch('/api/geoword/paid/results/match?' + new URLSearchParams({ packetName, division, teamName, opponentName }));
 

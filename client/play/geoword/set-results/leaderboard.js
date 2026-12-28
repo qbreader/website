@@ -1,11 +1,9 @@
 import { readSetStats, showSetPackets } from './set-stats.js';
 import showLeaderboard from '../leaderboard-tables.js';
-import { titleCase } from '../../../../shared/string-utils.js';
+import showResultsHeader from '../header/show-results-header.js';
 
 const search = new URLSearchParams(window.location.search);
 const setName = search.get('setName');
-
-document.getElementById('set-name').textContent = titleCase(setName);
 
 fetch('/api/geoword/set-results/leaderboard?' + new URLSearchParams({ setName }))
   .then(readSetStats)
@@ -13,3 +11,5 @@ fetch('/api/geoword/set-results/leaderboard?' + new URLSearchParams({ setName })
     showSetPackets(data.packetNames);
     showLeaderboard(data.leaderboard);
   });
+
+showResultsHeader({ setName, view: 'players' });
