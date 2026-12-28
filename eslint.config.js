@@ -2,7 +2,8 @@ import importX from 'eslint-plugin-import-x';
 import neostandard from 'neostandard';
 
 export default [
-  { ignores: ['**/*.min.js'] },
+  // ssi/head.html pins the hash of docs/global.js, so --fix must not rewrite it
+  { ignores: ['**/*.min.js', 'docs/global.js'] },
   ...neostandard({
     globals: ['bootstrap', 'React', 'ReactDOM'],
     semi: true
