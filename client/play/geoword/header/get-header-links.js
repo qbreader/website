@@ -47,7 +47,7 @@ function getAllPacketsLink ({ packetName, setName, view }) {
  * @param {string} options.view
  */
 export default function getHeaderLinks ({ finishedPacketNames, packetList, packetName, setName, view }) {
-  // Hidden packets aren't listed, so their set is unknown
+  // Unpublished packets aren't in packetList; only admins and special users can view them
   const currentSetName = setName ?? packetList.find(packet => packet.name === packetName)?.set.name;
   const switchablePacketNames = packetList
     .filter(packet => packet.set.name === currentSetName)
