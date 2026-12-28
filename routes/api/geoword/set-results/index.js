@@ -1,4 +1,3 @@
-import getUsername from '../../../../database/account-info/get-username.js';
 import getCategoryLeaderboard from '../../../../database/geoword/paid/results/get-category-stats.js';
 import getFinishedPacketNames from '../../../../database/geoword/get-finished-packet-names.js';
 import getPacketNamesForSetStats from '../../../../database/geoword/get-packet-names-for-set-stats.js';
@@ -43,17 +42,13 @@ router.use(async (req, res, next) => {
 
 router.use('/stats', statsRouter);
 
-router.get('/category-stats', async (req, res) => {
-  const { packetNames, userId } = res.locals;
-  const username = await getUsername(userId);
-  const leaderboards = await getCategoryLeaderboard({ packetNames });
-  res.json({ leaderboards, username, packetNames });
-});
-
 router.get('/leaderboard', async (req, res) => {
   const { packetNames, userId } = res.locals;
-  const leaderboard = await getSetLeaderboard({ packetNames, viewerId: userId });
-  res.json({ leaderboard, packetNames });
+  const [leaderboard, categoryLeaderboards] = await Promise.all([
+    getSetLeaderboard({ packetNames, viewerId: userId }),
+    getCategoryLeaderboard({ packetNames, viewerId: userId })
+  ]);
+  res.json({ categoryLeaderboards, leaderboard, packetNames });
 });
 
 router.get('/team-leaderboard', async (req, res) => {

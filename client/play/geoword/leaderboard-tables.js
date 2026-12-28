@@ -1,5 +1,4 @@
 import createSortableTable from './create-sortable-table.js';
-import getCategoryPlayers from './get-category-players.js';
 import createTabs from '../../scripts/utilities/create-tabs.js';
 import { kebabCase } from '../../shared/string-utils.js';
 import formatCelerity from '../../scripts/utilities/format-celerity.js';
@@ -27,7 +26,7 @@ function fillPlayerRows (tbody, players) {
     row.insertCell().textContent = tossupsHeard === 0 ? '–' : `${Math.round(100 * numberCorrect / tossupsHeard)}%`;
     row.insertCell().textContent = points;
     row.insertCell().textContent = (pointsPerTossup ?? 0.0).toFixed(2);
-    row.insertCell().textContent = pointsPerGame === null ? '–' : pointsPerGame.toFixed(2);
+    row.insertCell().textContent = pointsPerGame?.toFixed(2) ?? '–';
 
     if (active === false) {
       row.classList.add('table-info');
@@ -55,9 +54,8 @@ function fillAverageRow (row, categoryStats) {
  * @param {object} options
  * @param {Object<string, Object[]>} options.categoryLeaderboards - division name -> each category's stats
  * @param {Object<string, Object[]>} options.leaderboard - division name -> each player's stats
- * @param {string} [options.viewerUsername] - highlighted in the category leaderboards
  */
-export default function showLeaderboard ({ categoryLeaderboards, leaderboard, viewerUsername }) {
+export default function showLeaderboard ({ categoryLeaderboards, leaderboard }) {
   const divs = createTabs({ tabNames: Object.keys(leaderboard) });
   const divisionTables = {};
 
@@ -93,7 +91,7 @@ export default function showLeaderboard ({ categoryLeaderboards, leaderboard, vi
     const chosenCategory = categorySelect.value;
     for (const [division, { averageRow, tbody }] of Object.entries(divisionTables)) {
       const categoryStats = categoryLeaderboards[division]?.find(({ category }) => category === chosenCategory);
-      const players = chosenCategory ? getCategoryPlayers({ categoryStats, viewerUsername }) : leaderboard[division];
+      const players = chosenCategory ? categoryStats?.players ?? [] : leaderboard[division];
       fillPlayerRows(tbody, players);
       fillAverageRow(averageRow, categoryStats);
     }

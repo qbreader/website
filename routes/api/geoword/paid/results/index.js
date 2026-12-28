@@ -3,7 +3,6 @@ import getBuzzCount from '../../../../../database/geoword/get-buzz-count.js';
 import getQuestionCount from '../../../../../database/geoword/get-question-count.js';
 import audioRouter from './audio.js';
 import buzzpointsRouter from './buzzpoints.js';
-import categoryStatsRouter from './category-stats.js';
 import headToHeadRouter from './head-to-head/index.js';
 import leaderboardRouter from './leaderboard.js';
 import packetRouter from './packet.js';
@@ -35,7 +34,6 @@ router.use(async (req, res, next) => {
 
 router.use('/audio', audioRouter);
 router.use('/buzzpoints', buzzpointsRouter);
-router.use('/category-stats', categoryStatsRouter);
 router.use('/head-to-head', headToHeadRouter);
 router.use('/leaderboard', leaderboardRouter);
 router.use('/packet', packetRouter);
