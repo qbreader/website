@@ -1,5 +1,5 @@
 import getUserById from '../../database/account-info/get-user-by-id.js';
-import { checkToken } from '../../server/authentication.js';
+import { checkToken, generateToken } from '../../server/authentication.js';
 
 import { Router } from 'express';
 
@@ -14,6 +14,8 @@ router.get('/', async (req, res) => {
   }
 
   const user = await getUserById(userId);
+  // the email may have been verified elsewhere since the token was issued
+  req.session.token = generateToken(userId, user?.verifiedEmail);
   res.json({ user });
 });
 
