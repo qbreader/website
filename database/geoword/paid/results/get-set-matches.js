@@ -8,7 +8,7 @@ import getMatch from './get-match.js';
  * @param {String[]} options.packetNames
  * @param {Array<{ teamName: string, members: ObjectId[] }>} options.teams
  * @param {ObjectId} options.viewerId
- * @returns {Promise<Array<{ division: string, packetName: string, teams: Object[] }>>} skips unplayed packets
+ * @returns {Promise<Array<{ division: string, packetName: string, teams: Object[] }>>} only packets that both teams have finished
  */
 async function getSetMatches ({ includeInactive, packetNames, teams, viewerId }) {
   const matches = await Promise.all(packetNames.map(async packetName => {
@@ -16,7 +16,7 @@ async function getSetMatches ({ includeInactive, packetNames, teams, viewerId })
     const match = await getMatch({ division, includeInactive, packetName, teams });
     return match && { division, packetName, teams: match.teams };
   }));
-  return matches.filter(Boolean);
+  return matches.filter(match => match !== null);
 }
 
 export default getSetMatches;
