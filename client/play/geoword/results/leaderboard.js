@@ -8,6 +8,6 @@ Promise.all([
   fetch('/api/geoword/paid/results/leaderboard?' + new URLSearchParams({ packetName })).then(response => response.json()),
   fetch('/api/geoword/paid/results/category-stats?' + new URLSearchParams({ packetName })).then(response => response.json())
 ]).then(([{ leaderboard }, { leaderboards, username }]) =>
-  showLeaderboard(leaderboard, { categoryLeaderboards: leaderboards, myUsername: username }));
+  showLeaderboard({ categoryLeaderboards: leaderboards, leaderboard, viewerUsername: username }));
 
 showResultsHeader({ packetName, view: 'players' });

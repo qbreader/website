@@ -4,7 +4,7 @@ import createTabs from '../../scripts/utilities/create-tabs.js';
 import { kebabCase } from '../../shared/string-utils.js';
 import formatCelerity from '../../scripts/utilities/format-celerity.js';
 
-function fillRows (tbody, players) {
+function fillPlayerRows (tbody, players) {
   tbody.replaceChildren();
   let numberSkipped = 0;
   for (const index in players) {
@@ -13,13 +13,13 @@ function fillRows (tbody, players) {
     const row = tbody.insertRow();
     if (isYou) { row.classList.add('player-standings-you'); }
     row.insertCell().textContent = parseInt(index) + 1 - numberSkipped;
-    const name = row.insertCell();
-    name.textContent = username;
+    const nameCell = row.insertCell();
+    nameCell.textContent = username;
     if (isYou) {
       const label = document.createElement('span');
       label.className = 'visually-hidden';
       label.textContent = ' (you)';
-      name.appendChild(label);
+      nameCell.appendChild(label);
     }
     row.insertCell().textContent = formatCelerity(averageCorrectCelerity ?? 0);
     row.insertCell().textContent = numberCorrect;
@@ -50,16 +50,16 @@ function fillAverageRow (row, categoryStats) {
 }
 
 /**
- * Builds the individual leaderboard tabs, one table per division.
+ * Builds the individual leaderboard tabs, one table per division, and the category dropdown.
  * Players with `active: false` are highlighted and left out of the ranking.
- * @param {Object<string, Object[]>} leaderboard - division name -> each player's stats
- * @param {object} [byCategory] - adds a choice of category to `#category`
- * @param {Object<string, Object[]>} byCategory.categoryLeaderboards - division name -> each category's stats
- * @param {string} byCategory.myUsername
+ * @param {object} options
+ * @param {Object<string, Object[]>} options.categoryLeaderboards - division name -> each category's stats
+ * @param {Object<string, Object[]>} options.leaderboard - division name -> each player's stats
+ * @param {string} [options.viewerUsername] - highlighted in the category leaderboards
  */
-export default function showLeaderboard (leaderboard, byCategory) {
+export default function showLeaderboard ({ categoryLeaderboards, leaderboard, viewerUsername }) {
   const divs = createTabs({ tabNames: Object.keys(leaderboard) });
-  const tables = {};
+  const divisionTables = {};
 
   for (const division of Object.keys(leaderboard)) {
     const kebabed = kebabCase(division);
@@ -68,8 +68,8 @@ export default function showLeaderboard (leaderboard, byCategory) {
     const averageRow = table.tHead.insertRow();
     averageRow.className = 'table-active d-none';
     const tbody = table.createTBody();
-    fillRows(tbody, leaderboard[division]);
-    tables[division] = { averageRow, tbody };
+    fillPlayerRows(tbody, leaderboard[division]);
+    divisionTables[division] = { averageRow, tbody };
 
     if (leaderboard[division].some(({ pointsPerGame }) => pointsPerGame !== null)) {
       const note = document.createElement('p');
@@ -83,20 +83,18 @@ export default function showLeaderboard (leaderboard, byCategory) {
     divs[division].appendChild(wrapper);
   }
 
-  if (!byCategory) { return; }
-
-  const { categoryLeaderboards, myUsername } = byCategory;
-  const select = document.getElementById('category');
+  const categorySelect = document.getElementById('category');
   const categories = Object.values(categoryLeaderboards).flat().map(({ category }) => category);
-  for (const category of [...new Set(categories)].sort()) {
-    select.add(new window.Option(category));
+  for (const category of new Set(categories.sort())) {
+    categorySelect.add(new window.Option(category));
   }
 
-  select.addEventListener('change', () => {
-    for (const [division, { averageRow, tbody }] of Object.entries(tables)) {
-      const categoryStats = categoryLeaderboards[division]?.find(({ category }) => category === select.value);
-      const players = select.value ? getCategoryPlayers({ categoryStats, myUsername }) : leaderboard[division];
-      fillRows(tbody, players);
+  categorySelect.addEventListener('change', () => {
+    const chosenCategory = categorySelect.value;
+    for (const [division, { averageRow, tbody }] of Object.entries(divisionTables)) {
+      const categoryStats = categoryLeaderboards[division]?.find(({ category }) => category === chosenCategory);
+      const players = chosenCategory ? getCategoryPlayers({ categoryStats, viewerUsername }) : leaderboard[division];
+      fillPlayerRows(tbody, players);
       fillAverageRow(averageRow, categoryStats);
     }
   });

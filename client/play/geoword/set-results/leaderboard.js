@@ -10,7 +10,7 @@ Promise.all([
   fetch('/api/geoword/set-results/category-stats?' + new URLSearchParams({ setName })).then(readSetStats)
 ]).then(([{ leaderboard, packetNames }, { leaderboards, username }]) => {
   showSetPackets(packetNames);
-  showLeaderboard(leaderboard, { categoryLeaderboards: leaderboards, myUsername: username });
+  showLeaderboard({ categoryLeaderboards: leaderboards, leaderboard, viewerUsername: username });
 });
 
 showResultsHeader({ setName, view: 'players' });
