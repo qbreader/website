@@ -5,6 +5,7 @@ import getPacketNamesForSetStats from '../../../../database/geoword/get-packet-n
 import getSet from '../../../../database/geoword/get-set.js';
 import getSetLeaderboard from '../../../../database/geoword/paid/results/get-set-leaderboard.js';
 import getSetTeamLeaderboard from '../../../../database/geoword/paid/results/get-set-team-leaderboard.js';
+import getUserStats from '../../../../database/geoword/paid/results/get-user-stats.js';
 import hasPacketPrivileges from '../../../../database/geoword/has-packet-privileges.js';
 import requireUser from '../../../require-user.js';
 import validate, { rules } from '../../../validators/schema.js';
@@ -51,6 +52,14 @@ router.get('/leaderboard', async (req, res) => {
   const { packetNames, userId } = res.locals;
   const leaderboard = await getSetLeaderboard({ packetNames, viewerId: userId });
   res.json({ leaderboard, packetNames });
+});
+
+router.get('/stats', async (req, res) => {
+  const { packetNames, userId } = res.locals;
+  const stats = await Promise.all(packetNames.map(async packetName => ({ packetName, ...await getUserStats(packetName, userId) })));
+  // Someone with packet privileges can view packets they haven't played
+  const packets = stats.filter(({ buzzArray }) => buzzArray.length > 0);
+  res.json({ packetNames, packets });
 });
 
 router.get('/team-leaderboard', async (req, res) => {

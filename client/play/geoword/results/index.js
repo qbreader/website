@@ -1,7 +1,9 @@
 import { escapeHTML } from '../../../../shared/string-utils.js';
 import formatCelerity from '../../../scripts/utilities/format-celerity.js';
+import formatRank from '../format-rank.js';
 import recordProtest from '../record-protest.js';
 import showResultsHeader from '../header/show-results-header.js';
+import summarizeBuzzes from '../summarize-buzzes.js';
 
 const search = new URLSearchParams(window.location.search);
 const packetName = search.get('packetName');
@@ -14,13 +16,8 @@ fetch('/api/geoword/paid/results/stats?' + new URLSearchParams({ packetName }))
     const { buzzArray, division, leaderboard } = data;
     document.getElementById('division').textContent = division;
 
-    const numberCorrect = buzzArray.filter(buzz => buzz.points > 0).length;
-    const points = buzzArray.reduce((total, buzz) => total + buzz.points, 0);
-    const tossupsHeard = buzzArray.length;
-    const totalCorrectCelerity = buzzArray.filter(buzz => buzz.points > 0).reduce((total, buzz) => total + buzz.celerity, 0);
-    const averageCorrectCelerity = formatCelerity(numberCorrect === 0 ? 0 : totalCorrectCelerity / numberCorrect);
-    const pointsPerTossup = (tossupsHeard === 0 ? 0 : points / tossupsHeard).toFixed(2);
-    document.getElementById('statline').textContent = `${pointsPerTossup} points per question (${points} points / ${tossupsHeard} TUH), celerity: ${averageCorrectCelerity}`;
+    const { averageCorrectCelerity, numberCorrect, points, pointsPerTossup, tossupsHeard } = summarizeBuzzes(buzzArray);
+    document.getElementById('statline').textContent = `${pointsPerTossup.toFixed(2)} points per question (${points} points / ${tossupsHeard} TUH), celerity: ${formatCelerity(averageCorrectCelerity)}`;
 
     document.getElementById('rank-note').classList.toggle('d-none', numberCorrect === tossupsHeard);
 
@@ -79,11 +76,6 @@ document.getElementById('protest-submit').addEventListener('click', async () => 
     status.innerHTML = `Your protest could not be recorded. ${getProtestLinkString({ questionNumber })}`;
   }
 });
-
-function formatRank (rank, points) {
-  if (rank == null) { return '—'; }
-  return points > 0 ? rank : `(${rank})`;
-}
 
 function getPromptString (buzz) {
   if (!buzz?.prompts) {

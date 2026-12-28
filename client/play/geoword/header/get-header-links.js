@@ -2,7 +2,7 @@ import { titleCase } from '../../../../shared/string-utils.js';
 
 // Each view is at results/<page> for a packet and, with `hasSetPage`, set-results/<page> for a set
 const VIEWS = [
-  { view: 'you', label: 'You', page: '' },
+  { view: 'you', label: 'You', page: '', hasSetPage: true },
   { view: 'players', label: 'Players', page: 'leaderboard', hasSetPage: true },
   { view: 'teams', label: 'Teams', page: 'team-leaderboard', hasSetPage: true },
   { view: 'categories', label: 'Categories', page: 'category-stats', hasSetPage: true },

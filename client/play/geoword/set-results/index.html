@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>QBReader - Play - Geoword - Set Results - You</title>
+    <!--#include virtual="/ssi/head.html" -->
+    <meta name="description" content="Your geoword stats across a set.">
+</head>
+
+<body>
+    <!--#include virtual="/ssi/nav.html" -->
+
+    <div class="container-xl mt-3 mb-5 pb-5">
+        <div id="results-header"></div>
+        <p class="text-body-secondary small" id="packets-note"></p>
+        <h2 class="h5">By packet</h2>
+        <div class="table-responsive mb-4" id="packet-stats"></div>
+        <h2 class="h5">Your buzzes</h2>
+        <p class="text-body-secondary small">
+            Click a column to sort by it. A rank in parentheses is where you would have placed if you answered correctly.
+        </p>
+        <div class="table-responsive" id="buzzes"></div>
+    </div>
+
+    <script type="module" src="./index.js"></script>
+</body>
+
+</html>
