@@ -8,4 +8,4 @@ document.getElementById('packet-name').textContent = titleCase(packetName);
 
 fetch('/api/geoword/admin/leaderboard?' + new URLSearchParams({ packetName, includeInactive: true }))
   .then(response => response.json())
-  .then(data => showLeaderboard(data.leaderboard));
+  .then(showLeaderboard);

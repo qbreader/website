@@ -6,7 +6,7 @@ import { escapeHTML } from '../../../../shared/string-utils.js';
  * @param {object} options
  * @param {string} [options.packetName] - leave out on set-wide pages
  * @param {string} [options.setName] - only needed on set-wide pages
- * @param {'you' | 'players' | 'teams' | 'categories' | 'tossups' | 'head-to-head'} options.view
+ * @param {'you' | 'players' | 'teams' | 'tossups' | 'head-to-head'} options.view
  */
 export default async function showResultsHeader ({ packetName, setName, view }) {
   const [{ packetList }, { packetNames: finishedPacketNames }] = await Promise.all([

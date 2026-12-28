@@ -9,7 +9,7 @@ fetch('/api/geoword/set-results/leaderboard?' + new URLSearchParams({ setName })
   .then(readSetStats)
   .then(data => {
     showSetPackets(data.packetNames);
-    showLeaderboard(data.leaderboard);
+    showLeaderboard(data);
   });
 
 showResultsHeader({ setName, view: 'players' });

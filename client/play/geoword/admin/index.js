@@ -7,7 +7,6 @@ import { titleCase } from '../../../../shared/string-utils.js';
 const TOOL_ROWS = [
   [
     ['Stats', '/play/geoword/admin/stats', 'primary'],
-    ['Category Stats', '/play/geoword/admin/category-stats', 'primary'],
     ['Leaderboard', '/play/geoword/admin/leaderboard', 'primary'],
     ['Team LB', '/play/geoword/results/team-leaderboard', 'primary']
   ],

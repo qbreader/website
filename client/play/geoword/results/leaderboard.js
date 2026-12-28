@@ -6,6 +6,6 @@ const packetName = search.get('packetName');
 
 fetch('/api/geoword/paid/results/leaderboard?' + new URLSearchParams({ packetName }))
   .then(response => response.json())
-  .then(data => showLeaderboard(data.leaderboard));
+  .then(showLeaderboard);
 
 showResultsHeader({ packetName, view: 'players' });
