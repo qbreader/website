@@ -1,11 +1,11 @@
 import getSetMatches from '../../../../../database/geoword/paid/results/get-set-matches.js';
-import setPlayerTeams from '../../set-player-teams.js';
+import loadPlayerTeams from '../../load-player-teams.js';
 
 import { Router } from 'express';
 
 const router = Router();
 
-router.get('/', setPlayerTeams, async (req, res) => {
+router.get('/', loadPlayerTeams, async (req, res) => {
   const { packetNames, teams, userId } = res.locals;
 
   // Includes buzzes left out of rankings, such as an admin's

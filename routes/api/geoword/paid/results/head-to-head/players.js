@@ -1,12 +1,12 @@
 import getMatch from '../../../../../../database/geoword/paid/results/get-match.js';
-import setPlayerTeams from '../../../set-player-teams.js';
+import loadPlayerTeams from '../../../load-player-teams.js';
 import validate, { rules } from '../../../../../validators/schema.js';
 
 import { Router } from 'express';
 
 const router = Router();
 
-router.get('/', setPlayerTeams, async (req, res) => {
+router.get('/', loadPlayerTeams, async (req, res) => {
   const { teams } = res.locals;
   const { division, packetName } = validate(req.query, {
     division: rules.string(),
