@@ -117,4 +117,6 @@ function getProtestStatusHTML (buzz) {
   return html;
 }
 
+document.getElementById('team-link').href = `./team?packetName=${packetName}`;
+
 showResultsHeader({ packetName, view: 'you' });

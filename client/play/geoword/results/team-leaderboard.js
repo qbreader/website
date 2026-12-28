@@ -8,6 +8,4 @@ fetch('/api/geoword/paid/results/team-leaderboard?' + new URLSearchParams({ pack
   .then(response => response.json())
   .then(data => showTeamLeaderboard(data.teamLeaderboard, packetName));
 
-document.getElementById('team-link').href = `./team?packetName=${packetName}`;
-
 showResultsHeader({ packetName, view: 'teams' });
