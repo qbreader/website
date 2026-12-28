@@ -13,10 +13,10 @@ export default async function showResultsHeader ({ packetName, setName, view }) 
     fetch('/api/geoword/my-finished-packets').then(response => response.json())
   ]);
 
-  const { scopeLinks, title, viewLinks } = getHeaderLinks({ finishedPacketNames, packetList, packetName, setName, view });
+  const { allPacketsLink, packetLinks, title, viewLinks } = getHeaderLinks({ finishedPacketNames, packetList, packetName, setName, view });
   document.getElementById('results-header').replaceChildren(
     createBreadcrumb(),
-    createTitleRow(title, scopeLinks),
+    createTitleRow({ allPacketsLink, packetLinks, title }),
     createViewTabs(viewLinks)
   );
 }
@@ -32,7 +32,7 @@ function createBreadcrumb () {
   return breadcrumb;
 }
 
-function createTitleRow (title, scopeLinks) {
+function createTitleRow ({ allPacketsLink, packetLinks, title }) {
   const heading = document.createElement('h1');
   heading.className = 'h4 mb-0';
   heading.textContent = title;
@@ -40,7 +40,12 @@ function createTitleRow (title, scopeLinks) {
   const select = document.createElement('select');
   select.className = 'form-select w-auto';
   select.setAttribute('aria-label', 'Packet');
-  for (const { href, label, selected } of scopeLinks) {
+  if (!packetLinks.some(link => link.selected)) {
+    const placeholder = new window.Option('Choose a packet', '', true, true);
+    placeholder.disabled = true;
+    select.add(placeholder);
+  }
+  for (const { href, label, selected } of packetLinks) {
     select.add(new window.Option(label, href, selected, selected));
   }
   select.addEventListener('change', () => { window.location.href = select.value; });
@@ -48,7 +53,19 @@ function createTitleRow (title, scopeLinks) {
   const row = document.createElement('div');
   row.className = 'd-flex flex-wrap align-items-center gap-3 mb-2';
   row.append(heading, select);
+  if (allPacketsLink) { row.append(createAllPacketsLink(allPacketsLink)); }
   return row;
+}
+
+function createAllPacketsLink ({ active, href }) {
+  const link = document.createElement('a');
+  if (active) {
+    link.className = 'fw-bold text-body text-decoration-none';
+    link.setAttribute('aria-current', 'page');
+  }
+  link.href = href;
+  link.textContent = 'All packets';
+  return link;
 }
 
 function createViewTabs (viewLinks) {

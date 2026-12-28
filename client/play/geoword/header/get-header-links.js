@@ -23,19 +23,21 @@ function getViewLinks ({ packetName, setName, view }) {
     ({ active: otherView === view, href: getPageHref(`${folder}/${page}`, params), label }));
 }
 
-/** The current view for each packet, and for the whole set if the view has a set-wide page. */
-function getScopeLinks ({ packetName, packetNames, setName, view }) {
-  const { page, hasSetPage } = VIEWS.find(other => other.view === view);
-  const links = packetNames.map(name => ({
+/** The current view for each packet. */
+function getPacketLinks ({ packetName, packetNames, view }) {
+  const { page } = VIEWS.find(other => other.view === view);
+  return packetNames.map(name => ({
     href: getPageHref(`results/${page}`, { packetName: name }),
     label: titleCase(name),
     selected: name === packetName
   }));
+}
 
-  if (setName && hasSetPage) {
-    links.unshift({ href: getPageHref(`set-results/${page}`, { setName }), label: 'All packets', selected: !packetName });
-  }
-  return links;
+/** The current view for the whole set, or null if it has no set-wide page. */
+function getAllPacketsLink ({ packetName, setName, view }) {
+  const { page, hasSetPage } = VIEWS.find(other => other.view === view);
+  if (!setName || !hasSetPage) { return null; }
+  return { active: !packetName, href: getPageHref(`set-results/${page}`, { setName }) };
 }
 
 /**
@@ -57,7 +59,8 @@ export default function getHeaderLinks ({ finishedPacketNames, packetList, packe
   if (packetName && !packetNames.includes(packetName)) { packetNames.push(packetName); }
 
   return {
-    scopeLinks: getScopeLinks({ packetName, packetNames, setName: currentSetName, view }),
+    allPacketsLink: getAllPacketsLink({ packetName, setName: currentSetName, view }),
+    packetLinks: getPacketLinks({ packetName, packetNames, view }),
     title: titleCase(currentSetName ?? packetName),
     viewLinks: getViewLinks({ packetName, setName: currentSetName, view })
   };
