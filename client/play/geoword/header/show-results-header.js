@@ -1,4 +1,5 @@
 import getHeaderLinks from './get-header-links.js';
+import { escapeHTML } from '../../../../shared/string-utils.js';
 
 /**
  * Fills `#results-header` with the set's name, a packet switcher and a tab for each view.
@@ -12,76 +13,28 @@ export default async function showResultsHeader ({ packetName, setName, view }) 
     fetch('/api/geoword/packet-list').then(response => response.json()),
     fetch('/api/geoword/my-finished-packets').then(response => response.json())
   ]);
-
   const { allPacketsLink, dropdownLinks, title, tabLinks } = getHeaderLinks({ finishedPacketNames, packetList, packetName, setName, view });
-  document.getElementById('results-header').replaceChildren(
-    createBreadcrumb(),
-    createTitleRow({ allPacketsLink, dropdownLinks, title }),
-    createTabs(tabLinks)
-  );
-}
 
-function createBreadcrumb () {
-  const link = document.createElement('a');
-  link.href = '/play/geoword/';
-  link.textContent = 'Geoword';
+  const placeholder = dropdownLinks.some(link => link.selected) ? '' : '<option selected disabled>Choose a packet</option>';
+  const options = dropdownLinks.map(({ href, label, selected }) =>
+    `<option value="${escapeHTML(href)}" ${selected ? 'selected' : ''}>${escapeHTML(label)}</option>`);
 
-  const breadcrumb = document.createElement('p');
-  breadcrumb.className = 'small mb-1';
-  breadcrumb.append(link);
-  return breadcrumb;
-}
+  const allPacketsClass = allPacketsLink?.active ? 'fw-bold text-body text-decoration-none' : '';
+  const allPackets = allPacketsLink
+    ? `<a class="${allPacketsClass}" href="${escapeHTML(allPacketsLink.href)}" ${allPacketsLink.active ? 'aria-current="page"' : ''}>All packets</a>`
+    : '';
 
-function createTitleRow ({ allPacketsLink, dropdownLinks, title }) {
-  const heading = document.createElement('h1');
-  heading.className = 'h4 mb-0';
-  heading.textContent = title;
+  const tabs = tabLinks.map(({ active, href, label }) =>
+    `<li class="nav-item"><a class="nav-link ${active ? 'active' : ''}" ${active ? 'aria-current="page"' : ''} href="${escapeHTML(href)}">${label}</a></li>`);
 
-  const packetSelect = document.createElement('select');
-  packetSelect.className = 'form-select w-auto';
-  packetSelect.setAttribute('aria-label', 'Packet');
-  if (!dropdownLinks.some(link => link.selected)) {
-    const placeholder = new window.Option('Choose a packet', '', true, true);
-    placeholder.disabled = true;
-    packetSelect.add(placeholder);
-  }
-  for (const { href, label, selected } of dropdownLinks) {
-    packetSelect.add(new window.Option(label, href, selected, selected));
-  }
-  packetSelect.addEventListener('change', () => { window.location.href = packetSelect.value; });
-
-  const titleRow = document.createElement('div');
-  titleRow.className = 'd-flex flex-wrap align-items-center gap-3 mb-2';
-  titleRow.append(heading, packetSelect);
-  if (allPacketsLink) { titleRow.append(createAllPacketsLink(allPacketsLink)); }
-  return titleRow;
-}
-
-function createAllPacketsLink ({ active, href }) {
-  const link = document.createElement('a');
-  if (active) {
-    link.className = 'fw-bold text-body text-decoration-none';
-    link.setAttribute('aria-current', 'page');
-  }
-  link.href = href;
-  link.textContent = 'All packets';
-  return link;
-}
-
-function createTabs (tabLinks) {
-  const tabList = document.createElement('ul');
-  tabList.className = 'nav nav-pills border-bottom pb-2 mb-3';
-  for (const { active, href, label } of tabLinks) {
-    const link = document.createElement('a');
-    link.className = active ? 'nav-link active' : 'nav-link';
-    if (active) { link.setAttribute('aria-current', 'page'); }
-    link.href = href;
-    link.textContent = label;
-
-    const tabItem = document.createElement('li');
-    tabItem.className = 'nav-item';
-    tabItem.append(link);
-    tabList.append(tabItem);
-  }
-  return tabList;
+  const header = document.getElementById('results-header');
+  header.innerHTML = `
+    <p class="small mb-1"><a href="/play/geoword/">Geoword</a></p>
+    <div class="d-flex flex-wrap align-items-center gap-3 mb-2">
+      <h1 class="h4 mb-0">${escapeHTML(title)}</h1>
+      <select class="form-select w-auto" aria-label="Packet">${placeholder}${options.join('')}</select>
+      ${allPackets}
+    </div>
+    <ul class="nav nav-pills border-bottom pb-2 mb-3">${tabs.join('')}</ul>`;
+  header.querySelector('select').addEventListener('change', event => { window.location.href = event.target.value; });
 }
