@@ -6,7 +6,7 @@ const VIEWS = [
   { view: 'players', label: 'Players', page: 'leaderboard', hasSetPage: true },
   { view: 'teams', label: 'Teams', page: 'team-leaderboard', hasSetPage: true },
   { view: 'tossups', label: 'Tossups', page: 'packet/' },
-  { view: 'head-to-head', label: 'Head-to-head', page: 'head-to-head' }
+  { view: 'head-to-head', label: 'Head-to-head', page: 'head-to-head', hasSetPage: true }
 ];
 
 function getPageHref (page, queryParams) {

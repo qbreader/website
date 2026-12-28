@@ -5,6 +5,7 @@ import getSet from '../../../../database/geoword/get-set.js';
 import getSetLeaderboard from '../../../../database/geoword/paid/results/get-set-leaderboard.js';
 import getSetTeamLeaderboard from '../../../../database/geoword/paid/results/get-set-team-leaderboard.js';
 import hasPacketPrivileges from '../../../../database/geoword/has-packet-privileges.js';
+import headToHeadRouter from './head-to-head/index.js';
 import requireUser from '../../../require-user.js';
 import statsRouter from './stats.js';
 import validate, { rules } from '../../../validators/schema.js';
@@ -37,9 +38,11 @@ router.use(async (req, res, next) => {
     return res.status(403).send('You must finish a packet that counts toward this set before viewing its cumulative stats.');
   }
 
+  res.locals.setId = set._id;
   next();
 });
 
+router.use('/head-to-head', headToHeadRouter);
 router.use('/stats', statsRouter);
 
 router.get('/leaderboard', async (req, res) => {
