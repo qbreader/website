@@ -1,6 +1,8 @@
 import star from '../../scripts/auth/star.js';
 import { removeParentheses } from '../../../shared/string-utils.js';
 
+const starredTossupIds = new Set(await star.getStarredTossupIds());
+
 /**
  * Creates a card for a tossup question and appends it to the room history element.
  * This differs from a TossupCard react component in that this is designed for game modes,
@@ -20,7 +22,7 @@ export default async function addTossupGameCard ({ roomHistoryId = 'room-history
   const reportQuestionId = `report-question-${uniqueId}`;
   const starTossupId = `star-tossup-${uniqueId}`;
 
-  starred = starred ?? await star.isStarredTossup(_id);
+  starred = starred ?? starredTossupIds.has(_id);
 
   // append a card containing the question to the history element
   const card = document.createElement('div');
