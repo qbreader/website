@@ -19,27 +19,40 @@ fetch('/api/geoword/has-admin-access')
   });
 
 /**
+ * @param {{ name: string, costInCents?: number }} packet
+ * @param {boolean} finished
+ * @returns {HTMLLIElement} the packet's name with a link to play it, or to its results once finished
+ */
+function createPacketRow ({ name, costInCents }, finished) {
+  const title = document.createElement('span');
+  title.textContent = titleCase(name);
+
+  const playPage = costInCents ? 'payment' : 'division/';
+  const link = document.createElement('a');
+  link.className = finished ? 'btn btn-sm btn-success' : 'btn btn-sm btn-primary';
+  link.href = `./${finished ? 'results/' : playPage}?` + new URLSearchParams({ packetName: name });
+  link.textContent = finished ? 'Results' : 'Play';
+  link.setAttribute('aria-label', `${link.textContent} ${title.textContent}`);
+
+  const row = document.createElement('li');
+  row.className = 'list-group-item d-flex justify-content-between align-items-center gap-2';
+  row.append(title, link);
+  return row;
+}
+
+/**
  * @param {object} params
  * @param {string} params.setName
  * @param {object[]} params.packets
+ * @param {Set<string>} params.finishedPackets
  * @param {boolean} params.hasRegistration
  * @param {boolean} params.onTeam
  * @returns {HTMLDivElement} a grid column holding the set's card
  */
-function createSetCard ({ setName, packets, hasRegistration, onTeam }) {
-  const buttons = document.createElement('div');
-  buttons.className = 'd-flex flex-wrap gap-2';
-  for (const packet of packets) {
-    const a = document.createElement('a');
-    a.className = 'btn btn-sm btn-primary';
-    a.href = './' + (packet.costInCents ? 'payment' : 'division/') + '?packetName=' + packet.name;
-    a.textContent = titleCase(packet.name);
-    buttons.appendChild(a);
-  }
-
-  const cardBody = document.createElement('div');
-  cardBody.className = 'card-body border-top';
-  cardBody.appendChild(buttons);
+function createSetCard ({ setName, packets, finishedPackets, hasRegistration, onTeam }) {
+  const cardBody = document.createElement('ul');
+  cardBody.className = 'list-group list-group-flush border-top';
+  cardBody.append(...packets.map(packet => createPacketRow(packet, finishedPackets.has(packet.name))));
   const content = [createSetStatsLinks(setName), cardBody];
 
   if (hasRegistration) {
@@ -63,13 +76,15 @@ function createSetCard ({ setName, packets, hasRegistration, onTeam }) {
 Promise.all([
   fetch('/api/geoword/packet-list').then(response => response.json()),
   fetch('/api/geoword/set-list').then(response => response.json()),
-  fetch('/api/geoword/my-teams').then(response => response.json())
-]).then(([{ packetList }, { setList }, { setNames }]) => {
+  fetch('/api/geoword/my-teams').then(response => response.json()),
+  fetch('/api/geoword/my-finished-packets').then(response => response.json())
+]).then(([{ packetList }, { setList }, { setNames }, { packetNames }]) => {
+  const finishedPackets = new Set(packetNames);
   const registrationSets = new Set(setList.map(set => set.name));
   const teamSets = new Set(setNames);
   const packetsBySet = Map.groupBy(packetList, packet => packet.set.name);
   document.getElementById('set-list').replaceChildren(
-    ...[...packetsBySet].map(([setName, packets]) => createSetCard({ setName, packets, hasRegistration: registrationSets.has(setName), onTeam: teamSets.has(setName) }))
+    ...[...packetsBySet].map(([setName, packets]) => createSetCard({ setName, packets, finishedPackets, hasRegistration: registrationSets.has(setName), onTeam: teamSets.has(setName) }))
   );
 });
 

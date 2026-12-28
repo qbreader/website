@@ -1,8 +1,7 @@
 import getUsername from '../../../../database/account-info/get-username.js';
 import getCategoryLeaderboard from '../../../../database/geoword/paid/results/get-category-stats.js';
-import getBuzzCount from '../../../../database/geoword/get-buzz-count.js';
+import getFinishedPacketNames from '../../../../database/geoword/get-finished-packet-names.js';
 import getPacketNamesForSetStats from '../../../../database/geoword/get-packet-names-for-set-stats.js';
-import getQuestionCount from '../../../../database/geoword/get-question-count.js';
 import getSet from '../../../../database/geoword/get-set.js';
 import getSetLeaderboard from '../../../../database/geoword/paid/results/get-set-leaderboard.js';
 import getSetTeamLeaderboard from '../../../../database/geoword/paid/results/get-set-team-leaderboard.js';
@@ -29,11 +28,9 @@ router.use(async (req, res, next) => {
   }
 
   const setStatsPacketNames = await getPacketNamesForSetStats(set._id);
-  const viewable = await Promise.all(setStatsPacketNames.map(async packetName => {
-    if (await hasPacketPrivileges(packetName, userId)) { return true; }
-    const [buzzCount, questionCount] = await Promise.all([getBuzzCount(packetName, userId), getQuestionCount(packetName)]);
-    return buzzCount >= questionCount;
-  }));
+  const finishedPacketNames = await getFinishedPacketNames(userId);
+  const viewable = await Promise.all(setStatsPacketNames.map(async packetName =>
+    finishedPacketNames.includes(packetName) || await hasPacketPrivileges(packetName, userId)));
 
   res.locals.packetNames = setStatsPacketNames.filter((_, index) => viewable[index]);
   if (res.locals.packetNames.length === 0) {
