@@ -14,8 +14,7 @@ function getPageHref (page, params) {
   return `/play/geoword/${page}?` + new URLSearchParams(params);
 }
 
-/** The views of the current packet, or of the whole set if there is no `packetName`. */
-function getViewLinks ({ packetName, setName, view }) {
+function getTabLinks ({ packetName, setName, view }) {
   const available = packetName ? VIEWS : VIEWS.filter(({ hasSetPage }) => hasSetPage);
   const folder = packetName ? 'results' : 'set-results';
   const params = packetName ? { packetName } : { setName };
@@ -23,8 +22,7 @@ function getViewLinks ({ packetName, setName, view }) {
     ({ active: otherView === view, href: getPageHref(`${folder}/${page}`, params), label }));
 }
 
-/** The current view for each packet. */
-function getPacketLinks ({ packetName, packetNames, view }) {
+function getDropdownLinks ({ packetName, packetNames, view }) {
   const { page } = VIEWS.find(other => other.view === view);
   return packetNames.map(name => ({
     href: getPageHref(`results/${page}`, { packetName: name }),
@@ -33,7 +31,6 @@ function getPacketLinks ({ packetName, packetNames, view }) {
   }));
 }
 
-/** The current view for the whole set, or null if it has no set-wide page. */
 function getAllPacketsLink ({ packetName, setName, view }) {
   const { page, hasSetPage } = VIEWS.find(other => other.view === view);
   if (!setName || !hasSetPage) { return null; }
@@ -60,8 +57,8 @@ export default function getHeaderLinks ({ finishedPacketNames, packetList, packe
 
   return {
     allPacketsLink: getAllPacketsLink({ packetName, setName: currentSetName, view }),
-    packetLinks: getPacketLinks({ packetName, packetNames, view }),
+    dropdownLinks: getDropdownLinks({ packetName, packetNames, view }),
     title: titleCase(currentSetName ?? packetName),
-    viewLinks: getViewLinks({ packetName, setName: currentSetName, view })
+    tabLinks: getTabLinks({ packetName, setName: currentSetName, view })
   };
 }

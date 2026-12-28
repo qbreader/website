@@ -13,11 +13,11 @@ export default async function showResultsHeader ({ packetName, setName, view }) 
     fetch('/api/geoword/my-finished-packets').then(response => response.json())
   ]);
 
-  const { allPacketsLink, packetLinks, title, viewLinks } = getHeaderLinks({ finishedPacketNames, packetList, packetName, setName, view });
+  const { allPacketsLink, dropdownLinks, title, tabLinks } = getHeaderLinks({ finishedPacketNames, packetList, packetName, setName, view });
   document.getElementById('results-header').replaceChildren(
     createBreadcrumb(),
-    createTitleRow({ allPacketsLink, packetLinks, title }),
-    createViewTabs(viewLinks)
+    createTitleRow({ allPacketsLink, dropdownLinks, title }),
+    createTabs(tabLinks)
   );
 }
 
@@ -32,7 +32,7 @@ function createBreadcrumb () {
   return breadcrumb;
 }
 
-function createTitleRow ({ allPacketsLink, packetLinks, title }) {
+function createTitleRow ({ allPacketsLink, dropdownLinks, title }) {
   const heading = document.createElement('h1');
   heading.className = 'h4 mb-0';
   heading.textContent = title;
@@ -40,12 +40,12 @@ function createTitleRow ({ allPacketsLink, packetLinks, title }) {
   const select = document.createElement('select');
   select.className = 'form-select w-auto';
   select.setAttribute('aria-label', 'Packet');
-  if (!packetLinks.some(link => link.selected)) {
+  if (!dropdownLinks.some(link => link.selected)) {
     const placeholder = new window.Option('Choose a packet', '', true, true);
     placeholder.disabled = true;
     select.add(placeholder);
   }
-  for (const { href, label, selected } of packetLinks) {
+  for (const { href, label, selected } of dropdownLinks) {
     select.add(new window.Option(label, href, selected, selected));
   }
   select.addEventListener('change', () => { window.location.href = select.value; });
@@ -68,10 +68,10 @@ function createAllPacketsLink ({ active, href }) {
   return link;
 }
 
-function createViewTabs (viewLinks) {
+function createTabs (tabLinks) {
   const list = document.createElement('ul');
   list.className = 'nav nav-pills border-bottom pb-2 mb-3';
-  for (const { active, href, label } of viewLinks) {
+  for (const { active, href, label } of tabLinks) {
     const link = document.createElement('a');
     link.className = active ? 'nav-link active' : 'nav-link';
     if (active) { link.setAttribute('aria-current', 'page'); }
