@@ -1,10 +1,9 @@
-import { escapeHTML, removeParentheses, titleCase } from '../../../../shared/string-utils.js';
+import { escapeHTML, removeParentheses } from '../../../../shared/string-utils.js';
 import formatCelerity from '../../../scripts/utilities/format-celerity.js';
+import showResultsHeader from '../header/show-results-header.js';
 
 const search = new URLSearchParams(window.location.search);
 const packetName = search.get('packetName');
-const packetTitle = titleCase(packetName);
-document.getElementById('packet-name').textContent = packetTitle;
 
 let division;
 
@@ -107,3 +106,5 @@ document.getElementById('form').addEventListener('submit', event => {
       document.getElementById('root').innerHTML = innerHTML;
     });
 });
+
+showResultsHeader({ packetName, view: 'head-to-head' });

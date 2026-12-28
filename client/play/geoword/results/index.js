@@ -1,16 +1,12 @@
-import { escapeHTML, titleCase } from '../../../../shared/string-utils.js';
+import { escapeHTML } from '../../../../shared/string-utils.js';
 import formatCelerity from '../../../scripts/utilities/format-celerity.js';
 import recordProtest from '../record-protest.js';
+import showResultsHeader from '../header/show-results-header.js';
 
 const search = new URLSearchParams(window.location.search);
 const packetName = search.get('packetName');
-const packetTitle = titleCase(packetName);
 const protestModal = document.getElementById('protest-modal');
 const justificationInput = document.getElementById('protest-justification');
-
-document.getElementById('compare-link').href = `./compare?packetName=${packetName}`;
-document.getElementById('category-stats-link').href = `./category-stats?packetName=${packetName}`;
-document.getElementById('packet-name').textContent = packetTitle;
 
 fetch('/api/geoword/paid/results/stats?' + new URLSearchParams({ packetName }))
   .then(response => response.json())
@@ -84,14 +80,6 @@ document.getElementById('protest-submit').addEventListener('click', async () => 
   }
 });
 
-document.getElementById('leaderboard-link').href = `./leaderboard?packetName=${packetName}`;
-document.getElementById('team-leaderboard-link').href = `./team-leaderboard?packetName=${packetName}`;
-document.getElementById('team-link').href = `./team?packetName=${packetName}`;
-fetch('/api/geoword/paid/results/has-team?' + new URLSearchParams({ packetName }))
-  .then(response => response.json())
-  .then(({ hasTeam }) => document.getElementById('team-link-container').classList.toggle('d-none', !hasTeam));
-document.getElementById('packet-link').href = `./packet/?packetName=${packetName}`;
-
 function formatRank (rank, points) {
   if (rank == null) { return '—'; }
   return points > 0 ? rank : `(${rank})`;
@@ -128,3 +116,7 @@ function getProtestStatusHTML (buzz) {
   }
   return html;
 }
+
+document.getElementById('team-link').href = `./team?packetName=${packetName}`;
+
+showResultsHeader({ packetName, view: 'you' });

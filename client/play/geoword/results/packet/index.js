@@ -3,11 +3,11 @@ import { getQuestionNavHTML, observeToolbar, trackCurrentQuestion } from '../../
 import { getQuestionSectionHTML, renderQuestionBuzzpoints } from '../../buzzpoints/render.js';
 import { getFilterChipsHTML, getFilterHTML, getFilterSummary, isFiltered, matchesFilter, readFiltersFromURL, searchFilterMenu, writeFiltersToURL } from './filter.js';
 import createTabs from '../../../../scripts/utilities/create-tabs.js';
-import { kebabCase, titleCase } from '../../../../../shared/string-utils.js';
+import { kebabCase } from '../../../../../shared/string-utils.js';
+import showResultsHeader from '../../header/show-results-header.js';
 
 const search = new URLSearchParams(window.location.search);
 const packetName = search.get('packetName');
-const packetTitle = titleCase(packetName);
 
 const tabContent = document.getElementById('tab-content');
 const buzzpointsByQuestion = new Map();
@@ -109,9 +109,6 @@ tabContent.addEventListener('hidden.bs.dropdown', event => {
 
 setUpBuzzpointsInteractions(tabContent);
 
-document.getElementById('back-link').href = `../?packetName=${packetName}`;
-document.getElementById('packet-name').textContent = packetTitle;
-
 Promise.all([
   fetch('/api/geoword/paid/results/packet?' + new URLSearchParams({ packetName })).then(response => response.json()),
   fetch('/api/geoword/paid/results/buzzpoints?' + new URLSearchParams({ packetName })).then(response => response.json())
@@ -168,3 +165,5 @@ Promise.all([
 
     writeFiltersToURL(filters);
   });
+
+showResultsHeader({ packetName, view: 'tossups' });
