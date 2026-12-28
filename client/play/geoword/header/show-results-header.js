@@ -1,5 +1,4 @@
-import { getScopeLinks, getViewLinks } from './get-header-links.js';
-import { titleCase } from '../../../../shared/string-utils.js';
+import getHeaderLinks from './get-header-links.js';
 
 /**
  * Fills `#results-header` with the set's name, a packet switcher and a tab for each view.
@@ -14,19 +13,11 @@ export default async function showResultsHeader ({ packetName, setName, view }) 
     fetch('/api/geoword/my-finished-packets').then(response => response.json())
   ]);
 
-  // Hidden packets aren't listed, so their set is unknown
-  const currentSetName = setName ?? packetList.find(packet => packet.name === packetName)?.set.name;
-  const packetNames = packetList
-    .filter(packet => packet.set.name === currentSetName)
-    .map(packet => packet.name)
-    .filter(name => name === packetName || finishedPacketNames.includes(name));
-  if (packetName && !packetNames.includes(packetName)) { packetNames.push(packetName); }
-
-  const links = { packetName, setName: currentSetName, view };
+  const { scopeLinks, title, viewLinks } = getHeaderLinks({ finishedPacketNames, packetList, packetName, setName, view });
   document.getElementById('results-header').replaceChildren(
     createBreadcrumb(),
-    createTitleRow(currentSetName ?? packetName, getScopeLinks({ ...links, packetNames })),
-    createViewTabs(getViewLinks(links))
+    createTitleRow(title, scopeLinks),
+    createViewTabs(viewLinks)
   );
 }
 
@@ -44,7 +35,7 @@ function createBreadcrumb () {
 function createTitleRow (title, scopeLinks) {
   const heading = document.createElement('h1');
   heading.className = 'h4 mb-0';
-  heading.textContent = titleCase(title);
+  heading.textContent = title;
 
   const select = document.createElement('select');
   select.className = 'form-select w-auto';
