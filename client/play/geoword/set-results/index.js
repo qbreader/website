@@ -20,16 +20,16 @@ function getStatsCells (buzzes) {
   return [points, tossupsHeard, numberCorrect, pointsPerTossup.toFixed(2), formatCelerity(averageCorrectCelerity), formatCelerity(bestCelerity)];
 }
 
-function createPacketStatsTable (packets) {
+function createPacketStatsTable (playedPacketStats) {
   const columns = { Packet: false, Points: true, TUH: true, Correct: true, PPTU: true, Celerity: true, 'Best celerity': true };
   const table = createSortableTable({ className: 'table table-hover', columns, headerRows: 2, id: 'packet-stats-table' });
 
   const totalRow = table.tHead.insertRow();
   totalRow.className = 'table-active';
-  appendCells(totalRow, ['Total', ...getStatsCells(packets.flatMap(packet => packet.buzzArray))]);
+  appendCells(totalRow, ['Total', ...getStatsCells(playedPacketStats.flatMap(packetStats => packetStats.buzzArray))]);
 
   const tbody = table.createTBody();
-  for (const { packetName, buzzArray } of packets) {
+  for (const { packetName, buzzArray } of playedPacketStats) {
     const link = document.createElement('a');
     link.href = '../results/?' + new URLSearchParams({ packetName });
     link.textContent = titleCase(packetName);
@@ -41,12 +41,12 @@ function createPacketStatsTable (packets) {
   return table;
 }
 
-function createBuzzTable (packets) {
+function createBuzzTable (playedPacketStats) {
   const columns = { Packet: false, '#': true, Answer: false, Rank: true, Celerity: true, Points: true };
   const table = createSortableTable({ className: 'table table-sm table-hover', columns, id: 'buzz-table' });
 
   const tbody = table.createTBody();
-  for (const { packetName, buzzArray, leaderboard } of packets) {
+  for (const { packetName, buzzArray, leaderboard } of playedPacketStats) {
     buzzArray.forEach((buzz, index) => {
       const row = tbody.insertRow();
       appendCells(row, [titleCase(packetName), buzz.questionNumber]);
@@ -60,10 +60,10 @@ function createBuzzTable (packets) {
 
 fetch('/api/geoword/set-results/stats?' + new URLSearchParams({ setName }))
   .then(readSetStats)
-  .then(({ packetNames, packets }) => {
+  .then(({ packetNames, playedPacketStats }) => {
     showSetPackets(packetNames);
-    document.getElementById('packet-stats').append(createPacketStatsTable(packets));
-    document.getElementById('buzzes').append(createBuzzTable(packets));
+    document.getElementById('packet-stats').append(createPacketStatsTable(playedPacketStats));
+    document.getElementById('buzzes').append(createBuzzTable(playedPacketStats));
   });
 
 showResultsHeader({ setName, view: 'you' });
