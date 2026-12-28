@@ -67,7 +67,7 @@ export default function showCategoryLeaderboards (leaderboards, myUsername) {
         <td>${formatCelerity(leaderboard[index].averageCorrectCelerity ?? 0)}</td>
         <td></td>
         <td></td>
-        <td>${(leaderboard[index].averagePoints ?? 0.0).toFixed(2)}</td>
+        <td>${(leaderboard[index].averagePointsPerTossup ?? 0.0).toFixed(2)}</td>
     `;
     }
   }
