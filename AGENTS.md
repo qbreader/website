@@ -180,5 +180,5 @@ The maintainer reviews the final diff, not the commits.
 
 - One independent change per PR. Don't stack PRs that don't depend on each other.
 - Keep the diff minimal and idiomatic: no unrelated reformatting, moves or renames.
-- When changing a stacked PR, push to the one under review (usually the bottom) and reply right away. Then update the PRs above it and check CI in the background, and report again when that's done.
+- When changing a stacked PR, push to the one under review (usually the bottom) and reply right away. Then update the PRs above it in the background, and report again when that's done. Don't wait for CI to pass.
 - For a large change, separate what needs close review from what can be skimmed, either as two stacked PRs (the one to review as the base) or as separate files.
