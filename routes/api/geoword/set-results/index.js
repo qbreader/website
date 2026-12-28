@@ -7,6 +7,7 @@ import getSetLeaderboard from '../../../../database/geoword/paid/results/get-set
 import getSetTeamLeaderboard from '../../../../database/geoword/paid/results/get-set-team-leaderboard.js';
 import hasPacketPrivileges from '../../../../database/geoword/has-packet-privileges.js';
 import requireUser from '../../../require-user.js';
+import statsRouter from './stats.js';
 import validate, { rules } from '../../../validators/schema.js';
 
 import { Router } from 'express';
@@ -39,6 +40,8 @@ router.use(async (req, res, next) => {
 
   next();
 });
+
+router.use('/stats', statsRouter);
 
 router.get('/category-stats', async (req, res) => {
   const { packetNames, userId } = res.locals;
