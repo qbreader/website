@@ -73,10 +73,10 @@ Promise.all([
   fetch('/api/geoword/set-list').then(response => response.json()),
   fetch('/api/geoword/my-teams').then(response => response.json()),
   fetch('/api/geoword/my-finished-packets').then(response => response.json())
-]).then(([{ packetList }, { setList }, { setNames }, { packetNames }]) => {
+]).then(([{ packetList }, { setList }, { teams }, { packetNames }]) => {
   const finishedPackets = new Set(packetNames);
   const registrationSets = new Set(setList.map(set => set.name));
-  const teamSets = new Set(setNames);
+  const teamSets = new Set(teams.map(team => team.set.name));
   const packetsBySet = Map.groupBy(packetList, packet => packet.set.name);
   document.getElementById('set-list').replaceChildren(
     ...[...packetsBySet].map(([setName, packets]) => createSetCard({ setName, packets, finishedPackets, hasRegistration: registrationSets.has(setName), onTeam: teamSets.has(setName) }))

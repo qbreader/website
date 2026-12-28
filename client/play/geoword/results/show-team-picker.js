@@ -4,11 +4,10 @@
  * @param {object} options
  * @param {string | null} options.opponentTeamName
  * @param {string | null} options.teamName
- * @param {Array<{ teamName: string, isYourTeam: boolean }>} options.teams - leaderboard rows
+ * @param {string[]} options.teamNames
+ * @param {string} [options.yourTeamName]
  */
-export default function showTeamPicker ({ opponentTeamName, teamName, teams }) {
-  // A set's team is listed once for each division it has played
-  const teamNames = [...new Set(teams.map(team => team.teamName))];
+export default function showTeamPicker ({ opponentTeamName, teamName, teamNames, yourTeamName }) {
   if (teamNames.length < 2) { return; }
 
   const teamSelect = document.getElementById('team');
@@ -18,9 +17,7 @@ export default function showTeamPicker ({ opponentTeamName, teamName, teams }) {
     opponentSelect.add(new window.Option(name));
   }
 
-  const yourTeam = teams.find(team => team.isYourTeam);
-  teamSelect.value = teamName ?? yourTeam?.teamName ?? teamNames[0];
-
+  teamSelect.value = teamName ?? yourTeamName ?? teamNames[0];
   opponentSelect.value = opponentTeamName ?? teamNames.find(name => name !== teamSelect.value);
   document.getElementById('team-form').classList.remove('d-none');
 }
