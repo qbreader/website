@@ -1,22 +1,22 @@
-import getPacketSet from '../../../../../database/geoword/get-packet-set.js';
-import getTeamByName from '../../../../../database/geoword/get-team-by-name.js';
-import getMatch from '../../../../../database/geoword/paid/results/get-match.js';
-import validate, { rules } from '../../../../validators/schema.js';
+import getPacketSet from '../../../../../../database/geoword/get-packet-set.js';
+import getTeamByName from '../../../../../../database/geoword/get-team-by-name.js';
+import getMatch from '../../../../../../database/geoword/paid/results/get-match.js';
+import validate, { rules } from '../../../../../validators/schema.js';
 
 import { Router } from 'express';
 
 const router = Router();
 
 router.get('/', async (req, res) => {
-  const { packetName } = req.query;
-  const { division, teamName, opponentName } = validate(req.query, {
+  const { division, opponentTeamName, packetName, teamName } = validate(req.query, {
     division: rules.string(),
-    teamName: rules.string(),
-    opponentName: rules.string()
+    opponentTeamName: rules.string(),
+    packetName: rules.string(),
+    teamName: rules.string()
   });
 
   const set = await getPacketSet(packetName);
-  const teams = set ? await Promise.all([teamName, opponentName].map(name => getTeamByName(set._id, name))) : [];
+  const teams = set ? await Promise.all([teamName, opponentTeamName].map(name => getTeamByName(set._id, name))) : [];
   if (teams.length === 0 || teams.some(team => !team)) {
     return res.status(404).send('No team has that name.');
   }

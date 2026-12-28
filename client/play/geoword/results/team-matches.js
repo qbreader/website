@@ -28,11 +28,11 @@ function appendCells (row, values) {
  * @param {string} match.team
  * @param {string} match.opponent
  * @param {'W' | 'L' | 'T'} result
- * @returns {HTMLAnchorElement} the result, linking to the Match page
+ * @returns {HTMLAnchorElement} the result, linking to the Head-to-head page
  */
 function createResultLink ({ packetName, division, team, opponent }, result) {
   const link = document.createElement('a');
-  link.href = './match?' + new URLSearchParams({ packetName, division, team, opponent });
+  link.href = './head-to-head?' + new URLSearchParams({ packetName, division, team, opponent });
   link.textContent = result;
   link.setAttribute('aria-label', `${RESULT_LABELS[result]}: see the match`);
   return link;
@@ -150,7 +150,7 @@ function makeRowsChoosable (standingsBody, onChoose) {
 
 /**
  * A dropdown of a division's teams and a list of the chosen team's matches, each result
- * linking to the match's page. The viewer's team is chosen to begin with, and
+ * linking to its Head-to-head page. The viewer's team is chosen to begin with, and
  * choosing a row of the standings chooses its team.
  * @param {object[]} standings - one division's standings, best first
  * @param {string} id - a unique id for the dropdown
