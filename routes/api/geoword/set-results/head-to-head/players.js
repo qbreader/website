@@ -14,7 +14,8 @@ router.get('/', async (req, res) => {
   if (!teams) {
     return res.status(404).send('No player has that username.');
   }
-  if (teams[1].members[0].equals(userId)) {
+  const opponentId = teams[1].members[0];
+  if (opponentId.equals(userId)) {
     return res.status(400).send('Choose a player other than yourself.');
   }
 

@@ -23,7 +23,7 @@ async function showMatches () {
   const { matches } = await response.json();
   const container = document.getElementById('matches');
   if (matches.length === 0) {
-    container.textContent = 'You have not both finished any of these packets in the same division.';
+    container.textContent = 'No packet has been finished by both sides in the same division.';
     return;
   }
   container.append(createMatchTable({ matches, opponentUsername }));
@@ -32,11 +32,11 @@ async function showMatches () {
 /** Offers every other team, if you're on one. */
 function showTeamForm (teamLeaderboard) {
   const teams = Object.values(teamLeaderboard).flat();
-  if (!teams.some(team => team.isYourTeam)) { return; }
-
+  const isOnTeam = teams.some(team => team.isYourTeam);
   const otherTeams = teams.filter(team => !team.isYourTeam);
+  // A team is listed once for each division it has played
   const otherTeamNames = new Set(otherTeams.map(team => team.teamName));
-  if (otherTeamNames.size === 0) { return; }
+  if (!isOnTeam || otherTeamNames.size === 0) { return; }
 
   const select = document.getElementById('opponent');
   for (const teamName of otherTeamNames) {
