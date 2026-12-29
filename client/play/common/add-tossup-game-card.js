@@ -10,7 +10,7 @@ const starredTossupIds = await star.getStarredTossupIds();
  * while the latter is designed for displaying tossups (e.g. in search results).
  * @param {Object} params
  * @param {string} [params.roomHistoryId='room-history'] - The id of the DOM element to prepend the card to.
- * @param {number | null} [params.celerity] - set when the viewer answered correctly; shown if turned on in settings
+ * @param {number | null} [params.celerity] - set when the viewer answered correctly
  * @param {boolean} [params.starred] - Whether the tossup is starred. If not provided, this function will query the server.
  */
 export default async function addTossupGameCard ({ celerity = null, roomHistoryId = 'room-history', starred, tossup }) {
@@ -25,8 +25,7 @@ export default async function addTossupGameCard ({ celerity = null, roomHistoryI
   const starTossupId = `star-tossup-${uniqueId}`;
 
   starred = starred ?? starredTossupIds.has(_id);
-  const showCelerity = celerity !== null && window.localStorage.getItem('show-celerity') === 'true';
-  const celerityBadge = showCelerity ? `<span class="badge text-bg-secondary ms-2">${formatCelerity(celerity)}</span>` : '';
+  const celerityBadge = celerity !== null ? `<span class="badge text-bg-secondary ms-2">${formatCelerity(celerity)}</span>` : '';
 
   // append a card containing the question to the history element
   const card = document.createElement('div');
