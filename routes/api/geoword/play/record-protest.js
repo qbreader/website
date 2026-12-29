@@ -1,5 +1,5 @@
-import recordProtest from '../../../../../database/geoword/paid/play/record-protest.js';
-import validate, { rules } from '../../../../validators/schema.js';
+import recordProtest from '../../../../database/geoword/paid/play/record-protest.js';
+import validate, { rules } from '../../../validators/schema.js';
 
 import { Router } from 'express';
 

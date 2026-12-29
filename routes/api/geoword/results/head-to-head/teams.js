@@ -1,7 +1,7 @@
-import getPacketSet from '../../../../../../database/geoword/get-packet-set.js';
-import getMatch from '../../../../../../database/geoword/paid/results/get-match.js';
-import loadTeamMatchup from '../../../load-team-matchup.js';
-import validate, { rules } from '../../../../../validators/schema.js';
+import getPacketSet from '../../../../../database/geoword/get-packet-set.js';
+import getMatch from '../../../../../database/geoword/paid/results/get-match.js';
+import loadTeamMatchup from '../../load-team-matchup.js';
+import validate, { rules } from '../../../../validators/schema.js';
 
 import { Router } from 'express';
 

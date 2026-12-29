@@ -10,7 +10,7 @@ const packetName = search.get('packetName');
 const protestModal = document.getElementById('protest-modal');
 const justificationInput = document.getElementById('protest-justification');
 
-fetch('/api/geoword/paid/results/stats?' + new URLSearchParams({ packetName }))
+fetch('/api/geoword/results/stats?' + new URLSearchParams({ packetName }))
   .then(response => response.json())
   .then(data => {
     const { buzzArray, division, leaderboard } = data;

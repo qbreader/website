@@ -26,7 +26,7 @@ document.getElementById('form').addEventListener('submit', event => {
   event.stopPropagation();
 
   const division = document.getElementById('division').value;
-  fetch('/api/geoword/paid/play/record-division?' + new URLSearchParams({ division, packetName }), {
+  fetch('/api/geoword/play/record-division?' + new URLSearchParams({ division, packetName }), {
     method: 'PUT'
   }).then(response => {
     if (response.ok) {

@@ -1,4 +1,4 @@
-import getUserStats from '../../../../../database/geoword/paid/results/get-user-stats.js';
+import getUserStats from '../../../../database/geoword/paid/results/get-user-stats.js';
 
 import { Router } from 'express';
 
