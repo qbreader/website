@@ -1,12 +1,11 @@
 import getAudio from '../../../../database/geoword/get-audio.js';
-import getSampleAudio from '../../../../database/geoword/paid/play/get-sample-audio.js';
 import logPlayEvent from '../../../../database/geoword/paid/play/log-play-event.js';
 
 import { Router } from 'express';
 
 const router = Router();
 
-router.get('/question.mp3', async (req, res) => {
+router.get('/', async (req, res) => {
   const { packetName, questionNumber } = req.query;
   const { division, userId } = res.locals;
   try {
@@ -14,16 +13,7 @@ router.get('/question.mp3', async (req, res) => {
 
     logPlayEvent({ type: 'audio', packetName, questionNumber, userId }).catch(console.error);
 
-    res.send(audio);
-  } catch (error) {
-    res.status(404).send('Audio not found');
-  }
-});
-
-router.get('/sample.mp3', async (req, res) => {
-  const { packetName } = req.query;
-  try {
-    const audio = await getSampleAudio({ packetName });
+    res.set('Content-Type', 'audio/mpeg');
     res.send(audio);
   } catch (error) {
     res.status(404).send('Audio not found');

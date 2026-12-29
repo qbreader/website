@@ -10,7 +10,7 @@ const router = Router();
  * Serves a tossup's audio for replaying after the game.
  * Supports Range requests, which browsers need to seek in an <audio> element.
  */
-router.get('/question.mp3', async (req, res) => {
+router.get('/', async (req, res) => {
   req.query = validateString(req.query, 'division');
   req.query = validateInt.default(req.query, 'questionNumber', { lowerBound: 1 });
   const { packetName, division, questionNumber } = req.query;
