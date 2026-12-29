@@ -32,7 +32,8 @@ app.use((req, res, next) => {
 app.use(compression());
 
 // https://stackoverflow.com/questions/10348906/how-to-know-if-a-request-is-http-or-https-in-node-js
-app.enable('trust proxy');
+// only Heroku's router: earlier X-Forwarded-For entries come from the client and can be faked
+app.set('trust proxy', 1);
 app.use(hostnameRedirection);
 app.use(httpsEnforcement);
 
