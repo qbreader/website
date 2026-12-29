@@ -284,8 +284,12 @@ document.addEventListener('keydown', (event) => {
       if (event.target === document.body) { event.preventDefault(); }
       break;
 
-    case 'n': return document.getElementById('next').click();
-    case 'p': return document.getElementById('play').click();
-    case 's': return document.getElementById('start').click();
+    case 'n':
+    case 'p':
+    case 's': {
+      // at most one of these is enabled, and clicking a disabled button does nothing
+      for (const id of ['start', 'next', 'play']) { document.getElementById(id).click(); }
+      break;
+    }
   }
 });
