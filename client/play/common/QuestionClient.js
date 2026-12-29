@@ -8,6 +8,7 @@ import { addSliderEventListeners, setYear } from '../year-slider.js';
 import { QUESTION_CLIENT_MESSAGE_TYPE, QUESTION_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/question-room.js';
 import Client from './Client.js';
 import attachToggleListener from './attach-toggle-listener.js';
+import showPrompt from './show-prompt.js';
 
 const SET_LIST = await getSetList();
 document.getElementById('set-list').innerHTML = SET_LIST.map(setName => `<option>${setName}</option>`).join('');
@@ -48,14 +49,14 @@ export default class QuestionClient extends Client {
   giveAnswer ({ directive, directedPrompt, givenAnswer, score, userId }) {
     document.getElementById('answer-input').value = '';
     document.getElementById('answer-input').blur();
-    document.getElementById('answer-input').placeholder = 'Enter answer';
+    document.getElementById('answer-prompt')?.remove();
     document.getElementById('answer-input-group').classList.add('d-none');
 
     if (directive === 'prompt' && userId === this.USER_ID) {
       document.getElementById('answer-input-group').classList.remove('d-none');
       document.getElementById('answer-input').value = givenAnswer;
       document.getElementById('answer-input').focus();
-      document.getElementById('answer-input').placeholder = directedPrompt ? `Prompt: "${directedPrompt}"` : 'Prompt';
+      showPrompt(directedPrompt ? `Prompt: "${directedPrompt}"` : 'Prompt');
     }
 
     if (audio.soundEffects && userId === this.USER_ID) {

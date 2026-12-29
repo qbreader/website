@@ -5,6 +5,7 @@ import scoreBuzz from '../../../../shared/geoword-scoring.js';
 import formatCelerity from '../../../scripts/utilities/format-celerity.js';
 import recordProtest from '../record-protest.js';
 import audio from '../../audio.js';
+import showPrompt from '../../common/show-prompt.js';
 
 const search = new URLSearchParams(window.location.search);
 const packetName = search.get('packetName');
@@ -85,7 +86,7 @@ async function giveAnswer (givenAnswer) {
       document.getElementById('answer-input-group').classList.remove('d-none');
       document.getElementById('answer-input').value = givenAnswer;
       document.getElementById('answer-input').focus();
-      document.getElementById('answer-input').placeholder = directedPrompt ? `Prompt: "${directedPrompt}"` : 'Prompt';
+      showPrompt(directedPrompt ? `Prompt: "${directedPrompt}"` : 'Prompt');
       prompts.push(givenAnswer);
       break;
     case 'reject':
@@ -220,7 +221,7 @@ document.getElementById('answer-form').addEventListener('submit', function (even
 
   document.getElementById('answer-input').value = '';
   document.getElementById('answer-input').blur();
-  document.getElementById('answer-input').placeholder = 'Enter answer';
+  document.getElementById('answer-prompt')?.remove();
   document.getElementById('answer-input-group').classList.add('d-none');
 
   giveAnswer(answer);
