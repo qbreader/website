@@ -1,16 +1,14 @@
-import { checkToken, sendVerificationEmail } from '../../server/authentication.js';
+import { sendVerificationEmail } from '../../server/authentication.js';
+import requireUser from '../require-user.js';
 
 import { Router } from 'express';
 
 const router = Router();
 
+router.use(requireUser);
+
 router.get('/', async (req, res) => {
-  const userId = checkToken(req.session.token);
-  if (!userId) {
-    delete req.session;
-    res.sendStatus(401);
-    return;
-  }
+  const { userId } = res.locals;
 
   if (await sendVerificationEmail(userId)) {
     res.sendStatus(200);

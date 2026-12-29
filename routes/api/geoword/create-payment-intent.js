@@ -1,6 +1,6 @@
 import getCost from '../../../database/geoword/get-cost.js';
 import isManualPaymentOnly from '../../../database/geoword/is-manual-payment-only.js';
-import { checkToken } from '../../../server/authentication.js';
+import requireUser from '../../require-user.js';
 
 import { Router } from 'express';
 import StripeClass from 'stripe';
@@ -8,14 +8,10 @@ import StripeClass from 'stripe';
 const router = Router();
 const stripe = new StripeClass(process.env.STRIPE_SECRET_KEY);
 
-router.post('/', async (req, res) => {
-  const userId = checkToken(req.session.token);
-  if (!userId) {
-    delete req.session;
-    res.sendStatus(401);
-    return;
-  }
+router.use(requireUser);
 
+router.post('/', async (req, res) => {
+  const { userId } = res.locals;
   const packetName = req.body.packetName;
   if (await isManualPaymentOnly(packetName)) {
     return res.status(403).send('This set only accepts manual payments');
