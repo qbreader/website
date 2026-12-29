@@ -1,6 +1,7 @@
 import getCost from '../../../database/geoword/get-cost.js';
 import isManualPaymentOnly from '../../../database/geoword/is-manual-payment-only.js';
 import requireUser from '../../require-user.js';
+import validate, { rules } from '../../validators/schema.js';
 
 import { Router } from 'express';
 import StripeClass from 'stripe';
@@ -12,7 +13,8 @@ router.use(requireUser);
 
 router.post('/', async (req, res) => {
   const { userId } = res.locals;
-  const packetName = req.body.packetName;
+  const { packetName } = validate(req.body, { packetName: rules.string({ trim: false }) });
+  if (!packetName) { return res.status(400).send('Missing packetName'); }
   if (await isManualPaymentOnly(packetName)) {
     return res.status(403).send('This set only accepts manual payments');
   }
