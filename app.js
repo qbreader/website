@@ -7,6 +7,7 @@ import { ipFilterMiddleware } from './server/moderation/ip-filter.js';
 import { COOKIE_MAX_AGE } from './server/constants.js';
 import hostnameRedirection from './server/hostname-redirection.js';
 import httpsEnforcement from './server/https-enforcement.js';
+import parseQuery from './server/parse-query.js';
 
 import compression from 'compression';
 import cookieSession from 'cookie-session';
@@ -35,8 +36,8 @@ app.set('trust proxy', 1);
 app.use(hostnameRedirection);
 app.use(httpsEnforcement);
 
-// See https://masteringjs.io/tutorials/express/query-parameters for why we use 'simple'
-app.set('query parser', 'simple');
+// See https://masteringjs.io/tutorials/express/query-parameters for why we don't parse nested objects
+app.set('query parser', parseQuery);
 
 app.use('/api/webhook', express.raw({ type: '*/*' }), webhookRouter);
 app.use('/api/admin/question-management/upload-set', express.json({ limit: '10mb' }));
