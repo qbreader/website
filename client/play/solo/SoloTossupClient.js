@@ -1,5 +1,6 @@
 import { MODE_ENUM } from '../../../shared/constants.js';
 import formatCelerity from '../../scripts/utilities/format-celerity.js';
+import formatDeadTossups from '../../scripts/utilities/format-dead-tossups.js';
 import questionStats from '../../scripts/auth/question-stats.js';
 import upsertPlayerItem from '../common/upsert-player-item.js';
 import TossupClient from '../common/TossupClient.js';
@@ -90,6 +91,7 @@ export default class SoloTossupClient extends SoloClientMixin(TossupClient) {
     document.getElementById('buzz').textContent = 'Buzz';
     document.getElementById('next').disabled = false;
     document.getElementById('next').textContent = 'Next';
+    this.updateStatDisplay(this.room.players[this.USER_ID]);
 
     if (!this.userBuzzedOnCurrentTossup()) { return; }
     document.getElementById('toggle-correct').classList.remove('d-none');
@@ -121,10 +123,10 @@ export default class SoloTossupClient extends SoloClientMixin(TossupClient) {
     const averageCelerity = formatCelerity(celerity.correct.average);
     const plural = (tuh === 1) ? '' : 's';
     const statPrefix = superpowers > 0 ? `${superpowers}/${powers}/${tens}/${negs}` : `${powers}/${tens}/${negs}`;
-    document.getElementById('statline').innerHTML = `${statPrefix} with ${tuh} tossup${plural} seen (${points} pts, celerity: ${averageCelerity})`;
+    document.getElementById('statline').innerHTML = `${statPrefix} with ${tuh} tossup${plural} seen (${points} pts, celerity: ${averageCelerity}) · ${formatDeadTossups(this.room.deadTossupStats)}`;
 
     // disable clear stats button if no stats
-    document.getElementById('clear-stats').disabled = (tuh === 0);
+    document.getElementById('clear-stats').disabled = (tuh === 0 && this.room.deadTossupStats.total === 0);
   }
 
   userBuzzedOnCurrentTossup () {
