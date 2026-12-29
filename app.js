@@ -43,7 +43,7 @@ app.use('/api/webhook', express.raw({ type: '*/*' }), webhookRouter);
 app.use('/api/admin/question-management/upload-set', express.json({ limit: '10mb' }));
 app.use(express.json({ limit: '100kb' }));
 app.use((req, _res, next) => {
-  req.body ??= {};
+  req.body = req.body ?? {};
   next();
 });
 
