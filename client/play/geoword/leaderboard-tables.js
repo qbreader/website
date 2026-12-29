@@ -1,4 +1,5 @@
 import createSortableTable from './create-sortable-table.js';
+import { resetSortIndicators } from '../../scripts/utilities/tables.js';
 import createTabs from '../../scripts/utilities/create-tabs.js';
 import { kebabCase } from '../../shared/string-utils.js';
 import formatCelerity from '../../scripts/utilities/format-celerity.js';
@@ -94,6 +95,7 @@ export default function showLeaderboard ({ categoryLeaderboards, leaderboard }) 
       const players = chosenCategory ? categoryStats?.players ?? [] : leaderboard[division];
       fillPlayerRows(tbody, players);
       fillAverageRow(averageRow, categoryStats);
+      resetSortIndicators(tbody.closest('table'));
     }
   });
 }

@@ -98,8 +98,15 @@ function compareKeys (a, b, ascending) {
   return ascending ? order : -order;
 }
 
-export function attachTableEventListeners ({ tableId, isNumericColumn, headers, footers, isSortable = () => true }) {
-  const table = document.getElementById(tableId);
+export function resetSortIndicators (table) {
+  for (const th of table.closest('table').querySelectorAll('thead th')) {
+    th.setAttribute('aria-sort', 'none');
+    th.querySelector('.sort-indicator').className = 'sort-indicator';
+  }
+}
+
+/** Pass `table` when it isn't in the document yet. */
+export function attachTableEventListeners ({ tableId, table = document.getElementById(tableId), isNumericColumn, headers, footers, isSortable = () => true }) {
   const headerCells = Array.from(table.closest('table').querySelectorAll('thead th'));
 
   function updateSortIndicators () {
