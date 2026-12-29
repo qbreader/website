@@ -11,11 +11,10 @@ router.get('/', async (req, res) => {
   const username = userId && await getUsername(userId);
   if (!username) {
     delete req.session;
-    res.sendStatus(401);
-    return;
+    return res.json({ username: null });
   }
 
-  res.json({ username, expires });
+  return res.json({ username, expires });
 });
 
 export default router;

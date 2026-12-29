@@ -8,10 +8,7 @@ export default class account {
   static async getUsername () {
     const data = window.sessionStorage.getItem('account-username');
     if (data !== null) { return JSON.parse(data).username; }
-    const username = await fetch('/auth/get-username').then(response => {
-      if (response.status === 401) { return { username: null }; }
-      return response.json();
-    }).then(json => json.username);
+    const { username } = await fetch('/auth/get-username').then(response => response.json());
     window.sessionStorage.setItem('account-username', JSON.stringify({ username }));
     return username;
   }
