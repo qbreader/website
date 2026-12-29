@@ -43,6 +43,7 @@ async function getTossupGraphStats (userId, query) {
         powers: { $sum: { $cond: [{ $eq: ['$result', 'power'] }, 1, 0] } },
         tens: { $sum: { $cond: [{ $eq: ['$result', 'ten'] }, 1, 0] } },
         deads: { $sum: { $cond: [{ $eq: ['$result', 'dead'] }, 1, 0] } },
+        multiplayerDeads: { $sum: { $cond: [{ $and: [{ $eq: ['$result', 'dead'] }, '$data.multiplayer'] }, 1, 0] } },
         negs: { $sum: { $cond: [{ $eq: ['$result', 'neg'] }, 1, 0] } },
         totalPoints: { $sum: '$data.pointValue' },
         totalCorrectCelerity: { $sum: { $cond: ['$data.isCorrect', '$data.celerity', 0] } },
