@@ -3,7 +3,7 @@ import getBannedIps from '../../database/account-info/ip-bans/get-banned-ips.js'
 import removeIpBan from '../../database/account-info/ip-bans/remove-ip-ban.js';
 
 // cached, so that requests aren't checked against the database
-const ips = new Set(await getBannedIps().catch(() => []));
+const ips = new Set(await getBannedIps('ipv4').catch(() => []));
 
 export const clientIp = (req, _res) => {
   // Heroku appends the real address last; this also serves websocket requests, which lack req.ip
@@ -20,12 +20,12 @@ export function listBannedIps () {
 }
 
 export async function banIp (ip) {
-  await addIpBan(ip);
+  await addIpBan({ ipv4: ip });
   ips.add(ip);
 }
 
 export async function unbanIp (ip) {
-  await removeIpBan(ip);
+  await removeIpBan({ ipv4: ip });
   ips.delete(ip);
 }
 

@@ -1,6 +1,9 @@
 import { ipBans } from '../collections.js';
 
-/** @param {String} ip */
-export default async function removeIpBan (ip) {
-  await ipBans.deleteMany({ ipv4: ip });
+/**
+ * @param {Object} params
+ * @param {String} params.ipv4
+ */
+export default async function removeIpBan ({ ipv4 }) {
+  await ipBans.deleteMany({ ipv4 });
 }
