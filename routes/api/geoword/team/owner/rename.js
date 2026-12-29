@@ -1,4 +1,4 @@
-import renameTeam from '../../../../../database/geoword/rename-team.js';
+import renameTeam from '../../../../../database/geoword/team/rename-team.js';
 import validateTeamName from '../validate-team-name.js';
 import validate, { rules } from '../../../../validators/schema.js';
 

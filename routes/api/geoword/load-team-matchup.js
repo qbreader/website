@@ -1,4 +1,4 @@
-import getTeamByName from '../../../database/geoword/get-team-by-name.js';
+import getTeamByName from '../../../database/geoword/team/get-team-by-name.js';
 import validate, { rules } from '../../validators/schema.js';
 
 /** Sets `res.locals.teams` to the teams of the set `res.locals.setId` named by `teamName` and `opponentTeamName`. */

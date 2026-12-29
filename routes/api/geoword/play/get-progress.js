@@ -1,4 +1,4 @@
-import getProgress from '../../../../database/geoword/paid/play/get-progress.js';
+import getProgress from '../../../../database/geoword/play/get-progress.js';
 
 import { Router } from 'express';
 

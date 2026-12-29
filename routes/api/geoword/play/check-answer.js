@@ -1,6 +1,6 @@
-import getAnswer from '../../../../database/geoword/paid/play/get-answer.js';
-import logPlayEvent from '../../../../database/geoword/paid/play/log-play-event.js';
-import recordBuzz from '../../../../database/geoword/paid/play/record-buzz.js';
+import getAnswer from '../../../../database/geoword/play/get-answer.js';
+import logPlayEvent from '../../../../database/geoword/play/log-play-event.js';
+import recordBuzz from '../../../../database/geoword/play/record-buzz.js';
 
 import { Router } from 'express';
 import checkAnswer from 'qb-answer-checker';
