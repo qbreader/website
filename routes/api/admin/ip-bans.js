@@ -2,7 +2,7 @@ import { banIp, clientIp, listBannedIps, unbanIp } from '../../../server/moderat
 import validate, { rules } from '../../validators/schema.js';
 
 import { Router } from 'express';
-import { isIPv4, isIPv6 } from 'net';
+import { isIPv4 } from 'net';
 
 const router = Router();
 
@@ -10,31 +10,29 @@ router.get('/', (req, res) => {
   return res.json({ ips: listBannedIps() });
 });
 
-function banHandler (isValidIp) {
-  return async (req, res) => {
-    const { ip } = validate(req.params, { ip: rules.string() });
-    if (!isValidIp(ip)) { return res.status(400).send('Invalid IP address'); }
-    if (ip === clientIp(req)) { return res.status(400).send('You cannot ban your own IP address'); }
+const addressRules = { ipv4: rules.string(), ipv6: rules.string() };
 
-    await banIp(ip);
-    return res.sendStatus(200);
-  };
-}
+// TODO: IPv6 bans. One IPv6 address can be spelled several ways, so normalize it before storing and matching.
+// TODO: IPv6 users often change addresses within their /64 block, so ban the whole block.
+const IPV6_UNSUPPORTED = 'IPv6 bans are not supported yet';
 
-function unbanHandler (isValidIp) {
-  return async (req, res) => {
-    const { ip } = validate(req.params, { ip: rules.string() });
-    if (!isValidIp(ip)) { return res.status(400).send('Invalid IP address'); }
+router.put('/', async (req, res) => {
+  const { ipv4, ipv6 } = validate(req.query, addressRules);
+  if (ipv6) { return res.status(501).send(IPV6_UNSUPPORTED); }
+  if (!isIPv4(ipv4)) { return res.status(400).send('Invalid IPv4 address'); }
+  if (ipv4 === clientIp(req)) { return res.status(400).send('You cannot ban your own IP address'); }
 
-    await unbanIp(ip);
-    return res.sendStatus(200);
-  };
-}
+  await banIp(ipv4);
+  return res.sendStatus(200);
+});
 
-router.put('/ipv4/:ip', banHandler(isIPv4));
-router.put('/ipv6/:ip', banHandler(isIPv6));
+router.delete('/', async (req, res) => {
+  const { ipv4, ipv6 } = validate(req.query, addressRules);
+  if (ipv6) { return res.status(501).send(IPV6_UNSUPPORTED); }
+  if (!isIPv4(ipv4)) { return res.status(400).send('Invalid IPv4 address'); }
 
-router.delete('/ipv4/:ip', unbanHandler(isIPv4));
-router.delete('/ipv6/:ip', unbanHandler(isIPv6));
+  await unbanIp(ipv4);
+  return res.sendStatus(200);
+});
 
 export default router;

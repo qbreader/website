@@ -1,6 +1,6 @@
 async function sendBan (method, ip) {
   const version = ip.includes(':') ? 'ipv6' : 'ipv4';
-  const response = await fetch(`/api/admin/ip-bans/${version}/${encodeURIComponent(ip)}`, { method });
+  const response = await fetch(`/api/admin/ip-bans?${new URLSearchParams({ [version]: ip })}`, { method });
   if (!response.ok) { return window.alert(await response.text()); }
   await showBans();
 }
