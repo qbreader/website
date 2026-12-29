@@ -13,7 +13,7 @@ router.get('/', async (req, res) => {
   const { division, packetName, questionNumber } = validate(req.query, {
     division: rules.string(),
     packetName: rules.string(),
-    questionNumber: rules.int({ lowerBound: 1 })
+    questionNumber: rules.int.questionNumber
   });
 
   if (!division || !questionNumber) {
