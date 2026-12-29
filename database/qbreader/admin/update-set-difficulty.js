@@ -1,4 +1,5 @@
-import { sets, perTossupData, perBonusData, tossups, bonuses } from '../collections.js';
+import { perBonusData, perTossupData } from '../../account-info/collections.js';
+import { sets, tossups, bonuses } from '../collections.js';
 
 /**
  * Updates the difficulty level for a set and all related documents.

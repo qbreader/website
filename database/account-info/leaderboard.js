@@ -1,4 +1,4 @@
-import { perTossupData, perBonusData } from '../../database/qbreader/collections.js';
+import { perTossupData, perBonusData } from './collections.js';
 import mergeTwoSortedArrays from '../../server/merge-two-sorted-arrays.js';
 
 const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
