@@ -1,21 +1,21 @@
-function banIp (ip) {
-  return changeIpBan('PUT', ip);
+function banIp ({ ip, reason }) {
+  return changeIpBan({ ip, method: 'PUT', reason });
 }
 
 function unbanIp (ip) {
-  return changeIpBan('DELETE', ip);
+  return changeIpBan({ ip, method: 'DELETE' });
 }
 
-async function changeIpBan (method, ip) {
+async function changeIpBan ({ ip, method, reason = '' }) {
   const version = ip.includes(':') ? 'ipv6' : 'ipv4';
-  const response = await fetch(`/api/admin/ip-bans?${new URLSearchParams({ [version]: ip })}`, { method });
+  const response = await fetch(`/api/admin/ip-bans?${new URLSearchParams({ [version]: ip, reason })}`, { method });
   if (!response.ok) { return window.alert(await response.text()); }
   await showBans();
 }
 
 async function showBans () {
-  const { ips } = await fetch('/api/admin/ip-bans').then(response => response.json());
-  const items = ips.map(ip => {
+  const { bans } = await fetch('/api/admin/ip-bans').then(response => response.json());
+  const items = bans.map(({ ip, reason }) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'btn btn-sm btn-outline-secondary';
@@ -26,7 +26,16 @@ async function showBans () {
 
     const item = document.createElement('li');
     item.className = 'list-group-item d-flex justify-content-between align-items-center';
-    item.append(ip, button);
+    const description = document.createElement('div');
+    description.className = 'text-break me-3';
+    description.append(ip);
+    if (reason) {
+      const reasonLine = document.createElement('div');
+      reasonLine.className = 'small text-body-secondary';
+      reasonLine.textContent = reason;
+      description.append(reasonLine);
+    }
+    item.append(description, button);
     return item;
   });
   document.getElementById('ban-list').replaceChildren(...items);
@@ -34,9 +43,10 @@ async function showBans () {
 
 document.getElementById('ban-form').addEventListener('submit', async event => {
   event.preventDefault();
-  const input = document.getElementById('ip');
-  await banIp(input.value.trim());
-  input.value = '';
+  const ip = document.getElementById('ip').value.trim();
+  const reason = document.getElementById('reason').value.trim();
+  await banIp({ ip, reason });
+  event.target.reset();
 });
 
 showBans();

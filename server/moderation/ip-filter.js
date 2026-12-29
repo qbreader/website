@@ -1,9 +1,10 @@
 import addIpBan from '../../database/account-info/ip-bans/add-ip-ban.js';
-import getBannedIps from '../../database/account-info/ip-bans/get-banned-ips.js';
+import getIpBans from '../../database/account-info/ip-bans/get-ip-bans.js';
 import removeIpBan from '../../database/account-info/ip-bans/remove-ip-ban.js';
 
 // cached, so that requests aren't checked against the database
-const ips = new Set(await getBannedIps('ipv4').catch(() => []));
+const bans = await getIpBans('ipv4').catch(() => []);
+const reasonsByIp = new Map(bans.map(({ ip, reason }) => [ip, reason]));
 
 export const clientIp = (req, _res) => {
   // Heroku appends the real address last; this also serves websocket requests, which lack req.ip
@@ -12,21 +13,22 @@ export const clientIp = (req, _res) => {
 };
 
 export function isBannedIp (ip) {
-  return ips.has(ip);
+  return reasonsByIp.has(ip);
 }
 
-export function listBannedIps () {
-  return [...ips].sort();
+export function listIpBans () {
+  const ips = [...reasonsByIp.keys()].sort();
+  return ips.map(ip => ({ ip, reason: reasonsByIp.get(ip) }));
 }
 
-export async function banIp (ip) {
-  await addIpBan({ ipv4: ip });
-  ips.add(ip);
+export async function banIp ({ ip, reason }) {
+  await addIpBan({ ipv4: ip, reason });
+  reasonsByIp.set(ip, reason);
 }
 
 export async function unbanIp (ip) {
   await removeIpBan({ ipv4: ip });
-  ips.delete(ip);
+  reasonsByIp.delete(ip);
 }
 
 export const ipFilterMiddleware = (req, res, next) => {
