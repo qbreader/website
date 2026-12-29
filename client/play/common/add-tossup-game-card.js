@@ -25,7 +25,7 @@ export default async function addTossupGameCard ({ celerity = null, roomHistoryI
   const starTossupId = `star-tossup-${uniqueId}`;
 
   starred = starred ?? starredTossupIds.has(_id);
-  const celerityBadge = celerity !== null ? `<span class="badge text-bg-secondary ms-2">${formatCelerity(celerity)}</span>` : '';
+  const celerityBadge = celerity !== null ? `<span class="badge rounded-pill bg-success-subtle text-success-emphasis ms-2" title="Celerity"><i class="bi bi-stopwatch me-1"></i>${formatCelerity(celerity)}</span>` : '';
 
   // append a card containing the question to the history element
   const card = document.createElement('div');
