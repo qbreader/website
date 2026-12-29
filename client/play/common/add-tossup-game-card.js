@@ -10,10 +10,10 @@ const starredTossupIds = await star.getStarredTossupIds();
  * while the latter is designed for displaying tossups (e.g. in search results).
  * @param {Object} params
  * @param {string} [params.roomHistoryId='room-history'] - The id of the DOM element to prepend the card to.
- * @param {number | null} [params.celerity] - set when the viewer answered correctly
+ * @param {{ celerity: number, isCorrect: boolean }} [params.buzzResult] - the viewer's last buzz, if any
  * @param {boolean} [params.starred] - Whether the tossup is starred. If not provided, this function will query the server.
  */
-export default async function addTossupGameCard ({ celerity = null, roomHistoryId = 'room-history', starred, tossup }) {
+export default async function addTossupGameCard ({ buzzResult, roomHistoryId = 'room-history', starred, tossup }) {
   if (!tossup || Object.keys(tossup).length === 0) { return; }
 
   const { markedQuestion, answer, category, subcategory, alternate_subcategory: alternateSubcategory, set, packet, number, _id } = tossup;
@@ -25,7 +25,11 @@ export default async function addTossupGameCard ({ celerity = null, roomHistoryI
   const starTossupId = `star-tossup-${uniqueId}`;
 
   starred = starred ?? starredTossupIds.has(_id);
-  const celerityBadge = celerity !== null ? `<span class="badge rounded-pill bg-success-subtle text-success-emphasis ms-2" title="Celerity"><i class="bi bi-stopwatch me-1"></i>${formatCelerity(celerity)}</span>` : '';
+  let celerityBadge = '';
+  if (buzzResult) {
+    const color = buzzResult.isCorrect ? 'success' : 'danger';
+    celerityBadge = `<span class="badge rounded-pill bg-${color}-subtle text-${color}-emphasis ms-2" title="Celerity"><i class="bi bi-stopwatch me-1"></i>${formatCelerity(buzzResult.celerity)}</span>`;
+  }
 
   // append a card containing the question to the history element
   const card = document.createElement('div');

@@ -41,12 +41,8 @@ export const TossupClientMixin = (ClientClass) => class extends ClientClass {
     if (userId === this.USER_ID && audio.soundEffects) { audio.buzz.play(); }
   }
 
-  endCurrentTossup ({ previousTossup, starred, tossup }) {
-    const answeredCorrectly = previousTossup.isCorrect &&
-      previousTossup.userId === this.USER_ID &&
-      previousTossup.tossup._id === tossup?._id;
-    const celerity = answeredCorrectly ? previousTossup.celerity : null;
-    addTossupGameCard({ celerity, starred, tossup });
+  endCurrentTossup ({ buzzResultsByUserId, starred, tossup }) {
+    addTossupGameCard({ buzzResult: buzzResultsByUserId[this.USER_ID], starred, tossup });
   }
 
   giveTossupAnswer ({ directive, directedPrompt, score, userId }) {
