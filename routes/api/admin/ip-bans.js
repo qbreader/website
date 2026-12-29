@@ -18,7 +18,7 @@ const IPV6_UNSUPPORTED = 'IPv6 bans are not supported yet';
 
 router.put('/', async (req, res) => {
   const { ipv4, ipv6 } = validate(req.query, addressRules);
-  if (ipv6) { return res.status(501).send(IPV6_UNSUPPORTED); }
+  if (ipv6) { return res.status(400).send(IPV6_UNSUPPORTED); }
   if (!isIPv4(ipv4)) { return res.status(400).send('Invalid IPv4 address'); }
   if (ipv4 === clientIp(req)) { return res.status(400).send('You cannot ban your own IP address'); }
 
@@ -28,7 +28,7 @@ router.put('/', async (req, res) => {
 
 router.delete('/', async (req, res) => {
   const { ipv4, ipv6 } = validate(req.query, addressRules);
-  if (ipv6) { return res.status(501).send(IPV6_UNSUPPORTED); }
+  if (ipv6) { return res.status(400).send(IPV6_UNSUPPORTED); }
   if (!isIPv4(ipv4)) { return res.status(400).send('Invalid IPv4 address'); }
 
   await unbanIp(ipv4);
