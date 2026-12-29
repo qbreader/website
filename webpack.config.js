@@ -10,7 +10,7 @@ export default {
     'play/solo-full/index': './client/play/solo-full/index.jsx',
     'play/mp/room': './client/play/mp/room.jsx',
     'db/index': './client/db/index.jsx',
-    'db/frequency-list/subcategory': './client/db/frequency-list/subcategory.jsx',
+    'db/frequency-list/subcategory/index': './client/db/frequency-list/subcategory/index.jsx',
     'admin/category-reports/index': './client/admin/category-reports/index.jsx'
   },
   output: {

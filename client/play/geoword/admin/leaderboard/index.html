@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>QBReader - Admin - Geoword - Leaderboard</title>
+    <!--#include virtual="/ssi/head.html" -->
+</head>
+
+<body>
+    <!--#include virtual="/ssi/nav.html" -->
+
+    <div class="container-xl mt-3 mb-5 pb-5">
+        <p class="text-center lead">Leaderboard for <span id="packet-name"></span>:</p>
+        <p class="d-flex justify-content-end"><a href="../">Back to admin page</a></p>
+        <select class="form-select w-auto mb-3" id="category" aria-label="Category">
+            <option value="">All categories</option>
+        </select>
+        <nav class="mb-3">
+            <div class="nav nav-tabs" id="tabs" role="tablist"></div>
+        </nav>
+        <div class="tab-content" id="tab-content"></div>
+    </div>
+
+    <script type="module" src="./index.js"></script>
+</body>
+
+</html>

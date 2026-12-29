@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>QBReader - User - Sign Up</title>
+    <!--#include virtual="/ssi/head.html" -->
+
+    <meta name="description" content="Create a QB Reader account.">
+</head>
+
+<body>
+    <!--#include virtual="/ssi/nav.html" -->
+
+    <div class="container-xl mt-3 mb-5 pb-5">
+        <form class="needs-validation" id="signup-form" novalidate>
+            <div class="row mb-3">
+                <div class="col-12">
+                    <label class="form-label" for="username">Username</label>
+                    <input class="form-control" id="username" type="text" name="username" maxlength="32" pattern="[A-Za-z0-9_\-]+" required>
+                    <div class="invalid-feedback">Enter your username (up to 32 letters, numbers, hyphens, or underscores).</div>
+                </div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-12">
+                    <label class="form-label" for="email">Email</label>
+                    <input class="form-control" id="email" type="email" name="email" placeholder="user@example.com" required>
+                    <div class="invalid-feedback">Enter a proper email.</div>
+                </div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-12">
+                    <label class="form-label" for="password">Password</label>
+                    <div class="input-group">
+                        <input class="form-control" id="password" type="password" name="password" required>
+                        <button class="btn btn-outline-secondary" id="toggle-password" type="button" aria-label="Show password">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                        <div class="invalid-feedback">Enter your password.</div>
+                    </div>
+                    <div class="form-text">
+                        By signing up, you agree to the <a href="/about/privacy-policy">privacy policy</a> and <a
+                            href="/about/terms-of-service">terms of service</a>.
+                    </div>
+                </div>
+            </div>
+            <button class="btn btn-primary" id="submission" type="submit">Sign Up</button>
+        </form>
+    </div>
+
+
+
+    <script type="module" src="./index.js"></script>
+</body>
+
+</html>
