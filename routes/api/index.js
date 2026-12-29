@@ -32,17 +32,6 @@ router.use(rateLimit({
   legacyHeaders: false // Disable the `X-RateLimit-*` headers
 }));
 
-// express encodes same parameter passed multiple times as an array
-// this middleware converts it to a single value
-router.use((req, _res, next) => {
-  for (const key in req.query) {
-    if (Array.isArray(req.query[key])) {
-      req.query[key] = req.query[key].reduce((a, b) => a + ',' + b);
-    }
-  }
-  next();
-});
-
 router.use('/admin', adminRouter);
 router.use('/bonus', bonusRouter);
 router.use('/check-answer', checkAnswerRouter);

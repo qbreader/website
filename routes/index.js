@@ -13,7 +13,7 @@ import cors from 'cors';
 import express, { Router } from 'express';
 const router = Router();
 
-router.get('/*.scss', (req, res) => res.sendFile(req.url, { root: './scss' }));
+router.get('/{*path}.scss', (req, res) => res.sendFile(req.url, { root: './scss' }));
 
 router.use(redirectsRouter);
 
