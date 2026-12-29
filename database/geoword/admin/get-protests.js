@@ -3,27 +3,25 @@ import getUsername from '../../account-info/get-username.js';
 import getDivisions from '../get-divisions.js';
 
 async function getDivisionProtests ({ division, packetName }) {
-  const protests = await buzzes.find(
+  const [protests, packet] = await Promise.all([
+    buzzes.find(
     {
       'packet.name': packetName,
       division,
       $or: [{ pendingProtest: { $exists: true } }, { override: { $exists: true } }]
     },
     { sort: { questionNumber: 1 } }
-  ).toArray();
+  ).toArray(),
+    tossups.find(
+      { 'packet.name': packetName, division },
+      { sort: { questionNumber: 1 } }
+    ).toArray()
+  ]);
 
-  const packet = await tossups.find(
-    { 'packet.name': packetName, division },
-    { sort: { questionNumber: 1 } }
-  ).toArray();
-
-  for (const index in protests) {
-    const userId = protests[index].user_id;
-    protests[index].username = await getUsername(userId);
-    if (protests[index].override) {
-      protests[index].override.decidedByUsername = await getUsername(protests[index].override.decidedBy);
-    }
-  }
+  await Promise.all(protests.map(async protest => {
+    protest.username = await getUsername(protest.user_id);
+    if (protest.override) { protest.override.decidedByUsername = await getUsername(protest.override.decidedBy); }
+  }));
 
   return { protests, packet };
 }

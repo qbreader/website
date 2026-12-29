@@ -15,8 +15,7 @@ export default async function leaderboard (limit) {
     return limit ? cachedOverall.slice(0, limit) : cachedOverall;
   }
 
-  const tossupLeaderboard = await helper('tossup');
-  const bonusLeaderboard = await helper('bonus');
+  const [tossupLeaderboard, bonusLeaderboard] = await Promise.all([helper('tossup'), helper('bonus')]);
   const overall = mergeTwoSortedArrays(
     tossupLeaderboard,
     bonusLeaderboard,
