@@ -45,7 +45,7 @@ export default class QuestionClient extends Client {
     window.alert('You have reached the end of the set');
   }
 
-  giveAnswer ({ directive, directedPrompt, score, userId }) {
+  giveAnswer ({ directive, directedPrompt, givenAnswer, score, userId }) {
     document.getElementById('answer-input').value = '';
     document.getElementById('answer-input').blur();
     document.getElementById('answer-input').placeholder = 'Enter answer';
@@ -53,6 +53,7 @@ export default class QuestionClient extends Client {
 
     if (directive === 'prompt' && userId === this.USER_ID) {
       document.getElementById('answer-input-group').classList.remove('d-none');
+      document.getElementById('answer-input').value = givenAnswer;
       document.getElementById('answer-input').focus();
       document.getElementById('answer-input').placeholder = directedPrompt ? `Prompt: "${directedPrompt}"` : 'Prompt';
     }

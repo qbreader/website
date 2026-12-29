@@ -83,6 +83,7 @@ async function giveAnswer (givenAnswer) {
       break;
     case 'prompt':
       document.getElementById('answer-input-group').classList.remove('d-none');
+      document.getElementById('answer-input').value = givenAnswer;
       document.getElementById('answer-input').focus();
       document.getElementById('answer-input').placeholder = directedPrompt ? `Prompt: "${directedPrompt}"` : 'Prompt';
       prompts.push(givenAnswer);

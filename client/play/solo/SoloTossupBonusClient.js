@@ -52,8 +52,8 @@ export default class SoloTossupBonusClient extends SoloClientMixin(TossupBonusCl
     }
   }
 
-  giveTossupAnswer ({ directive, directedPrompt, score, userId }) {
-    super.giveTossupAnswer({ directive, directedPrompt, score, userId });
+  giveTossupAnswer ({ directive, directedPrompt, givenAnswer, score, userId }) {
+    super.giveTossupAnswer({ directive, directedPrompt, givenAnswer, score, userId });
 
     if (directive === 'prompt') { return; }
 

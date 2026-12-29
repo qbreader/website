@@ -36,8 +36,8 @@ export const BonusClientMixin = (ClientClass) => class extends ClientClass {
     addBonusGameCard({ bonus, starred });
   }
 
-  giveBonusAnswer ({ currentPartNumber, directive, directedPrompt, userId }) {
-    super.giveAnswer({ directive, directedPrompt, userId });
+  giveBonusAnswer ({ currentPartNumber, directive, directedPrompt, givenAnswer, userId }) {
+    super.giveAnswer({ directive, directedPrompt, givenAnswer, userId });
 
     if (directive !== 'prompt') {
       document.getElementById(`checkbox-${currentPartNumber + 1}`).checked = directive === 'accept';

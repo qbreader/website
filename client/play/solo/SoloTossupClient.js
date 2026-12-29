@@ -57,8 +57,8 @@ export default class SoloTossupClient extends SoloClientMixin(TossupClient) {
     }
   }
 
-  async giveTossupAnswer ({ directive, directedPrompt, perQuestionCelerity, score, tossup, userId }) {
-    super.giveTossupAnswer({ directive, directedPrompt, score, userId });
+  async giveTossupAnswer ({ directive, directedPrompt, givenAnswer, perQuestionCelerity, score, tossup, userId }) {
+    super.giveTossupAnswer({ directive, directedPrompt, givenAnswer, score, userId });
 
     if (directive === 'prompt') { return; }
 

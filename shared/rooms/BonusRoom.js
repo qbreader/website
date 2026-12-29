@@ -104,7 +104,8 @@ export const BonusRoomMixin = (QuestionRoomClass) => class extends QuestionRoomC
       this.startServerTimer(
         ANSWER_TIME_LIMIT * 10,
         (time) => this.emitMessage({ type: CLIENT_MESSAGE_TYPE.TIMER_UPDATE, timeRemaining: time }),
-        () => this.giveBonusAnswer({ userId, username }, { givenAnswer: this.liveAnswer })
+        // an answer left as it was prefilled counts as no answer, or it would be prompted forever
+        () => this.giveBonusAnswer({ userId, username }, { givenAnswer: this.liveAnswer === givenAnswer ? '' : this.liveAnswer })
       );
     } else {
       // assigned by index, since the player may have already toggled this part
