@@ -1,14 +1,10 @@
 import hasPacketPrivileges from '../../../database/geoword/has-packet-privileges.js';
 import checkPayment from '../../../database/geoword/check-payment.js';
 import getPacketStatus from '../../../database/geoword/get-packet-status.js';
-import { checkToken } from '../../../server/authentication.js';
 
 export default async function paidMiddleware (req, res, next) {
-  const userId = checkToken(req.session.token);
-  if (!userId) {
-    delete req.session;
-    return res.redirect('/play/geoword/login');
-  }
+  const { userId } = res.locals;
+  if (!userId) { return res.redirect('/play/geoword/login'); }
 
   const packetName = req.query.packetName;
   const status = await getPacketStatus(packetName);
@@ -27,6 +23,5 @@ export default async function paidMiddleware (req, res, next) {
     return res.redirect(`/play/geoword/payment?packetName=${packetName}`);
   }
 
-  res.locals.userId = userId;
   next();
 }
