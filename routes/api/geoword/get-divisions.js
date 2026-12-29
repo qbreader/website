@@ -1,11 +1,13 @@
 import getDivisions from '../../../database/geoword/get-divisions.js';
+import validate, { rules } from '../../validators/schema.js';
 
 import { Router } from 'express';
 
 const router = Router();
 
 router.get('/', async (req, res) => {
-  const divisions = await getDivisions(req.query.packetName);
+  const { packetName } = validate(req.query, { packetName: rules.string() });
+  const divisions = await getDivisions(packetName);
   res.json({ divisions });
 });
 
