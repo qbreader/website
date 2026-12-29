@@ -1,5 +1,5 @@
-import * as validateInt from '../../../../validators/int.js';
-import getBuzzCount from '../../../../../database/geoword/get-buzz-count.js';
+import * as validateInt from '../../../validators/int.js';
+import getBuzzCount from '../../../../database/geoword/get-buzz-count.js';
 
 export default async function requireCurrentQuestion (req, res, next) {
   req.query = validateInt.default(req.query, 'questionNumber', { lowerBound: 1 });

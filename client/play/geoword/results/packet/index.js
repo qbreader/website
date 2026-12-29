@@ -38,7 +38,7 @@ function getTossupHTML (tossup, division, id) {
   return getQuestionSectionHTML({
     tossup,
     id,
-    audioSrc: '/api/geoword/paid/results/audio/question.mp3?' + new URLSearchParams({ packetName, division, questionNumber: tossup.questionNumber })
+    audioSrc: '/api/geoword/results/audio/question.mp3?' + new URLSearchParams({ packetName, division, questionNumber: tossup.questionNumber })
   });
 }
 
@@ -110,8 +110,8 @@ tabContent.addEventListener('hidden.bs.dropdown', event => {
 setUpBuzzpointsInteractions(tabContent);
 
 Promise.all([
-  fetch('/api/geoword/paid/results/packet?' + new URLSearchParams({ packetName })).then(response => response.json()),
-  fetch('/api/geoword/paid/results/buzzpoints?' + new URLSearchParams({ packetName })).then(response => response.json())
+  fetch('/api/geoword/results/packet?' + new URLSearchParams({ packetName })).then(response => response.json()),
+  fetch('/api/geoword/results/buzzpoints?' + new URLSearchParams({ packetName })).then(response => response.json())
 ])
   .then(([data, { buzzpoints }]) => {
     packets = data.packets;

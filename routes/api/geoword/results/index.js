@@ -1,6 +1,6 @@
-import hasPacketPrivileges from '../../../../../database/geoword/has-packet-privileges.js';
-import getBuzzCount from '../../../../../database/geoword/get-buzz-count.js';
-import getQuestionCount from '../../../../../database/geoword/get-question-count.js';
+import hasPacketPrivileges from '../../../../database/geoword/has-packet-privileges.js';
+import getBuzzCount from '../../../../database/geoword/get-buzz-count.js';
+import getQuestionCount from '../../../../database/geoword/get-question-count.js';
 import audioRouter from './audio.js';
 import buzzpointsRouter from './buzzpoints.js';
 import headToHeadRouter from './head-to-head/index.js';
@@ -9,10 +9,15 @@ import packetRouter from './packet.js';
 import statsRouter from './stats.js';
 import teamRouter from './team.js';
 import teamLeaderboardRouter from './team-leaderboard.js';
+import requirePayment from '../require-payment.js';
+import requireUser from '../../../require-user.js';
 
 import { Router } from 'express';
 
 const router = Router();
+
+router.use(requireUser);
+router.use(requirePayment);
 
 router.use(async (req, res, next) => {
   const { packetName } = req.query;

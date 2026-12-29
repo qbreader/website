@@ -1,4 +1,4 @@
-import recordDivision from '../../../../../database/geoword/paid/play/record-division.js';
+import recordDivision from '../../../../database/geoword/paid/play/record-division.js';
 
 import { Router } from 'express';
 

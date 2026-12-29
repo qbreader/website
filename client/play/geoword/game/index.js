@@ -15,7 +15,7 @@ let packetLength = 20;
 let currentAudio;
 let autoplay = window.localStorage.getItem('geoword-autoplay') === 'true';
 let questionNumber = 0;
-const sampleAudio = new Audio('/api/geoword/paid/play/audio/sample.mp3?' + new URLSearchParams({ packetName }));
+const sampleAudio = new Audio('/api/geoword/play/audio/sample.mp3?' + new URLSearchParams({ packetName }));
 
 let division;
 let numberCorrect = 0;
@@ -28,7 +28,7 @@ let tossupsHeard = 0;
 
 document.getElementById('geoword-stats').href = '../results/?packetName=' + packetName;
 
-fetch('/api/geoword/paid/play/get-progress?' + new URLSearchParams({ packetName }))
+fetch('/api/geoword/play/get-progress?' + new URLSearchParams({ packetName }))
   .then(response => response.json())
   .then(data => {
     ({ division, numberCorrect, points, scoring, teamsEnabled, totalCorrectCelerity, tossupsHeard } = data);
@@ -47,7 +47,7 @@ fetch('/api/geoword/paid/play/get-progress?' + new URLSearchParams({ packetName 
       tossupsHeard = 0;
     }
 
-    fetch('/api/geoword/paid/play/get-question-count?' + new URLSearchParams({ packetName, division }))
+    fetch('/api/geoword/play/get-question-count?' + new URLSearchParams({ packetName, division }))
       .then(response => response.json())
       .then(data => {
         packetLength = data.questionCount;
@@ -56,7 +56,7 @@ fetch('/api/geoword/paid/play/get-progress?' + new URLSearchParams({ packetName 
   });
 
 async function checkGeowordAnswer (givenAnswer, questionNumber, celerity, prompts) {
-  return await fetch('/api/geoword/paid/play/check-answer?' + new URLSearchParams({
+  return await fetch('/api/geoword/play/check-answer?' + new URLSearchParams({
     givenAnswer,
     packetName,
     questionNumber,
@@ -124,7 +124,7 @@ function next () {
   document.getElementById('start').disabled = true;
 
   currentAudio = new Audio(encodeURI(
-    '/api/geoword/paid/play/audio/question.mp3?' +
+    '/api/geoword/play/audio/question.mp3?' +
     new URLSearchParams({ packetName, division, questionNumber })
   ));
   const audioToPlay = currentAudio;
@@ -153,7 +153,7 @@ function next () {
  * @returns {Promise<number>} how long to wait before starting the audio, in milliseconds
  */
 async function showInstructions (number) {
-  const { instructions } = await fetch('/api/geoword/paid/play/get-instructions?' + new URLSearchParams({ packetName, division, questionNumber: number }))
+  const { instructions } = await fetch('/api/geoword/play/get-instructions?' + new URLSearchParams({ packetName, division, questionNumber: number }))
     .then(response => response.json())
     .catch(() => ({}));
 

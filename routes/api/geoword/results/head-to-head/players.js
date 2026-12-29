@@ -1,6 +1,6 @@
-import getMatch from '../../../../../../database/geoword/paid/results/get-match.js';
-import loadPlayerMatchup from '../../../load-player-matchup.js';
-import validate, { rules } from '../../../../../validators/schema.js';
+import getMatch from '../../../../../database/geoword/paid/results/get-match.js';
+import loadPlayerMatchup from '../../load-player-matchup.js';
+import validate, { rules } from '../../../../validators/schema.js';
 
 import { Router } from 'express';
 

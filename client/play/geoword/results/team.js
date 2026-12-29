@@ -50,7 +50,7 @@ showResultsHeader({ packetName, view: 'teams' });
 
 const response = await fetch(teamName
   ? '/api/geoword/admin/team?' + new URLSearchParams({ packetName, teamName, division: division ?? '', includeInactive: true })
-  : '/api/geoword/paid/results/team?' + new URLSearchParams({ packetName }));
+  : '/api/geoword/results/team?' + new URLSearchParams({ packetName }));
 
 if (!response.ok) {
   const error = document.getElementById('error');

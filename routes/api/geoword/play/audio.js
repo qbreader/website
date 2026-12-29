@@ -1,6 +1,6 @@
-import getAudio from '../../../../../database/geoword/get-audio.js';
-import getSampleAudio from '../../../../../database/geoword/paid/play/get-sample-audio.js';
-import logPlayEvent from '../../../../../database/geoword/paid/play/log-play-event.js';
+import getAudio from '../../../../database/geoword/get-audio.js';
+import getSampleAudio from '../../../../database/geoword/paid/play/get-sample-audio.js';
+import logPlayEvent from '../../../../database/geoword/paid/play/log-play-event.js';
 
 import { Router } from 'express';
 

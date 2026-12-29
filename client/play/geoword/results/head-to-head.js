@@ -107,11 +107,11 @@ document.getElementById('player').value = opponentPlayer ?? '';
 
 showResultsHeader({ packetName, view: 'head-to-head' });
 
-const division = search.get('division') ?? await fetch('/api/geoword/paid/play/division-choice?' + new URLSearchParams({ packetName }))
+const division = search.get('division') ?? await fetch('/api/geoword/play/division-choice?' + new URLSearchParams({ packetName }))
   .then(response => response.json())
   .then(data => data.division);
 document.querySelector('input[name="division"]').value = division;
-fetch('/api/geoword/paid/results/team-leaderboard?' + new URLSearchParams({ packetName }))
+fetch('/api/geoword/results/team-leaderboard?' + new URLSearchParams({ packetName }))
   .then(response => response.json())
   .then(({ teamLeaderboard }) => {
     const teams = teamLeaderboard[division] ?? [];
@@ -122,8 +122,8 @@ fetch('/api/geoword/paid/results/team-leaderboard?' + new URLSearchParams({ pack
 
 if (opponentPlayer || opponentTeamName) {
   const url = opponentPlayer
-    ? '/api/geoword/paid/results/head-to-head/players?' + new URLSearchParams({ division, opponentUsername: opponentPlayer, packetName })
-    : '/api/geoword/paid/results/head-to-head/teams?' + new URLSearchParams({ division, opponentTeamName, packetName, teamName });
+    ? '/api/geoword/results/head-to-head/players?' + new URLSearchParams({ division, opponentUsername: opponentPlayer, packetName })
+    : '/api/geoword/results/head-to-head/teams?' + new URLSearchParams({ division, opponentTeamName, packetName, teamName });
   const response = await fetch(url);
 
   if (!response.ok) {
