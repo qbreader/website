@@ -5,8 +5,8 @@ import { Router } from 'express';
 const router = Router();
 
 router.get('/', async (req, res) => {
-  const { packetName, questionNumber } = req.query;
-  const { division } = res.locals;
+  const { packetName } = req.query;
+  const { division, questionNumber } = res.locals;
   const instructions = await getInstructions(packetName, division, questionNumber);
   res.json({ instructions });
 });

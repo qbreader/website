@@ -9,8 +9,7 @@ const router = Router();
 
 router.get('/', async (req, res) => {
   const { userId } = res.locals;
-  const { difficulties, setName, includeMultiplayer, includeSingleplayer, startDate, endDate } = req.query;
-  const query = { difficulties, setName, includeMultiplayer, includeSingleplayer, startDate, endDate };
+  const query = res.locals.statsFilters;
 
   const [bestBuzz, categoryStats, subcategoryStats, alternateSubcategoryStats, setStats] = await Promise.all([
     await getBestBuzz(userId, query),

@@ -1,18 +1,19 @@
-import * as validateBoolean from '../validators/boolean.js';
-import * as validateInt from '../validators/int.js';
-import * as validateObjectId from '../validators/object-id.js';
+import validate, { rules } from '../validators/schema.js';
 import getPacket from '../../database/qbreader/get-packet.js';
 
 import { Router } from 'express';
 const router = Router();
 
 router.get('/', async (req, res) => {
-  req.query = validateBoolean.modaq(req.query);
-  req.query = validateInt.packetNumber(req.query);
-  req.query = validateObjectId._id(req.query);
-  req.query.questionTypes = req.query.questionTypes ? req.query.questionTypes.split(',') : undefined;
+  const options = validate(req.query, {
+    _id: rules.objectId._id,
+    modaq: rules.boolean.modaq,
+    packetNumber: rules.int.packetNumber,
+    questionTypes: rules.array({ allowedValues: ['tossups', 'bonuses'] }),
+    setName: rules.string()
+  });
 
-  const packet = await getPacket(req.query);
+  const packet = await getPacket(options);
 
   if (packet.tossups.length === 0 && packet.bonuses.length === 0) {
     res.statusCode = 404;

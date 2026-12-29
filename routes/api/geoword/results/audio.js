@@ -1,5 +1,4 @@
-import * as validateInt from '../../../validators/int.js';
-import validateString from '../../../validators/string.js';
+import validate, { rules } from '../../../validators/schema.js';
 import getAudio from '../../../../database/geoword/get-audio.js';
 
 import { Router } from 'express';
@@ -11,11 +10,13 @@ const router = Router();
  * Supports Range requests, which browsers need to seek in an <audio> element.
  */
 router.get('/', async (req, res) => {
-  req.query = validateString(req.query, 'division');
-  req.query = validateInt.default(req.query, 'questionNumber', { lowerBound: 1 });
-  const { packetName, division, questionNumber } = req.query;
+  const { division, packetName, questionNumber } = validate(req.query, {
+    division: rules.string(),
+    packetName: rules.string(),
+    questionNumber: rules.int({ lowerBound: 1 })
+  });
 
-  if (!division || isNaN(questionNumber)) {
+  if (!division || !questionNumber) {
     return res.status(400).send('Invalid division or question number');
   }
 

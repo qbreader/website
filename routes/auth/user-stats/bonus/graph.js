@@ -6,8 +6,7 @@ const router = Router();
 
 router.get('/', async (req, res) => {
   const { userId } = res.locals;
-  const { difficulties, setName, includeMultiplayer, includeSingleplayer, startDate, endDate } = req.query;
-  const query = { difficulties, setName, includeMultiplayer, includeSingleplayer, startDate, endDate };
+  const query = res.locals.statsFilters;
   const stats = await getBonusGraphStats(userId, query);
   res.json({ stats });
 });

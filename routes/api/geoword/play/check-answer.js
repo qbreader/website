@@ -8,8 +8,8 @@ import checkAnswer from 'qb-answer-checker';
 const router = Router();
 
 router.get('/', async (req, res) => {
-  const { givenAnswer, packetName, questionNumber } = req.query;
-  const { division, userId } = res.locals;
+  const { givenAnswer, packetName } = req.query;
+  const { division, questionNumber, userId } = res.locals;
   const answer = await getAnswer(packetName, division, questionNumber);
   const { directive, directedPrompt } = checkAnswer(answer, givenAnswer);
 

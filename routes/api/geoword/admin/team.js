@@ -9,10 +9,11 @@ import { Router } from 'express';
 const router = Router();
 
 router.get('/', async (req, res) => {
-  const { packetName } = req.query;
-  const { teamName, division } = validate(req.query, {
-    teamName: rules.string(),
-    division: rules.string()
+  const { division, includeInactive, packetName, teamName } = validate(req.query, {
+    division: rules.string(),
+    includeInactive: rules.boolean(),
+    packetName: rules.string(),
+    teamName: rules.string()
   });
 
   const set = await getPacketSet(packetName);
@@ -27,7 +28,7 @@ router.get('/', async (req, res) => {
     division: divisions.includes(division) ? division : divisions[0],
     team,
     viewerId: res.locals.userId,
-    includeInactive: req.query.includeInactive === 'true'
+    includeInactive
   }));
 });
 

@@ -1,11 +1,10 @@
-import * as validateInt from '../../../validators/int.js';
+import validate, { rules } from '../../../validators/schema.js';
 import getBuzzCount from '../../../../database/geoword/get-buzz-count.js';
 
 export default async function requireCurrentQuestion (req, res, next) {
-  req.query = validateInt.default(req.query, 'questionNumber', { lowerBound: 1 });
-  const { packetName, questionNumber } = req.query;
+  const { packetName, questionNumber } = validate(req.query, { packetName: rules.string(), questionNumber: rules.int({ lowerBound: 1 }) });
 
-  if (isNaN(questionNumber)) {
+  if (!questionNumber) {
     return res.status(400).send('Invalid question number');
   }
 
@@ -15,5 +14,6 @@ export default async function requireCurrentQuestion (req, res, next) {
     return res.status(403).send('You can only access the question you are on.');
   }
 
+  res.locals.questionNumber = questionNumber;
   next();
 }

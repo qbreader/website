@@ -1,6 +1,6 @@
+import validate, { rules } from '../validators/schema.js';
 import reportQuestion from '../../database/qbreader/report-question.js';
 
-import { ObjectId } from 'mongodb';
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 
@@ -13,13 +13,12 @@ router.use(rateLimit({
 }));
 
 router.post('/', async (req, res) => {
-  let _id;
-  try { _id = new ObjectId(req.body._id); } catch (e) {
-    return res.status(400).send('Invalid ID');
-  }
-
-  const reason = req.body.reason ?? '';
-  const description = req.body.description ?? '';
+  const { _id, description, reason } = validate(req.body, {
+    _id: rules.objectId(),
+    description: rules.string({ trim: false }),
+    reason: rules.string({ trim: false })
+  });
+  if (!_id) { return res.status(400).send('Invalid ID'); }
   const successful = await reportQuestion(_id, reason, description);
   if (successful) {
     return res.sendStatus(200);
