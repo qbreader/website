@@ -1,4 +1,4 @@
-import { sets } from './collections.js';
+import { sets } from '../collections.js';
 
 /**
  * Replaces the `_id` of each set stat with the name of that set.

@@ -1,4 +1,4 @@
-import isAdminById from '../database/account-info/is-admin-by-id.js';
+import isAdminById from '../database/account-info/users/is-admin-by-id.js';
 import redirectIfLoggedOut from './redirect-if-logged-out.js';
 
 import { Router } from 'express';

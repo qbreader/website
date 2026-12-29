@@ -1,5 +1,5 @@
 import validate, { rules } from '../validators/schema.js';
-import getPacket from '../../database/qbreader/get-packet.js';
+import getPacket from '../../database/qbreader/packets/get-packet.js';
 
 import { Router } from 'express';
 const router = Router();

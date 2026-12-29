@@ -1,6 +1,6 @@
 import searchRouter from './search.js';
-import getUser from '../../../../database/account-info/get-user.js';
-import verifyEmail from '../../../../database/account-info/verify-email.js';
+import getUser from '../../../../database/account-info/users/get-user.js';
+import verifyEmail from '../../../../database/account-info/users/verify-email.js';
 
 import { Router } from 'express';
 

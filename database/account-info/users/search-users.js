@@ -1,5 +1,5 @@
-import { escapeRegExp } from '../../shared/string-utils.js';
-import { users } from './collections.js';
+import { escapeRegExp } from '../../../shared/string-utils.js';
+import { users } from '../collections.js';
 
 /**
  * Search users by username or email, ignoring case and returning at most 10 results.

@@ -1,5 +1,5 @@
 import { sets } from './collections.js';
-import isAdminById from '../account-info/is-admin-by-id.js';
+import isAdminById from '../account-info/users/is-admin-by-id.js';
 
 /**
  * @returns {Promise<Boolean>} whether the user is an admin or one of the set's special users

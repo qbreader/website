@@ -1,5 +1,5 @@
 import { COOKIE_MAX_AGE } from '../../server/constants.js';
-import getUserField from '../../database/account-info/get-user-field.js';
+import getUserField from '../../database/account-info/users/get-user-field.js';
 import { checkPassword, updatePassword, generateToken } from '../../server/authentication.js';
 import validate, { rules } from '../validators/schema.js';
 import requireUser from '../require-user.js';

@@ -1,6 +1,6 @@
 import { COOKIE_MAX_AGE } from '../../server/constants.js';
-import getUser from '../../database/account-info/get-user.js';
-import createUser from '../../database/account-info/create-user.js';
+import getUser from '../../database/account-info/users/get-user.js';
+import createUser from '../../database/account-info/users/create-user.js';
 import validate, { rules } from '../validators/schema.js';
 import { generateToken, saltAndHashPassword, sendVerificationEmail, validateEmail, validateUsername } from '../../server/authentication.js';
 

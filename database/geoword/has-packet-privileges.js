@@ -1,6 +1,6 @@
 import { packets } from './collections.js';
 import hasSetPrivileges from './has-set-privileges.js';
-import isAdminById from '../account-info/is-admin-by-id.js';
+import isAdminById from '../account-info/users/is-admin-by-id.js';
 
 /**
  * Admins, and the special users listed on the packet's set (`specialUsers`), get elevated access

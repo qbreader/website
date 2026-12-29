@@ -1,5 +1,5 @@
 import validate, { rules } from '../validators/schema.js';
-import reportQuestion from '../../database/qbreader/report-question.js';
+import reportQuestion from '../../database/qbreader/questions/report-question.js';
 
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';

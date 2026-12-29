@@ -1,4 +1,4 @@
-import searchUsers from '../../../../database/account-info/search-users.js';
+import searchUsers from '../../../../database/account-info/users/search-users.js';
 import validate, { rules } from '../../../validators/schema.js';
 
 import { Router } from 'express';

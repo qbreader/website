@@ -1,9 +1,9 @@
-import { bonuses, tossups } from './collections.js';
-import { OKCYAN, ENDC, OKGREEN } from '../../server/bcolors.js';
-import { escapeRegExp, unformatString } from '../../shared/string-utils.js';
-import { DEFAULT_QUERY_RETURN_LENGTH, MAX_QUERY_RETURN_LENGTH } from '../../shared/constants.js';
+import { bonuses, tossups } from '../collections.js';
+import { OKCYAN, ENDC, OKGREEN } from '../../../server/bcolors.js';
+import { escapeRegExp, unformatString } from '../../../shared/string-utils.js';
+import { DEFAULT_QUERY_RETURN_LENGTH, MAX_QUERY_RETURN_LENGTH } from '../../../shared/constants.js';
 // eslint-disable-next-line no-unused-vars
-import * as types from '../../types.js';
+import * as types from '../../../types.js';
 
 // below Heroku's 30 second request timeout
 const QUERY_TIMEOUT_MS = 25000;

@@ -1,5 +1,5 @@
-import { validateUsername } from '../../server/authentication.js';
-import { users, usernameToId, idToUsername } from './collections.js';
+import { validateUsername } from '../../../server/authentication.js';
+import { users, usernameToId, idToUsername } from '../collections.js';
 import getUserId from './get-user-id.js';
 
 /**

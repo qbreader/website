@@ -2,10 +2,10 @@ import banList from './moderation/banned-usernames.js';
 import hasValidCharacters from './moderation/has-valid-characters.js';
 import { sendEmail } from './email.js';
 import { USERNAME_MAX_LENGTH } from '../shared/constants.js';
-import getUserField from '../database/account-info/get-user-field.js';
-import getUserId from '../database/account-info/get-user-id.js';
-import updateUser from '../database/account-info/update-user.js';
-import verifyEmail from '../database/account-info/verify-email.js';
+import getUserField from '../database/account-info/users/get-user-field.js';
+import getUserId from '../database/account-info/users/get-user-id.js';
+import updateUser from '../database/account-info/users/update-user.js';
+import verifyEmail from '../database/account-info/users/verify-email.js';
 
 import bcrypt from 'bcryptjs';
 import { createHash } from 'crypto';

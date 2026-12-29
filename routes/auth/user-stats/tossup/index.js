@@ -2,7 +2,7 @@ import allRouter from './all.js';
 import graphRouter from './graph.js';
 import getBestBuzz from '../../../../database/account-info/user-stats/get-best-buzz.js';
 import getSummaryTossupStats from '../../../../database/account-info/user-stats/get-summary-tossup-stats.js';
-import replaceSetIdsWithNames from '../../../../database/qbreader/replace-set-ids-with-names.js';
+import replaceSetIdsWithNames from '../../../../database/qbreader/sets/replace-set-ids-with-names.js';
 
 import { Router } from 'express';
 const router = Router();

@@ -1,4 +1,4 @@
-import { users } from './collections.js';
+import { users } from '../collections.js';
 
 /**
  * Creates a new user in the database.

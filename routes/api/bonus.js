@@ -1,5 +1,5 @@
 import validate, { rules } from '../validators/schema.js';
-import getBonus from '../../database/qbreader/get-bonus.js';
+import getBonus from '../../database/qbreader/questions/get-bonus.js';
 
 import { Router } from 'express';
 const router = Router();

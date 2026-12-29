@@ -1,4 +1,4 @@
-import getUserById from '../../database/account-info/get-user-by-id.js';
+import getUserById from '../../database/account-info/users/get-user-by-id.js';
 import { generateToken } from '../../server/authentication.js';
 import requireUser from '../require-user.js';
 

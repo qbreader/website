@@ -1,4 +1,4 @@
-import getUserField from '../database/account-info/get-user-field.js';
+import getUserField from '../database/account-info/users/get-user-field.js';
 
 /** Rejects users without a verified email. Runs after `requireUser`. */
 export default async function requireVerifiedEmail (req, res, next) {

@@ -1,4 +1,4 @@
-import getUsername from '../../../../database/account-info/get-username.js';
+import getUsername from '../../../../database/account-info/users/get-username.js';
 
 /**
  * @param {Object} team

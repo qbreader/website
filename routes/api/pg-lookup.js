@@ -1,5 +1,5 @@
 import validate, { rules } from '../validators/schema.js';
-import getPgLookup from '../../database/qbreader/get-pg-lookup.js';
+import getPgLookup from '../../database/qbreader/questions/get-pg-lookup.js';
 
 import { Router } from 'express';
 const router = Router();

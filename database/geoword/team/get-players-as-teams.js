@@ -1,5 +1,5 @@
-import getUserId from '../../account-info/get-user-id.js';
-import getUsername from '../../account-info/get-username.js';
+import getUserId from '../../account-info/users/get-user-id.js';
+import getUsername from '../../account-info/users/get-username.js';
 
 /**
  * Two players, each as a team of one, so that they are scored the same way as a team match.

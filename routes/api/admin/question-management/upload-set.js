@@ -1,6 +1,6 @@
 import createSet from '../../../../database/qbreader/admin/create-set.js';
 import upsertPacket from '../../../../database/qbreader/admin/upsert-packet.js';
-import getSetId from '../../../../database/qbreader/get-set-id.js';
+import getSetId from '../../../../database/qbreader/sets/get-set-id.js';
 import { DIFFICULTIES } from '../../../../shared/constants.js';
 import parseSetYear from '../../../../shared/parse-set-year.js';
 import validate, { rules } from '../../../validators/schema.js';

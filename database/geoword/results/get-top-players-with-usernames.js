@@ -1,4 +1,4 @@
-import getUsername from '../../account-info/get-username.js';
+import getUsername from '../../account-info/users/get-username.js';
 import { comparePlayers } from '../../../server/geoword/player-standings.js';
 import { getPlayerPointsPerGame } from '../../../server/geoword/play-round-robin.js';
 

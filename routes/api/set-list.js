@@ -1,6 +1,6 @@
 import validate, { rules } from '../validators/schema.js';
-import getSetList from '../../database/qbreader/get-set-list.js';
-import getSetMetadata from '../../database/qbreader/set-metadata-list.js';
+import getSetList from '../../database/qbreader/sets/get-set-list.js';
+import getSetMetadata from '../../database/qbreader/sets/set-metadata-list.js';
 
 import { Router } from 'express';
 

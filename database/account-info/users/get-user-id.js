@@ -1,4 +1,4 @@
-import { usernameToId, users } from './collections.js';
+import { usernameToId, users } from '../collections.js';
 
 /**
  * Get the user ID of the user with the given username.
