@@ -12,15 +12,8 @@ router.get('/login', (req, res, next) => {
   next();
 });
 
-router.get('/', redirectIfLoggedOut);
-router.get('/edit-profile', redirectIfLoggedOut);
-router.get('/edit-password', redirectIfLoggedOut);
-router.get('/stars/bonuses', redirectIfLoggedOut);
-router.get('/stars/tossups', redirectIfLoggedOut);
-router.get('/stats/bonus/', redirectIfLoggedOut);
-router.get('/stats/bonus/graph', redirectIfLoggedOut);
-router.get('/stats/tossup/', redirectIfLoggedOut);
-router.get('/stats/tossup/graph', redirectIfLoggedOut);
+router.get(['/', '/edit-password', '/edit-profile'], redirectIfLoggedOut);
+router.use(['/stars', '/stats'], redirectIfLoggedOut);
 router.use('/wrapped', wrappedRouter);
 
 export default router;
