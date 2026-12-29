@@ -15,12 +15,6 @@ export default function showTeamLeaderboard (teamLeaderboard, packetName) {
   for (const division of Object.keys(teamLeaderboard)) {
     const kebabed = kebabCase(division);
     const columns = { '#': true, Team: false, Players: true, 'W-L-T': false, Pct: true, Celerity: true, Correct: true, TUH: true, Points: true, PPTU: true, PPG: true };
-    if (teamLeaderboard[division].some(({ pointsPerGame }) => pointsPerGame !== null)) {
-      const note = document.createElement('p');
-      note.className = 'text-body-secondary small';
-      note.textContent = 'Points and PPTU are how a team did on a packet individually. PPG is based on points scored in matches against other teams.';
-      divs[division].appendChild(note);
-    }
     const wrapper = document.createElement('div');
     wrapper.className = 'table-responsive';
     divs[division].appendChild(wrapper);
@@ -54,6 +48,13 @@ export default function showTeamLeaderboard (teamLeaderboard, packetName) {
       row.insertCell().textContent = (pointsPerTossup ?? 0.0).toFixed(2);
       row.insertCell().textContent = pointsPerGame === null ? '–' : pointsPerGame.toFixed(2);
     }
+    if (teamLeaderboard[division].some(({ pointsPerGame }) => pointsPerGame !== null)) {
+      const note = document.createElement('p');
+      note.className = 'text-body-secondary small';
+      note.textContent = 'Points and PPTU are how a team did on a packet individually. PPG is based on points scored in matches against other teams.';
+      wrapper.before(note);
+    }
+
     if (teamLeaderboard[division].some(({ matches }) => matches?.length > 0)) {
       divs[division].appendChild(getMatchList(teamLeaderboard[division], `${kebabed}-match-team`, table.tBodies[0], { packetName, division }));
     }

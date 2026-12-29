@@ -62,12 +62,6 @@ export default function showLeaderboard ({ categoryLeaderboards, leaderboard }) 
   for (const division of Object.keys(leaderboard)) {
     const kebabed = kebabCase(division);
     const columns = { '#': true, Username: false, Celerity: true, Correct: true, TUH: true, 'Conv %': true, Points: true, PPTU: true, PPG: true };
-    if (leaderboard[division].some(({ pointsPerGame }) => pointsPerGame !== null)) {
-      const note = document.createElement('p');
-      note.className = 'text-body-secondary small';
-      note.textContent = 'Points and PPTU are how an individual did on a packet. PPG is based on points scored in matches against other teams.';
-      divs[division].appendChild(note);
-    }
     const wrapper = document.createElement('div');
     wrapper.className = 'table-responsive';
     divs[division].appendChild(wrapper);
@@ -77,6 +71,13 @@ export default function showLeaderboard ({ categoryLeaderboards, leaderboard }) 
     const tbody = table.createTBody();
     fillPlayerRows(tbody, leaderboard[division]);
     divisionTables[division] = { averageRow, tbody };
+
+    if (leaderboard[division].some(({ pointsPerGame }) => pointsPerGame !== null)) {
+      const note = document.createElement('p');
+      note.className = 'text-body-secondary small';
+      note.textContent = 'Points and PPTU are how an individual did on a packet. PPG is based on points scored in matches against other teams.';
+      wrapper.before(note);
+    }
   }
 
   const categorySelect = document.getElementById('category');
