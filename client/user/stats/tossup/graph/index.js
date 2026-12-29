@@ -10,10 +10,20 @@ function showTossupGraphStats ({ cumulative = false, difficulties = '', filterLo
     })
     .then(response => response.json())
     .then(data => {
-      let { stats } = data;
+      let { soloStats, stats } = data;
       if (filterLowData) {
+        soloStats = soloStats.filter(stat => stat.count >= 5);
         stats = stats.filter(stat => stat.count >= 5);
       }
+
+      const deadCounts = soloStats.map(stat => stat.dead);
+      deadTossups.data = {
+        labels: soloStats.map(stat => stat._id),
+        datasets: [
+          { data: cumulative ? accumulate(deadCounts) : deadCounts, label: 'Solo Dead', borderColor: '#e8c3b9', fill: false },
+          { data: soloStats.map(stat => 100 * stat.dead / stat.count), label: 'Solo Dead Percentage', borderColor: '#8e5ea2', fill: false, yAxisID: 'percentage' }
+        ]
+      };
 
       if (cumulative) {
         questionCountChart.data = {
@@ -68,6 +78,7 @@ function showTossupGraphStats ({ cumulative = false, difficulties = '', filterLo
       pptuChart.update();
       resultPerTossup.update();
       celerity.update();
+      deadTossups.update();
     });
 }
 
@@ -161,6 +172,27 @@ const celerity = new Chart('celerity', {
       y: {
         min: 0,
         max: 1
+      }
+    }
+  }
+});
+
+// eslint-disable-next-line no-undef
+const deadTossups = new Chart('dead-tossups', {
+  type: 'line',
+  data: { },
+  options: {
+    scales: {
+      x: {
+        type: 'time',
+        time: { unit: 'month' }
+      },
+      y: { min: 0 },
+      percentage: {
+        grid: { drawOnChartArea: false },
+        min: 0,
+        max: 100,
+        position: 'right'
       }
     }
   }
