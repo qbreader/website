@@ -1,6 +1,7 @@
 import activeRouter from './active.js';
 import buzzesRouter from './buzzes.js';
 import compareRouter from './compare.js';
+import excludeFromSetStatsRouter from './exclude-from-set-stats.js';
 import invoiceRouter from './invoice.js';
 import leaderboardRouter from './leaderboard.js';
 import paymentsListRouter from './payment-list.js';
@@ -62,6 +63,7 @@ router.use(async (req, res, next) => {
 router.use('/active', activeRouter);
 router.use('/buzzes', buzzesRouter);
 router.use('/compare', compareRouter);
+router.use('/exclude-from-set-stats', excludeFromSetStatsRouter);
 router.use('/invoice', invoiceRouter);
 router.use('/leaderboard', leaderboardRouter);
 router.use('/override-buzz', overrideBuzzRouter);
