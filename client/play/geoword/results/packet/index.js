@@ -38,7 +38,7 @@ function getTossupHTML (tossup, division, id) {
   return getQuestionSectionHTML({
     tossup,
     id,
-    audioSrc: '/api/geoword/results/audio/question.mp3?' + new URLSearchParams({ packetName, division, questionNumber: tossup.questionNumber })
+    audioSrc: '/api/geoword/results/audio?' + new URLSearchParams({ packetName, division, questionNumber: tossup.questionNumber })
   });
 }
 

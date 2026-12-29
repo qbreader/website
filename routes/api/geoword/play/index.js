@@ -7,6 +7,7 @@ import getQuestionCountRouter from './get-question-count.js';
 import recordDivisionRouter from './record-division.js';
 import recordProtestRouter from './record-protest.js';
 import requireCurrentQuestion from './require-current-question.js';
+import sampleAudioRouter from './sample-audio.js';
 import requirePayment from '../require-payment.js';
 import requireUser from '../../../require-user.js';
 import useDivisionChoice from './use-division-choice.js';
@@ -18,8 +19,8 @@ const router = Router();
 router.use(requireUser);
 router.use(requirePayment);
 
-router.use(['/audio/question.mp3', '/check-answer', '/get-instructions'], requireCurrentQuestion);
-router.use(['/audio/question.mp3', '/check-answer', '/get-instructions'], useDivisionChoice);
+router.use(['/audio', '/check-answer', '/get-instructions'], requireCurrentQuestion);
+router.use(['/audio', '/check-answer', '/get-instructions'], useDivisionChoice);
 
 router.use('/audio', audioRouter);
 router.use('/check-answer', checkAnswerRouter);
@@ -29,5 +30,6 @@ router.use('/get-progress', getProgressRouter);
 router.use('/get-question-count', getQuestionCountRouter);
 router.use('/record-division', recordDivisionRouter);
 router.use('/record-protest', recordProtestRouter);
+router.use('/sample-audio', sampleAudioRouter);
 
 export default router;

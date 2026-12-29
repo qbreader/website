@@ -15,7 +15,7 @@ let packetLength = 20;
 let currentAudio;
 let autoplay = window.localStorage.getItem('geoword-autoplay') === 'true';
 let questionNumber = 0;
-const sampleAudio = new Audio('/api/geoword/play/audio/sample.mp3?' + new URLSearchParams({ packetName }));
+const sampleAudio = new Audio('/api/geoword/play/sample-audio?' + new URLSearchParams({ packetName }));
 
 let division;
 let numberCorrect = 0;
@@ -124,7 +124,7 @@ function next () {
   document.getElementById('start').disabled = true;
 
   currentAudio = new Audio(encodeURI(
-    '/api/geoword/play/audio/question.mp3?' +
+    '/api/geoword/play/audio?' +
     new URLSearchParams({ packetName, division, questionNumber })
   ));
   const audioToPlay = currentAudio;
