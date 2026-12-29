@@ -1,5 +1,5 @@
 import getAudio from '../../../../database/geoword/get-audio.js';
-import logPlayEvent from '../../../../database/geoword/paid/play/log-play-event.js';
+import logPlayEvent from '../../../../database/geoword/play/log-play-event.js';
 
 import { Router } from 'express';
 

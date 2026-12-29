@@ -1,8 +1,9 @@
-import { buzzes, tossups } from '../collections.js';
+import { buzzes } from '../collections.js';
 import getUsername from '../../account-info/get-username.js';
 import getDivisions from '../get-divisions.js';
+import getPacket from '../results/get-packet.js';
 
-async function getDivisionProtests ({ division, packetName }) {
+async function getProtestsWithUsernames ({ division, packetName }) {
   const protests = await buzzes.find(
     {
       'packet.name': packetName,
@@ -12,19 +13,19 @@ async function getDivisionProtests ({ division, packetName }) {
     { sort: { questionNumber: 1 } }
   ).toArray();
 
-  const packet = await tossups.find(
-    { 'packet.name': packetName, division },
-    { sort: { questionNumber: 1 } }
-  ).toArray();
+  await Promise.all(protests.map(async protest => {
+    protest.username = await getUsername(protest.user_id);
+    if (protest.override) { protest.override.decidedByUsername = await getUsername(protest.override.decidedBy); }
+  }));
 
-  for (const index in protests) {
-    const userId = protests[index].user_id;
-    protests[index].username = await getUsername(userId);
-    if (protests[index].override) {
-      protests[index].override.decidedByUsername = await getUsername(protests[index].override.decidedBy);
-    }
-  }
+  return protests;
+}
 
+async function getDivisionProtests ({ division, packetName }) {
+  const [protests, packet] = await Promise.all([
+    getProtestsWithUsernames({ division, packetName }),
+    getPacket(packetName, division)
+  ]);
   return { protests, packet };
 }
 

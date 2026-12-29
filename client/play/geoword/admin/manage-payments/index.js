@@ -1,14 +1,12 @@
 import { titleCase } from '../../../../../shared/string-utils.js';
-import sortTable from '../../../../scripts/utilities/tables.js';
+import { attachTableEventListeners } from '../../../../scripts/utilities/tables.js';
 
 const search = new URLSearchParams(window.location.search);
 const packetName = search.get('packetName');
 const packetTitle = titleCase(packetName);
 document.getElementById('packet-name').textContent = packetTitle;
 
-for (const [index, th] of Array.from(document.getElementsByTagName('th')).entries()) {
-  th.addEventListener('click', () => sortTable(index, false, 'payment-table'));
-}
+attachTableEventListeners({ tableId: 'payment-table', isNumericColumn: [false, false, false, false, false], headers: 1, footers: 0 });
 
 fetch('/api/geoword/admin/payment-list?' + new URLSearchParams({ packetName }))
   .then(response => response.json())

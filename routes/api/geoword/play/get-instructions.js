@@ -1,4 +1,4 @@
-import getInstructions from '../../../../database/geoword/paid/play/get-instructions.js';
+import getInstructions from '../../../../database/geoword/play/get-instructions.js';
 
 import { Router } from 'express';
 

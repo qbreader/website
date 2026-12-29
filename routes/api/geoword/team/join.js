@@ -1,5 +1,5 @@
-import getTeam from '../../../../database/geoword/get-team.js';
-import joinTeam from '../../../../database/geoword/join-team.js';
+import getTeam from '../../../../database/geoword/team/get-team.js';
+import joinTeam from '../../../../database/geoword/team/join-team.js';
 import formatTeam from './format-team.js';
 import validate, { rules } from '../../../validators/schema.js';
 

@@ -12,7 +12,9 @@ async function getBannedIps () {
 const ips = await getBannedIps();
 
 export const clientIp = (req, _res) => {
-  return req.headers['x-forwarded-for'] ? (req.headers['x-forwarded-for']).split(',')[0] : req.ip;
+  // Heroku appends the real address last; this also serves websocket requests, which lack req.ip
+  const forwardedFor = req.headers['x-forwarded-for'];
+  return forwardedFor ? forwardedFor.split(',').at(-1).trim() : req.socket.remoteAddress;
 };
 
 export function isBannedIp (ip) {

@@ -1,4 +1,4 @@
-import createTeam from '../../../../database/geoword/create-team.js';
+import createTeam from '../../../../database/geoword/team/create-team.js';
 import formatTeam from './format-team.js';
 import validateTeamName from './validate-team-name.js';
 import validate, { rules } from '../../../validators/schema.js';

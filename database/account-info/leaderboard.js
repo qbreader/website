@@ -1,4 +1,4 @@
-import { perTossupData, perBonusData } from '../../database/qbreader/collections.js';
+import { perTossupData, perBonusData } from './collections.js';
 import mergeTwoSortedArrays from '../../server/merge-two-sorted-arrays.js';
 
 const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
@@ -15,8 +15,7 @@ export default async function leaderboard (limit) {
     return limit ? cachedOverall.slice(0, limit) : cachedOverall;
   }
 
-  const tossupLeaderboard = await helper('tossup');
-  const bonusLeaderboard = await helper('bonus');
+  const [tossupLeaderboard, bonusLeaderboard] = await Promise.all([helper('tossup'), helper('bonus')]);
   const overall = mergeTwoSortedArrays(
     tossupLeaderboard,
     bonusLeaderboard,

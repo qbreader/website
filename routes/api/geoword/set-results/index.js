@@ -1,10 +1,10 @@
-import getCategoryLeaderboard from '../../../../database/geoword/paid/results/get-category-stats.js';
+import getCategoryLeaderboard from '../../../../database/geoword/results/get-category-stats.js';
 import getFinishedPacketNames from '../../../../database/geoword/get-finished-packet-names.js';
 import getPacketNamesForSetStats from '../../../../database/geoword/get-packet-names-for-set-stats.js';
 import getSet from '../../../../database/geoword/get-set.js';
-import getSetLeaderboard from '../../../../database/geoword/paid/results/get-set-leaderboard.js';
-import getSetTeamLeaderboard from '../../../../database/geoword/paid/results/get-set-team-leaderboard.js';
-import getTeamList from '../../../../database/geoword/get-team-list.js';
+import getSetLeaderboard from '../../../../database/geoword/results/get-set-leaderboard.js';
+import getSetTeamLeaderboard from '../../../../database/geoword/results/get-set-team-leaderboard.js';
+import getTeamList from '../../../../database/geoword/team/get-team-list.js';
 import hasPacketPrivileges from '../../../../database/geoword/has-packet-privileges.js';
 import headToHeadRouter from './head-to-head/index.js';
 import requireUser from '../../../require-user.js';
@@ -29,8 +29,10 @@ router.use(async (req, res, next) => {
     return res.status(404).send('That set does not exist.');
   }
 
-  const setStatsPacketNames = await getPacketNamesForSetStats(set._id);
-  const finishedPacketNames = await getFinishedPacketNames(userId);
+  const [setStatsPacketNames, finishedPacketNames] = await Promise.all([
+    getPacketNamesForSetStats(set._id),
+    getFinishedPacketNames(userId)
+  ]);
   const viewable = await Promise.all(setStatsPacketNames.map(async packetName =>
     finishedPacketNames.includes(packetName) || await hasPacketPrivileges(packetName, userId)));
 
