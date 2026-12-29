@@ -1,4 +1,12 @@
-async function sendBan (method, ip) {
+function banIp (ip) {
+  return changeIpBan('PUT', ip);
+}
+
+function unbanIp (ip) {
+  return changeIpBan('DELETE', ip);
+}
+
+async function changeIpBan (method, ip) {
   const version = ip.includes(':') ? 'ipv6' : 'ipv4';
   const response = await fetch(`/api/admin/ip-bans?${new URLSearchParams({ [version]: ip })}`, { method });
   if (!response.ok) { return window.alert(await response.text()); }
@@ -13,7 +21,7 @@ async function showBans () {
     button.className = 'btn btn-sm btn-outline-secondary';
     button.textContent = 'Unban';
     button.addEventListener('click', () => {
-      if (window.confirm(`Unban ${ip}?`)) { sendBan('DELETE', ip); }
+      if (window.confirm(`Unban ${ip}?`)) { unbanIp(ip); }
     });
 
     const item = document.createElement('li');
@@ -27,7 +35,7 @@ async function showBans () {
 document.getElementById('ban-form').addEventListener('submit', async event => {
   event.preventDefault();
   const input = document.getElementById('ip');
-  await sendBan('PUT', input.value.trim());
+  await banIp(input.value.trim());
   input.value = '';
 });
 
