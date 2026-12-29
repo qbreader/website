@@ -1,6 +1,4 @@
 import 'dotenv/config';
-// sends errors from async routes to Express instead of crashing; must come before the routes
-import 'express-async-errors';
 
 import indexRouter from './routes/index.js';
 import loadUserId from './routes/load-user-id.js';
@@ -43,6 +41,10 @@ app.set('query parser', 'simple');
 app.use('/api/webhook', express.raw({ type: '*/*' }), webhookRouter);
 app.use('/api/admin/question-management/upload-set', express.json({ limit: '10mb' }));
 app.use(express.json({ limit: '100kb' }));
+app.use((req, _res, next) => {
+  req.body ??= {};
+  next();
+});
 
 app.use(cookieSession({
   name: 'session',

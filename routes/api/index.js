@@ -35,11 +35,14 @@ router.use(rateLimit({
 // express encodes same parameter passed multiple times as an array
 // this middleware converts it to a single value
 router.use((req, _res, next) => {
-  for (const key in req.query) {
-    if (Array.isArray(req.query[key])) {
-      req.query[key] = req.query[key].reduce((a, b) => a + ',' + b);
+  const query = req.query;
+  for (const key in query) {
+    if (Array.isArray(query[key])) {
+      query[key] = query[key].join(',');
     }
   }
+  // Express parses req.query anew on each access, so pin the edited one
+  Object.defineProperty(req, 'query', { value: query });
   next();
 });
 
