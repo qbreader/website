@@ -21,35 +21,8 @@
                 <hr>
                 <ul class="list-group d-none" id="player-list-group"></ul>
                 <hr class="d-none" id="player-list-group-hr">
-                <label class="form-check-label mb-1" for="set-mode">Choose a mode:</label>
-                <select class="form-select mb-2" id="set-mode">
-                    <option value="select by set name">Select by Set Name</option>
-                    <option value="random questions" selected>Random Questions</option>
-                    <option value="starred questions">Starred Questions</option>
-                    <option value="local packet">Upload Local Packet</option>
-                </select>
-                <div class="d-none" id="local-packet-settings">
-                    You can <a href="/tools/packet-parser/">parse a packet here</a>.
-                    To play a <a href="/db/">database search</a>, download the results as a .json file and upload it here!
-                    <input class="form-control my-1" type="file" id="local-packet-input" accept=".json">
-                    <div class="form-check form-switch">
-                        <input class="form-check-input" id="toggle-randomize-order" type="checkbox" role="switch">
-                        <label class="form-check-label" for="toggle-randomize-order">Randomize order</label>
-                    </div>
-                </div>
-                <div class="d-none" id="set-settings">
-                    <input class="form-control" id="set-name" type="text" placeholder="Set Name" list="set-list">
-                    <datalist id="set-list"></datalist>
-                    <input class="form-control my-1" id="packet-number" type="text" placeholder="Packet Numbers">
-                </div>
-                <div id="difficulty-settings">
-                    <div class="mb-2" id="difficulty-dropdown-root"></div>
-                    Year range: <span id="min-year-label"></span> - <span id="max-year-label"></span>
-                    <div class="ui-slider d-flex align-items-center" id="year-slider">
-                        <span class="ui-slider-handle" id="min-year-handle"></span>
-                        <span class="ui-slider-handle" id="max-year-handle"></span>
-                    </div>
-                </div>
+                <!--#include virtual="/ssi/solo-set-mode.html" -->
+                <!--#include virtual="/ssi/difficulty-settings.html" -->
                 <div class="mt-2" id="general-settings">
                     <div class="text-center mb-2">
                         <button class="btn btn-info" id="ai-settings" data-bs-target="#ai-settings-modal" data-bs-toggle="modal"
@@ -122,12 +95,7 @@
                 <div class="d-flex justify-content-between">
                     <span id="statline">0/0/0 with 0 tossups seen (0 pts, celerity: 0)</span>
                     <span class="ps-5 me-lg-2" id="question-metadata">
-                        <b id="question-info">
-                            <span id="set-name-info"></span>
-                            Packet <span id="packet-number-info">-</span><span class="d-none placeholder">-</span>
-                            Question <span id="question-number-info">-</span><span class="d-none placeholder">-</span>
-                            of <span id="packet-length-info">-</span><span class="d-none placeholder">-</span>
-                        </b>
+                        <!--#include virtual="/ssi/question-info.html" -->
                     </span>
                 </div>
                 <div class="mt-2" id="question"></div>
@@ -177,10 +145,7 @@
 
     <!--#include virtual="/ssi/report-question-modal.html" -->
 
-    <script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.production.min.js"
-        integrity="sha384-tMH8h3BGESGckSAVGZ82T9n90ztNXxvdwvdM6UoR56cYcf+0iGXBliJ29D+wZ/x8" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.production.min.js"
-        integrity="sha384-bm7MnzvK++ykSwVJ2tynSE5TRdN+xL418osEVF2DE/L/gfWHj91J2Sphe582B1Bh" crossorigin="anonymous"></script>
+    <!--#include virtual="/ssi/react-scripts.html" -->
     <script type="module" src="./index.min.js"></script>
 </body>
 
