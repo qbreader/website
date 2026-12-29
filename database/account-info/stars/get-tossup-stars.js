@@ -8,9 +8,8 @@ import { tossups } from '../../qbreader/collections.js';
  */
 export default async function getTossupStars (userId) {
   const tossupIds = await getTossupIds(userId);
-  return await tossups.find(
-    { _id: { $in: tossupIds } },
-    { $addFields: { insertTime: { $toDate: '$_id' } } },
-    { $sort: { insertTime: -1 } }
-  ).toArray();
+  const questions = await tossups.find({ _id: { $in: tossupIds } }).toArray();
+  const questionsById = new Map(questions.map(tossup => [String(tossup._id), tossup]));
+  // a starred tossup may no longer exist
+  return tossupIds.map(id => questionsById.get(String(id))).filter(Boolean);
 }
