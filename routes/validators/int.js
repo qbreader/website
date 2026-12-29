@@ -59,6 +59,10 @@ export function packetNumber (object) {
   return validateInt(object, 'packetNumber', { lowerBound: 1 });
 }
 
+export function questionNumber (object) {
+  return validateInt(object, 'questionNumber', { lowerBound: 1 });
+}
+
 export function tossupPagination (object) {
   return validateInt(object, 'tossupPagination', { defaultValue: 1, lowerBound: 1 });
 }
