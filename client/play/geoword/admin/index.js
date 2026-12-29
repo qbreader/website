@@ -2,7 +2,7 @@ import exportBuzzpoints from './export-buzzpoints.js';
 import attachCollapseAllButton from '../attach-collapse-all-button.js';
 import createCollapsibleCard from '../create-collapsible-card.js';
 import createSetStatsLinks from '../create-set-stats-links.js';
-import { titleCase } from '../../../../shared/string-utils.js';
+import { kebabCase, titleCase } from '../../../../shared/string-utils.js';
 
 const TOOL_ROWS = [
   [
@@ -57,6 +57,40 @@ function createPublishControl (packetName, hidden) {
   const control = document.createElement('div');
   control.className = 'd-flex align-items-center gap-2';
   control.append(status, button);
+  return control;
+}
+
+/**
+ * @param {string} packetName
+ * @param {boolean} excluded - whether the packet is currently left out of set stats
+ * @returns {HTMLDivElement} a switch that sets whether the packet counts toward set stats
+ */
+function createSetStatsSwitch (packetName, excluded) {
+  const input = document.createElement('input');
+  input.type = 'checkbox';
+  input.role = 'switch';
+  input.className = 'form-check-input';
+  input.id = `set-stats-${kebabCase(packetName)}`;
+  input.checked = !excluded;
+
+  input.addEventListener('change', async () => {
+    input.disabled = true;
+    const response = await fetch('/api/geoword/admin/exclude-from-set-stats?' + new URLSearchParams({ packetName, excluded: !input.checked }), { method: 'PUT' });
+    if (!response.ok) {
+      input.checked = !input.checked;
+      window.alert('Something went wrong. Please try again.');
+    }
+    input.disabled = false;
+  });
+
+  const label = document.createElement('label');
+  label.className = 'form-check-label small';
+  label.htmlFor = input.id;
+  label.textContent = 'Counts toward set stats';
+
+  const control = document.createElement('div');
+  control.className = 'form-check form-switch mt-2';
+  control.append(input, label);
   return control;
 }
 
@@ -116,10 +150,11 @@ function createMoreDropdown (query) {
 }
 
 /**
- * @param {{ name: string, test?: boolean }} packet
+ * @param {{ name: string, excludeFromSetStats?: boolean, test?: boolean }} packet
+ * @param {boolean} isAdmin
  * @returns {HTMLDivElement} a grid column with the packet's name, visibility control, and tool links
  */
-function createPacketItem ({ name, test }) {
+function createPacketItem ({ excludeFromSetStats, name, test }, isAdmin) {
   const title = document.createElement('h6');
   title.className = 'mb-0';
   title.textContent = titleCase(name);
@@ -155,6 +190,7 @@ function createPacketItem ({ name, test }) {
   const item = document.createElement('div');
   item.className = 'col border-bottom border-end p-3';
   item.append(header, ...rows);
+  if (isAdmin) { item.append(createSetStatsSwitch(name, !!excludeFromSetStats)); }
   return item;
 }
 
@@ -164,7 +200,7 @@ function createPacketItem ({ name, test }) {
  * @param {Array<{ name: string, test?: boolean }>} packets
  * @returns {HTMLDivElement} a grid column holding a card with the set's packets
  */
-function createSetCard (setName, packets) {
+function createSetCard (setName, packets, isAdmin) {
   const setLinks = createSetStatsLinks(setName);
   setLinks.append(' | ', createExportButton(setName));
 
@@ -173,7 +209,7 @@ function createSetCard (setName, packets) {
 
   const grid = document.createElement('div');
   grid.className = `row row-cols-1 row-cols-lg-${lgColumns} row-cols-xxl-${xxlColumns} g-0 border-top packet-grid`;
-  grid.append(...packets.map(createPacketItem));
+  grid.append(...packets.map(packet => createPacketItem(packet, isAdmin)));
 
   const card = createCollapsibleCard(titleCase(setName), [setLinks, grid]);
   card.classList.add('packet-grid-card');
@@ -188,10 +224,10 @@ attachCollapseAllButton({ buttonId: 'collapse-all', containerId: 'set-list' });
 
 fetch('/api/geoword/admin/packet-list')
   .then(response => response.json())
-  .then(({ packetList }) => {
+  .then(({ isAdmin, packetList }) => {
     const packetsBySet = Map.groupBy(packetList, packet => packet.set.name);
     const container = document.getElementById('set-list');
     for (const [setName, packets] of packetsBySet) {
-      container.appendChild(createSetCard(setName, packets));
+      container.appendChild(createSetCard(setName, packets, isAdmin));
     }
   });
