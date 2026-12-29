@@ -6,8 +6,7 @@ const router = Router();
 
 router.get('/', async (req, res) => {
   const { packetName } = req.query;
-  const cost = await getCost(packetName);
-  const manualOnly = await isManualPaymentOnly(packetName);
+  const [cost, manualOnly] = await Promise.all([getCost(packetName), isManualPaymentOnly(packetName)]);
   res.json({ cost, manualOnly });
 });
 

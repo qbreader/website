@@ -17,10 +17,14 @@ async function getProgress (packetName, userId) {
   ]).toArray();
 
   result[0] = result[0] || {};
-  result[0].division = await getDivisionChoice(packetName, userId);
-  const packet = await packets.findOne({ name: packetName }, { projection: { scoring: 1 } });
+  const [division, packet, teamsEnabled] = await Promise.all([
+    getDivisionChoice(packetName, userId),
+    packets.findOne({ name: packetName }, { projection: { scoring: 1 } }),
+    areTeamsEnabled({ packetName })
+  ]);
+  result[0].division = division;
   result[0].scoring = packet?.scoring;
-  result[0].teamsEnabled = await areTeamsEnabled({ packetName });
+  result[0].teamsEnabled = teamsEnabled;
   return result[0];
 }
 

@@ -29,8 +29,10 @@ router.use(async (req, res, next) => {
     return res.status(404).send('That set does not exist.');
   }
 
-  const setStatsPacketNames = await getPacketNamesForSetStats(set._id);
-  const finishedPacketNames = await getFinishedPacketNames(userId);
+  const [setStatsPacketNames, finishedPacketNames] = await Promise.all([
+    getPacketNamesForSetStats(set._id),
+    getFinishedPacketNames(userId)
+  ]);
   const viewable = await Promise.all(setStatsPacketNames.map(async packetName =>
     finishedPacketNames.includes(packetName) || await hasPacketPrivileges(packetName, userId)));
 
