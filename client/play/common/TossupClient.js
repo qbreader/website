@@ -43,8 +43,8 @@ export const TossupClientMixin = (ClientClass) => class extends ClientClass {
 
   endCurrentTossup ({ previousTossup, starred, tossup }) {
     // previousTossup is stale if nobody buzzed on this tossup
-    const buzz = previousTossup.tossup?._id === tossup?._id ? previousTossup : null;
-    addTossupGameCard({ buzz, starred, tossup });
+    const previousBuzz = previousTossup.tossup?._id === tossup?._id ? previousTossup : null;
+    addTossupGameCard({ previousBuzz, starred, tossup });
   }
 
   giveTossupAnswer ({ directive, directedPrompt, score, userId }) {
