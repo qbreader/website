@@ -26,7 +26,7 @@ These are the principles this codebase is built on. Work within them rather than
 
 4. **Write once, run on both sides.** The quizbowl game engine in `shared/` runs unchanged in the browser (solo play) and on the server (multiplayer). Code in `shared/` must never import server-only (`fs`, `mongodb`, …) or browser-only (`document`, `window`, …) dependencies. This isomorphism is the most valuable property of the architecture — protect it.
 
-5. **Small files, one job each.** Database functions are one-per-file (`get-tossup.js`, `create-user.js`). Routes mirror the URL structure one-per-file. Follow this granularity; don't create grab-bag utility files.
+5. **Small files, one job each.** Database functions are one-per-file (`get-tossup.js`, `create-user.js`). Routes mirror the URL structure one-per-file, except that the tossup and bonus versions of one endpoint may share a file (`routes/auth/stars/star.js`). Follow this granularity; don't create grab-bag utility files.
 
 6. **Match the house style exactly.** Lint (ESLint with `neostandard`) is a hard CI gate. Beyond lint, follow the naming and ordering conventions below — consistency is valued over personal preference.
 
