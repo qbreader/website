@@ -16,14 +16,9 @@ function showTossupGraphStats ({ cumulative = false, difficulties = '', filterLo
         stats = stats.filter(stat => stat.count >= 5);
       }
 
+      // dead tossups can fall on days without other data, so their points carry their own dates
       const deadCounts = soloStats.map(stat => stat.dead);
-      deadTossups.data = {
-        labels: soloStats.map(stat => stat._id),
-        datasets: [
-          { data: cumulative ? accumulate(deadCounts) : deadCounts, label: 'Solo Dead', borderColor: '#e8c3b9', fill: false },
-          { data: soloStats.map(stat => 100 * stat.dead / stat.count), label: 'Solo Dead Percentage', borderColor: '#8e5ea2', fill: false, yAxisID: 'percentage' }
-        ]
-      };
+      const deadPoints = (cumulative ? accumulate(deadCounts) : deadCounts).map((y, i) => ({ x: soloStats[i]._id, y }));
 
       if (cumulative) {
         questionCountChart.data = {
@@ -33,7 +28,7 @@ function showTossupGraphStats ({ cumulative = false, difficulties = '', filterLo
             { data: accumulate(stats.map(stat => stat.superpowers)), label: 'Superpowers', borderColor: '#ff9f40', fill: false },
             { data: accumulate(stats.map(stat => stat.powers)), label: 'Powers', borderColor: '#8e5ea2', fill: false },
             { data: accumulate(stats.map(stat => stat.tens)), label: 'Tens', borderColor: '#3cba9f', fill: false },
-            { data: accumulate(stats.map(stat => stat.deads)), label: 'Dead', borderColor: '#e8c3b9', fill: false },
+            { data: deadPoints, label: 'Dead', borderColor: '#e8c3b9', fill: false },
             { data: accumulate(stats.map(stat => stat.negs)), label: 'Negs', borderColor: '#c45850', fill: false }
           ]
         };
@@ -45,7 +40,7 @@ function showTossupGraphStats ({ cumulative = false, difficulties = '', filterLo
             { data: stats.map(stat => stat.superpowers), label: 'Superpowers', borderColor: '#ff9f40', fill: false },
             { data: stats.map(stat => stat.powers), label: 'Powers', borderColor: '#8e5ea2', fill: false },
             { data: stats.map(stat => stat.tens), label: 'Tens', borderColor: '#3cba9f', fill: false },
-            { data: stats.map(stat => stat.deads), label: 'Dead', borderColor: '#e8c3b9', fill: false },
+            { data: deadPoints, label: 'Dead', borderColor: '#e8c3b9', fill: false },
             { data: stats.map(stat => stat.negs), label: 'Negs', borderColor: '#c45850', fill: false }
           ]
         };
@@ -62,7 +57,8 @@ function showTossupGraphStats ({ cumulative = false, difficulties = '', filterLo
         labels: stats.map(stat => stat._id),
         datasets: [
           { data: stats.map(stat => 100 * (stat.superpowers + stat.powers) / stat.count), label: 'Power Percentage', borderColor: '#3e95cd', fill: false },
-          { data: stats.map(stat => 100 * (stat.deads + stat.negs) / stat.count), label: 'Neg or Dead Percentage', borderColor: '#8e5ea2', fill: false }
+          { data: stats.map(stat => 100 * (stat.deads + stat.negs) / stat.count), label: 'Neg or Dead Percentage', borderColor: '#8e5ea2', fill: false },
+          { data: soloStats.map(stat => ({ x: stat._id, y: 100 * stat.dead / stat.count })), label: 'Dead Percentage', borderColor: '#e8c3b9', fill: false }
         ]
       };
 
@@ -78,7 +74,6 @@ function showTossupGraphStats ({ cumulative = false, difficulties = '', filterLo
       pptuChart.update();
       resultPerTossup.update();
       celerity.update();
-      deadTossups.update();
     });
 }
 
@@ -172,27 +167,6 @@ const celerity = new Chart('celerity', {
       y: {
         min: 0,
         max: 1
-      }
-    }
-  }
-});
-
-// eslint-disable-next-line no-undef
-const deadTossups = new Chart('dead-tossups', {
-  type: 'line',
-  data: { },
-  options: {
-    scales: {
-      x: {
-        type: 'time',
-        time: { unit: 'month' }
-      },
-      y: { min: 0 },
-      percentage: {
-        grid: { drawOnChartArea: false },
-        min: 0,
-        max: 100,
-        position: 'right'
       }
     }
   }
