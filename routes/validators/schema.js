@@ -35,7 +35,7 @@ function toPresetRules (presets) {
 export const rules = {
   alias: (of) => ({ validator: validateAlias, args: [{ of }] }),
   array: Object.assign((options, mapper) => ({ validator: validateArray, args: [options, mapper] }), toPresetRules(arrayPresets)),
-  boolean: Object.assign((stringToCompareAgainst) => ({ validator: validateBoolean, args: [stringToCompareAgainst] }), toPresetRules(booleanPresets)),
+  boolean: Object.assign((options) => ({ validator: validateBoolean, args: [options] }), toPresetRules(booleanPresets)),
   enum: Object.assign((options) => ({ validator: validateEnum, args: [options] }), toPresetRules(enumPresets)),
   int: Object.assign((options) => ({ validator: validateInt, args: [options] }), toPresetRules(intPresets)),
   objectId: Object.assign(() => ({ validator: validateObjectId, args: [] }), toPresetRules(objectIdPresets)),

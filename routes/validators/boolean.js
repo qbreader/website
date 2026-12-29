@@ -2,11 +2,13 @@
  *
  * @param {object} object
  * @param {string} field - The name of the field in the object to validate as a boolean
- * @param {string} stringToCompareAgainst - The string value that will be compared against the value of object[field] to determine if it should be true or false. Defaults to 'true'.
+ * @param {object} [options]
+ * @param {boolean} [options.defaultValue=false] - if true, the field is only false when it is 'false'
+ * @param {string | boolean} [options.trueValue='true'] - the value that counts as true when the default is false
  * @returns {{ [field: string]: boolean }} A new object with the specified field validated and transformed into a boolean
  */
-export default function validateBoolean (object, field, stringToCompareAgainst = 'true') {
-  object[field] = (object[field] === stringToCompareAgainst);
+export default function validateBoolean (object, field, { defaultValue = false, trueValue = 'true' } = {}) {
+  object[field] = defaultValue ? object[field] !== 'false' : object[field] === trueValue;
   return object;
 }
 

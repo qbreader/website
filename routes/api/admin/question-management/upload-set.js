@@ -20,10 +20,10 @@ router.post('/', async (req, res) => {
   } = validate(req.body, {
     difficulty: rules.int({}),
     packets: rules.packets(),
-    preserveCategory: rules.boolean(true),
+    preserveCategory: rules.boolean({ trueValue: true }),
     setName: rules.string(),
-    standard: rules.boolean(true),
-    zeroIndexQuestions: rules.boolean(true)
+    standard: rules.boolean({ trueValue: true }),
+    zeroIndexQuestions: rules.boolean({ trueValue: true })
   });
 
   if (!setName || packets.length === 0) { return res.status(400).send('A set name and packets are required.'); }
