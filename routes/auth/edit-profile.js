@@ -1,18 +1,15 @@
 import updateUser from '../../database/account-info/update-user.js';
-import { checkToken } from '../../server/authentication.js';
 import validate, { rules } from '../validators/schema.js';
+import requireUser from '../require-user.js';
 
 import { Router } from 'express';
 
 const router = Router();
 
+router.use(requireUser);
+
 router.post('/', async (req, res) => {
-  const userId = checkToken(req.session.token);
-  if (!userId) {
-    delete req.session;
-    res.sendStatus(401);
-    return;
-  }
+  const { userId } = res.locals;
 
   const { email, username } = validate(req.body, {
     email: rules.string(),
