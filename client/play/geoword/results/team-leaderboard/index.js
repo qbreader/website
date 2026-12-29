@@ -1,0 +1,11 @@
+import showTeamLeaderboard from '../../team-leaderboard-tables.js';
+import showResultsHeader from '../../header/show-results-header.js';
+
+const search = new URLSearchParams(window.location.search);
+const packetName = search.get('packetName');
+
+fetch('/api/geoword/results/team-leaderboard?' + new URLSearchParams({ packetName }))
+  .then(response => response.json())
+  .then(data => showTeamLeaderboard(data.teamLeaderboard, packetName));
+
+showResultsHeader({ packetName, view: 'teams' });

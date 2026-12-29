@@ -14,7 +14,7 @@ const scrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').mat
  */
 function createResultLink ({ packetName, division, team, opponent }, result) {
   const link = document.createElement('a');
-  link.href = './head-to-head?' + new URLSearchParams({ packetName, division, team, opponent });
+  link.href = '/play/geoword/results/head-to-head?' + new URLSearchParams({ packetName, division, team, opponent });
   link.textContent = result;
   link.setAttribute('aria-label', `${RESULT_LABELS[result]}: see the match`);
   return link;
