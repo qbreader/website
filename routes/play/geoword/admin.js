@@ -1,18 +1,15 @@
 import hasAnyPacketPrivileges from '../../../database/geoword/has-any-packet-privileges.js';
 import hasPacketPrivileges from '../../../database/geoword/has-packet-privileges.js';
-import { checkToken } from '../../../server/authentication.js';
+import redirectIfLoggedOut from '../../redirect-if-logged-out.js';
 
 import { Router } from 'express';
 
 const router = Router();
 
-router.use(async (req, res, next) => {
-  const userId = checkToken(req.session.token);
-  if (!userId) {
-    delete req.session;
-    return res.redirect('/user/login?' + encodeURIComponent(req.originalUrl));
-  }
+router.use(redirectIfLoggedOut);
 
+router.use(async (req, res, next) => {
+  const { userId } = res.locals;
   if (!(await hasAnyPacketPrivileges(userId))) {
     return res.redirect('/user/login');
   }

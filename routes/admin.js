@@ -1,18 +1,14 @@
 import isAdminById from '../database/account-info/is-admin-by-id.js';
-import { checkToken } from '../server/authentication.js';
+import redirectIfLoggedOut from './redirect-if-logged-out.js';
 
 import { Router } from 'express';
 
 const router = Router();
 
-router.use(async (req, res, next) => {
-  const userId = checkToken(req.session.token);
-  if (!userId) {
-    delete req.session;
-    return res.redirect('/user/login?' + encodeURIComponent(req.originalUrl));
-  }
+router.use(redirectIfLoggedOut);
 
-  const admin = await isAdminById(userId);
+router.use(async (req, res, next) => {
+  const admin = await isAdminById(res.locals.userId);
   if (!admin) {
     return res.redirect('/user/login');
   }
