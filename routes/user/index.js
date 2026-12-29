@@ -12,8 +12,11 @@ router.get('/login', (req, res, next) => {
   next();
 });
 
-router.get(['/', '/edit-password', '/edit-profile'], redirectIfLoggedOut);
-router.use(['/stars', '/stats'], redirectIfLoggedOut);
+router.get([
+  '/', '/edit-password', '/edit-profile',
+  '/stars/bonuses', '/stars/tossups',
+  '/stats/bonus/', '/stats/bonus/graph', '/stats/tossup/', '/stats/tossup/graph'
+], redirectIfLoggedOut);
 router.use('/wrapped', wrappedRouter);
 
 export default router;
