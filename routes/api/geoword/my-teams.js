@@ -1,12 +1,11 @@
 import getTeamsWithMember from '../../../database/geoword/get-teams-with-member.js';
-import { checkToken } from '../../../server/authentication.js';
 
 import { Router } from 'express';
 
 const router = Router();
 
 router.get('/', async (req, res) => {
-  const userId = checkToken(req.session.token);
+  const { userId } = res.locals;
   if (!userId) {
     return res.json({ teams: [] });
   }

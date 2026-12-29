@@ -1,13 +1,12 @@
 import getPageSecurely from './get-page-securely.js';
 import wrappedRouter from './wrapped.js';
-import { checkToken } from '../../server/authentication.js';
 
 import { Router } from 'express';
 const router = Router();
 
 router.get('/login', (req, res, next) => {
   // don't show login page if you're already logged in
-  if (req.session && checkToken(req.session.token)) {
+  if (res.locals.userId) {
     return res.redirect('/user/');
   }
   next();

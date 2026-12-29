@@ -1,5 +1,4 @@
 import checkPayment from '../../../database/geoword/check-payment.js';
-import { checkToken } from '../../../server/authentication.js';
 
 import { Router } from 'express';
 
@@ -7,8 +6,7 @@ const router = Router();
 
 router.get('/', async (req, res, next) => {
   const packetName = req.query.packetName;
-  const userId = checkToken(req.session.token);
-  const paid = await checkPayment(packetName, userId);
+  const paid = await checkPayment(packetName, res.locals.userId);
 
   if (paid) {
     return res.redirect(`/play/geoword/division/?packetName=${packetName}`);

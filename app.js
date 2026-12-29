@@ -3,6 +3,7 @@ import 'dotenv/config';
 import 'express-async-errors';
 
 import indexRouter from './routes/index.js';
+import loadUserId from './routes/load-user-id.js';
 import webhookRouter from './routes/api/webhook.js';
 import { ipFilterMiddleware } from './server/moderation/ip-filter.js';
 import { COOKIE_MAX_AGE } from './server/constants.js';
@@ -51,6 +52,7 @@ app.use(cookieSession({
   secure: process.env.NODE_ENV === 'production'
 }));
 
+app.use(loadUserId);
 app.use(ipFilterMiddleware);
 app.use(indexRouter);
 
