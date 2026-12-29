@@ -8,7 +8,7 @@ import numPacketsRouter from './num-packets.js';
 import packetRouter from './packet.js';
 import packetListRouter from './packet-list.js';
 import pgLookupRouter from './pg-lookup.js';
-import questionStatsRouter from './question-stats/index.js';
+import questionStatsRouter from './question-stats.js';
 import queryRouter from './query.js';
 import randomBonusRouter from './random-bonus.js';
 import randomNameRouter from './random-name.js';
