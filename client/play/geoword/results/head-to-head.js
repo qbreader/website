@@ -113,7 +113,12 @@ const division = search.get('division') ?? await fetch('/api/geoword/paid/play/d
 document.querySelector('input[name="division"]').value = division;
 fetch('/api/geoword/paid/results/team-leaderboard?' + new URLSearchParams({ packetName }))
   .then(response => response.json())
-  .then(({ teamLeaderboard }) => showTeamPicker({ opponentTeamName, teamName, teams: teamLeaderboard[division] ?? [] }));
+  .then(({ teamLeaderboard }) => {
+    const teams = teamLeaderboard[division] ?? [];
+    const teamNames = teams.map(team => team.teamName);
+    const yourTeamName = teams.find(team => team.isYourTeam)?.teamName;
+    showTeamPicker({ opponentTeamName, teamName, teamNames, yourTeamName });
+  });
 
 if (opponentPlayer || opponentTeamName) {
   const url = opponentPlayer

@@ -36,13 +36,15 @@ for (const input of document.querySelectorAll('input[name="setName"]')) {
 }
 document.getElementById('player').value = opponentUsername ?? '';
 
-fetch('/api/geoword/set-results/team-leaderboard?' + new URLSearchParams({ setName }))
-  .then(readSetStats)
-  .then(data => {
-    showSetPackets(data.packetNames);
-    showTeamPicker({ opponentTeamName, teamName, teams: Object.values(data.teamLeaderboard).flat() });
-  });
-
 if (opponentUsername || opponentTeamName) { showMatches(); }
 
 showResultsHeader({ setName, view: 'head-to-head' });
+
+const [{ packetNames, teamList }, { teams }] = await Promise.all([
+  fetch('/api/geoword/set-results/team-list?' + new URLSearchParams({ setName })).then(readSetStats),
+  fetch('/api/geoword/my-teams').then(response => response.json())
+]);
+showSetPackets(packetNames);
+const teamNames = teamList.map(team => team.teamName);
+const yourTeamName = teams.find(team => team.set.name === setName)?.teamName;
+showTeamPicker({ opponentTeamName, teamName, teamNames, yourTeamName });

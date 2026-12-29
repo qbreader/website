@@ -4,6 +4,7 @@ import getPacketNamesForSetStats from '../../../../database/geoword/get-packet-n
 import getSet from '../../../../database/geoword/get-set.js';
 import getSetLeaderboard from '../../../../database/geoword/paid/results/get-set-leaderboard.js';
 import getSetTeamLeaderboard from '../../../../database/geoword/paid/results/get-set-team-leaderboard.js';
+import getTeamList from '../../../../database/geoword/get-team-list.js';
 import hasPacketPrivileges from '../../../../database/geoword/has-packet-privileges.js';
 import headToHeadRouter from './head-to-head/index.js';
 import requireUser from '../../../require-user.js';
@@ -52,6 +53,11 @@ router.get('/leaderboard', async (req, res) => {
     getCategoryLeaderboard({ packetNames, viewerId: userId })
   ]);
   res.json({ categoryLeaderboards, leaderboard, packetNames });
+});
+
+router.get('/team-list', async (req, res) => {
+  const { packetNames, setId } = res.locals;
+  res.json({ packetNames, teamList: await getTeamList(setId) });
 });
 
 router.get('/team-leaderboard', async (req, res) => {
