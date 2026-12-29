@@ -1,4 +1,4 @@
-import recordTossupData from '../../../database/account-info/question-stats/record-tossup-data.js';
+import { recordTossupData } from '../../../database/account-info/question-stats/record-question-data.js';
 
 import { Router } from 'express';
 import { ObjectId } from 'mongodb';
