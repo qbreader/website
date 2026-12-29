@@ -15,6 +15,10 @@ if (window.localStorage.getItem('sound-effects') === 'true') {
   document.getElementById('toggle-sound-effects').checked = true;
 }
 
+if (window.localStorage.getItem('show-celerity') === 'true') {
+  document.getElementById('toggle-show-celerity').checked = true;
+}
+
 document.getElementById('font-size').addEventListener('input', function () {
   window.localStorage.setItem('font-size', this.value);
   document.getElementById('font-size-display').textContent = this.value;
@@ -44,6 +48,15 @@ document.getElementById('toggle-sound-effects').addEventListener('click', functi
     window.localStorage.setItem('sound-effects', 'true');
   } else {
     window.localStorage.removeItem('sound-effects');
+  }
+});
+
+document.getElementById('toggle-show-celerity').addEventListener('click', function () {
+  this.blur();
+  if (this.checked) {
+    window.localStorage.setItem('show-celerity', 'true');
+  } else {
+    window.localStorage.removeItem('show-celerity');
   }
 });
 

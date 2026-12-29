@@ -18,6 +18,7 @@ export const TossupClientMixin = (ClientClass) => class extends ClientClass {
 
   onmessage (message) {
     const data = JSON.parse(message);
+    this.trackOwnAnswer(data);
     switch (data.type) {
       case TOSSUP_ROOM_MESSAGE_TYPE.BUZZ: return this.buzz(data);
       case TOSSUP_CLIENT_MESSAGE_TYPE.END_CURRENT_TOSSUP: return this.endCurrentTossup(data);
@@ -41,8 +42,19 @@ export const TossupClientMixin = (ClientClass) => class extends ClientClass {
     if (userId === this.USER_ID && audio.soundEffects) { audio.buzz.play(); }
   }
 
+  trackOwnAnswer ({ correct, directive, perQuestionCelerity, tossup, type, userId }) {
+    if (userId !== this.USER_ID) { return; }
+    if (type === TOSSUP_CLIENT_MESSAGE_TYPE.GIVE_TOSSUP_ANSWER) {
+      this.ownAnswer = { celerity: perQuestionCelerity, isCorrect: directive === 'accept', tossupId: tossup._id };
+    } else if (type === TOSSUP_ROOM_MESSAGE_TYPE.TOGGLE_CORRECT && this.ownAnswer) {
+      this.ownAnswer.isCorrect = correct;
+    }
+  }
+
   endCurrentTossup ({ starred, tossup }) {
-    addTossupGameCard({ starred, tossup });
+    const answeredCorrectly = this.ownAnswer?.isCorrect && this.ownAnswer.tossupId === tossup?._id;
+    const celerity = answeredCorrectly ? this.ownAnswer.celerity : null;
+    addTossupGameCard({ celerity, starred, tossup });
   }
 
   giveTossupAnswer ({ directive, directedPrompt, score, userId }) {
