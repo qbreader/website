@@ -1,4 +1,4 @@
-import leaveTeam from '../../../../database/geoword/leave-team.js';
+import leaveTeam from '../../../../database/geoword/team/leave-team.js';
 
 import { Router } from 'express';
 

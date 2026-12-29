@@ -1,4 +1,4 @@
-import getPlayersAsTeams from '../../../database/geoword/get-players-as-teams.js';
+import getPlayersAsTeams from '../../../database/geoword/team/get-players-as-teams.js';
 import validate, { rules } from '../../validators/schema.js';
 
 /** Sets `res.locals.teams` to the viewer and the player named by `opponentUsername`, as one-person teams. */

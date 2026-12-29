@@ -1,6 +1,6 @@
 import validate, { rules } from '../../../validators/schema.js';
 import getPacketSet from '../../../../database/geoword/get-packet-set.js';
-import getBuzzpoints from '../../../../database/geoword/paid/results/get-buzzpoints.js';
+import getBuzzpoints from '../../../../database/geoword/results/get-buzzpoints.js';
 
 import { Router } from 'express';
 

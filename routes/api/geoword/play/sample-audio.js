@@ -1,4 +1,4 @@
-import getSampleAudio from '../../../../database/geoword/paid/play/get-sample-audio.js';
+import getSampleAudio from '../../../../database/geoword/play/get-sample-audio.js';
 
 import { Router } from 'express';
 

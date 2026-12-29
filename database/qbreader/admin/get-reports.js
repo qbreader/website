@@ -8,10 +8,11 @@ import * as types from '../../../types.js';
  * @returns {Promise<{tossups: types.Tossup[], bonuses: types.Bonus[]}>}
  */
 async function getReports (reason) {
-  const reports = {};
-  reports.tossups = await tossups.find({ 'reports.reason': reason }, { sort: { 'set.year': -1 } }).toArray();
-  reports.bonuses = await bonuses.find({ 'reports.reason': reason }, { sort: { 'set.year': -1 } }).toArray();
-  return reports;
+  const [tossupReports, bonusReports] = await Promise.all([
+    tossups.find({ 'reports.reason': reason }, { sort: { 'set.year': -1 } }).toArray(),
+    bonuses.find({ 'reports.reason': reason }, { sort: { 'set.year': -1 } }).toArray()
+  ]);
+  return { tossups: tossupReports, bonuses: bonusReports };
 }
 
 export default getReports;

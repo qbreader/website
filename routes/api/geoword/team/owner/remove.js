@@ -1,5 +1,5 @@
 import getUserId from '../../../../../database/account-info/get-user-id.js';
-import removeTeamMember from '../../../../../database/geoword/remove-team-member.js';
+import removeTeamMember from '../../../../../database/geoword/team/remove-team-member.js';
 import validate, { rules } from '../../../../validators/schema.js';
 
 import { Router } from 'express';

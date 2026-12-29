@@ -1,11 +1,11 @@
-import sortTable from '../../scripts/utilities/tables.js';
+import { attachTableEventListeners } from '../../scripts/utilities/tables.js';
 
 /**
- * Creates a table whose column headers sort it when clicked.
+ * Adds a table to `parent` whose column headers sort it when clicked.
  * @param {Object<string, boolean>} options.columns - header label -> whether the column sorts as numbers
  * @param {number} [options.headerRows] - rows at the top that stay put when sorting
  */
-export default function createSortableTable ({ className, columns, headerRows = 1, id }) {
+export default function createSortableTable ({ className, columns, headerRows = 1, id, parent }) {
   const table = document.createElement('table');
   table.className = className;
   table.id = id;
@@ -15,9 +15,14 @@ export default function createSortableTable ({ className, columns, headerRows = 
     const cell = document.createElement('th');
     cell.textContent = labels[index];
     cell.scope = 'col';
-    cell.className = 'text-nowrap';
-    cell.addEventListener('click', () => sortTable(index, columns[labels[index]], id, headerRows, 0));
+    cell.className = 'clickable text-nowrap';
+    cell.ariaSort = 'none';
+    const indicator = document.createElement('span');
+    indicator.className = 'sort-indicator';
+    cell.append(' ', indicator);
     headRow.appendChild(cell);
   }
+  parent.appendChild(table);
+  attachTableEventListeners({ tableId: id, isNumericColumn: Object.values(columns), headers: headerRows, footers: 0 });
   return table;
 }

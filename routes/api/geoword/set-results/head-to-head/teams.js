@@ -1,4 +1,4 @@
-import getSetMatches from '../../../../../database/geoword/paid/results/get-set-matches.js';
+import getSetMatches from '../../../../../database/geoword/results/get-set-matches.js';
 import loadTeamMatchup from '../../load-team-matchup.js';
 
 import { Router } from 'express';

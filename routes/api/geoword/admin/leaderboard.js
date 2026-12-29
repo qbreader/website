@@ -1,6 +1,6 @@
 import validate, { rules } from '../../../validators/schema.js';
-import getCategoryLeaderboard from '../../../../database/geoword/paid/results/get-category-stats.js';
-import getLeaderboard from '../../../../database/geoword/paid/results/get-leaderboard.js';
+import getCategoryLeaderboard from '../../../../database/geoword/results/get-category-stats.js';
+import getLeaderboard from '../../../../database/geoword/results/get-leaderboard.js';
 
 import { Router } from 'express';
 

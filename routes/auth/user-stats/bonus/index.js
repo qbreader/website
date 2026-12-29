@@ -11,10 +11,10 @@ router.get('/', async (req, res) => {
   const query = res.locals.statsFilters;
 
   const [categoryStats, subcategoryStats, alternateSubcategoryStats, setStats] = await Promise.all([
-    await getSummaryBonusStats(userId, 'category', query),
-    await getSummaryBonusStats(userId, 'subcategory', query),
-    await getSummaryBonusStats(userId, 'alternate_subcategory', query),
-    await getSummaryBonusStats(userId, 'set_id', query)
+    getSummaryBonusStats(userId, 'category', query),
+    getSummaryBonusStats(userId, 'subcategory', query),
+    getSummaryBonusStats(userId, 'alternate_subcategory', query),
+    getSummaryBonusStats(userId, 'set_id', query)
   ]);
 
   res.json({

@@ -1,4 +1,4 @@
-import getTeamsWithMember from '../../../database/geoword/get-teams-with-member.js';
+import getTeamsWithMember from '../../../database/geoword/team/get-teams-with-member.js';
 
 import { Router } from 'express';
 

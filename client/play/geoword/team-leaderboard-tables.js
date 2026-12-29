@@ -15,7 +15,10 @@ export default function showTeamLeaderboard (teamLeaderboard, packetName) {
   for (const division of Object.keys(teamLeaderboard)) {
     const kebabed = kebabCase(division);
     const columns = { '#': true, Team: false, Players: true, 'W-L-T': false, Pct: true, Celerity: true, Correct: true, TUH: true, Points: true, PPTU: true, PPG: true };
-    const table = createSortableTable({ className: 'table table-hover team-standings', columns, id: `${kebabed}-table` });
+    const wrapper = document.createElement('div');
+    wrapper.className = 'table-responsive';
+    divs[division].appendChild(wrapper);
+    const table = createSortableTable({ className: 'table table-hover team-standings', columns, id: `${kebabed}-table`, parent: wrapper });
     const tbody = table.createTBody();
     for (const index in teamLeaderboard[division]) {
       const { teamName, memberCount, wins, losses, ties, winPercentage, pointsPerGame, numberCorrect, points, pointsPerTossup, tossupsHeard, averageCorrectCelerity, isYourTeam } = teamLeaderboard[division][index];
@@ -49,12 +52,8 @@ export default function showTeamLeaderboard (teamLeaderboard, packetName) {
       const note = document.createElement('p');
       note.className = 'text-body-secondary small';
       note.textContent = 'Points and PPTU are how a team did on a packet individually. PPG is based on points scored in matches against other teams.';
-      divs[division].appendChild(note);
+      wrapper.before(note);
     }
-    const wrapper = document.createElement('div');
-    wrapper.className = 'table-responsive';
-    wrapper.appendChild(table);
-    divs[division].appendChild(wrapper);
 
     if (teamLeaderboard[division].some(({ matches }) => matches?.length > 0)) {
       divs[division].appendChild(getMatchList(teamLeaderboard[division], `${kebabed}-match-team`, table.tBodies[0], { packetName, division }));
