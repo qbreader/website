@@ -1,4 +1,4 @@
-import getUserTeams from '../../../database/geoword/get-user-teams.js';
+import getTeamsWithMember from '../../../database/geoword/get-teams-with-member.js';
 import { checkToken } from '../../../server/authentication.js';
 
 import { Router } from 'express';
@@ -11,7 +11,7 @@ router.get('/', async (req, res) => {
     return res.json({ teams: [] });
   }
 
-  res.json({ teams: await getUserTeams(userId) });
+  res.json({ teams: await getTeamsWithMember(userId) });
 });
 
 export default router;
