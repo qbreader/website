@@ -116,7 +116,7 @@ export const TossupRoomMixin = (QuestionRoomClass) => class extends QuestionRoom
     if (this.tossupProgress !== TOSSUP_PROGRESS_ENUM.ANSWER_REVEALED) { this.revealTossupAnswer(); }
 
     const starred = this.mode === MODE_ENUM.STARRED ? true : (this.mode === MODE_ENUM.LOCAL ? false : null);
-    this.emitMessage({ type: TOSSUP_CLIENT_MESSAGE_TYPE.END_CURRENT_TOSSUP, isSkip, starred, tossup: this.tossup });
+    this.emitMessage({ type: TOSSUP_CLIENT_MESSAGE_TYPE.END_CURRENT_TOSSUP, isSkip, previousTossup: this.previousTossup, starred, tossup: this.tossup });
     return true;
   }
 

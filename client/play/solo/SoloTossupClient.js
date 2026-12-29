@@ -40,8 +40,8 @@ export default class SoloTossupClient extends SoloClientMixin(TossupClient) {
     this.updateStatDisplay(this.room.players[userId]);
   }
 
-  endCurrentTossup ({ isSkip, starred, tossup }) {
-    super.endCurrentTossup({ starred, tossup });
+  endCurrentTossup ({ isSkip, previousTossup, starred, tossup }) {
+    super.endCurrentTossup({ previousTossup, starred, tossup });
     if (!isSkip && this.userBuzzedOnCurrentTossup() && (this.room.mode !== MODE_ENUM.LOCAL)) {
       const previous = this.room.previousTossup;
       const pointValue = previous.isCorrect

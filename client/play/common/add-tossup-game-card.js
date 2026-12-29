@@ -1,5 +1,6 @@
 import star from '../../scripts/auth/star.js';
 import { removeParentheses } from '../../../shared/string-utils.js';
+import formatCelerity from '../../scripts/utilities/format-celerity.js';
 
 const starredTossupIds = await star.getStarredTossupIds();
 
@@ -9,9 +10,10 @@ const starredTossupIds = await star.getStarredTossupIds();
  * while the latter is designed for displaying tossups (e.g. in search results).
  * @param {Object} params
  * @param {string} [params.roomHistoryId='room-history'] - The id of the DOM element to prepend the card to.
+ * @param {{ celerity: number, isCorrect: boolean } | null} [params.previousBuzz] - the last buzz on this tossup
  * @param {boolean} [params.starred] - Whether the tossup is starred. If not provided, this function will query the server.
  */
-export default async function addTossupGameCard ({ roomHistoryId = 'room-history', starred, tossup }) {
+export default async function addTossupGameCard ({ previousBuzz, roomHistoryId = 'room-history', starred, tossup }) {
   if (!tossup || Object.keys(tossup).length === 0) { return; }
 
   const { markedQuestion, answer, category, subcategory, alternate_subcategory: alternateSubcategory, set, packet, number, _id } = tossup;
@@ -23,6 +25,11 @@ export default async function addTossupGameCard ({ roomHistoryId = 'room-history
   const starTossupId = `star-tossup-${uniqueId}`;
 
   starred = starred ?? starredTossupIds.has(_id);
+  let celerityBadge = '';
+  if (previousBuzz) {
+    const color = previousBuzz.isCorrect ? 'success' : 'danger';
+    celerityBadge = `<span class="badge rounded-pill bg-${color}-subtle text-${color}-emphasis ms-2" title="Celerity"><i class="bi bi-stopwatch me-1"></i>${formatCelerity(previousBuzz.celerity)}</span>`;
+  }
 
   // append a card containing the question to the history element
   const card = document.createElement('div');
@@ -31,6 +38,7 @@ export default async function addTossupGameCard ({ roomHistoryId = 'room-history
     <div class="card-header d-flex justify-content-between">
       <span class="card-header-clickable clickable" data-bs-toggle="collapse" data-bs-target="#${questionId}" aria-expanded="true">
         ${removeParentheses(answer)}
+        ${celerityBadge}
       </span>
       <a href="#" class="star-tossup ${starred ? 'selected' : ''}" id="${starTossupId}">
         ${starred ? star.starredSvg : star.unstarredSvg}
