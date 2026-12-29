@@ -38,7 +38,7 @@ async function mergeSets ({ apply, from, into, order }) {
   for (const packet of movingPackets) {
     console.log(`${packet.name}: ${packet.set.name} -> ${into}`);
   }
-  console.log(`${targetSet ? 'Existing' : 'New'} set "${into}" gets ${specialUsers.length} special user entries.`);
+  console.log(`${targetSet ? 'Existing' : 'New'} set "${into}" gets ${new Set(specialUsers.map(String)).size} special users.`);
 
   if (!apply) {
     console.log('Nothing was changed. Pass --apply to make these changes.');
