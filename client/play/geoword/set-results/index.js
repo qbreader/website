@@ -17,7 +17,7 @@ function getStatsCells (buzzes) {
 
 function createPacketStatsTable (playedPacketStats) {
   const columns = { Packet: false, Points: true, TUH: true, Correct: true, PPTU: true, Celerity: true, 'Best celerity': true };
-  const table = createSortableTable({ className: 'table table-hover', columns, headerRows: 2, id: 'packet-stats-table' });
+  const table = createSortableTable({ className: 'table table-hover', columns, headerRows: 2, id: 'packet-stats-table', parent: document.getElementById('packet-stats') });
 
   const totalRow = table.tHead.insertRow();
   totalRow.className = 'table-active';
@@ -33,12 +33,11 @@ function createPacketStatsTable (playedPacketStats) {
     row.insertCell().append(link);
     appendCells(row, getStatsCells(buzzArray));
   }
-  return table;
 }
 
 function createBuzzTable (playedPacketStats) {
   const columns = { Packet: false, '#': true, Answer: false, Rank: true, Celerity: true, Points: true };
-  const table = createSortableTable({ className: 'table table-sm table-hover', columns, id: 'buzz-table' });
+  const table = createSortableTable({ className: 'table table-sm table-hover', columns, id: 'buzz-table', parent: document.getElementById('buzzes') });
 
   const tbody = table.createTBody();
   for (const { packetName, buzzArray, leaderboard } of playedPacketStats) {
@@ -50,15 +49,14 @@ function createBuzzTable (playedPacketStats) {
       appendCells(row, [formatRank(leaderboard[index].rank, buzz.points), formatCelerity(buzz.celerity ?? 0), buzz.points]);
     });
   }
-  return table;
 }
 
 fetch('/api/geoword/set-results/stats?' + new URLSearchParams({ setName }))
   .then(readSetStats)
   .then(({ packetNames, playedPacketStats }) => {
     showSetPackets(packetNames);
-    document.getElementById('packet-stats').append(createPacketStatsTable(playedPacketStats));
-    document.getElementById('buzzes').append(createBuzzTable(playedPacketStats));
+    createPacketStatsTable(playedPacketStats);
+    createBuzzTable(playedPacketStats);
   });
 
 showResultsHeader({ setName, view: 'you' });
