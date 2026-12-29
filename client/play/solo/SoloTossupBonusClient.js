@@ -32,8 +32,8 @@ export default class SoloTossupBonusClient extends SoloClientMixin(TossupBonusCl
     }
   }
 
-  endCurrentTossup ({ buzzResultsByUserId, isSkip, starred, tossup }) {
-    super.endCurrentTossup({ buzzResultsByUserId, starred, tossup });
+  endCurrentTossup ({ isSkip, previousTossup, starred, tossup }) {
+    super.endCurrentTossup({ previousTossup, starred, tossup });
 
     // previousTossup is only about this tossup if the player buzzed on it
     const previous = this.room.previousTossup;

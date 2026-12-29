@@ -21,7 +21,6 @@ export const TossupRoomMixin = (QuestionRoomClass) => class extends QuestionRoom
      */
     this.buzzedIn = null;
     this.buzzes = [];
-    this.buzzResultsByUserId = {};
     this.buzzpointIndices = [];
     this.liveAnswer = '';
     this.paused = false;
@@ -117,7 +116,7 @@ export const TossupRoomMixin = (QuestionRoomClass) => class extends QuestionRoom
     if (this.tossupProgress !== TOSSUP_PROGRESS_ENUM.ANSWER_REVEALED) { this.revealTossupAnswer(); }
 
     const starred = this.mode === MODE_ENUM.STARRED ? true : (this.mode === MODE_ENUM.LOCAL ? false : null);
-    this.emitMessage({ type: TOSSUP_CLIENT_MESSAGE_TYPE.END_CURRENT_TOSSUP, isSkip, buzzResultsByUserId: this.buzzResultsByUserId, starred, tossup: this.tossup });
+    this.emitMessage({ type: TOSSUP_CLIENT_MESSAGE_TYPE.END_CURRENT_TOSSUP, isSkip, previousTossup: this.previousTossup, starred, tossup: this.tossup });
     return true;
   }
 
@@ -142,9 +141,6 @@ export const TossupRoomMixin = (QuestionRoomClass) => class extends QuestionRoom
       tossup: this.tossup,
       userId
     };
-    if (directive !== 'prompt') {
-      this.buzzResultsByUserId[userId] = { celerity, isCorrect: directive === 'accept' };
-    }
 
     switch (directive) {
       case 'accept':
@@ -299,7 +295,6 @@ export const TossupRoomMixin = (QuestionRoomClass) => class extends QuestionRoom
 
   async startNextTossup ({ userId, username }) {
     this.tossup = await this.getNextQuestion('tossups');
-    this.buzzResultsByUserId = {};
     this.queryingQuestion = false;
     if (!this.tossup) { return; }
     this.emitMessage({ type: TOSSUP_CLIENT_MESSAGE_TYPE.START_NEXT_TOSSUP, packetLength: this.packet.tossups.length, tossup: this.tossupForClient(), userId, username });
@@ -322,8 +317,6 @@ export const TossupRoomMixin = (QuestionRoomClass) => class extends QuestionRoom
 
     const correct = !this.previousTossup.isCorrect;
     this.previousTossup.isCorrect = correct;
-    const buzzResult = this.buzzResultsByUserId[targetUserId];
-    if (buzzResult) { buzzResult.isCorrect = correct; }
     const multiplier = correct ? 1 : -1;
 
     if (this.previousTossup.inSuperpower) {

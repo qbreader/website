@@ -41,8 +41,10 @@ export const TossupClientMixin = (ClientClass) => class extends ClientClass {
     if (userId === this.USER_ID && audio.soundEffects) { audio.buzz.play(); }
   }
 
-  endCurrentTossup ({ buzzResultsByUserId, starred, tossup }) {
-    addTossupGameCard({ buzzResult: buzzResultsByUserId[this.USER_ID], starred, tossup });
+  endCurrentTossup ({ previousTossup, starred, tossup }) {
+    // previousTossup is stale if nobody buzzed on this tossup
+    const buzz = previousTossup.tossup?._id === tossup?._id ? previousTossup : null;
+    addTossupGameCard({ buzz, starred, tossup });
   }
 
   giveTossupAnswer ({ directive, directedPrompt, score, userId }) {
