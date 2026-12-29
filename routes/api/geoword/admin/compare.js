@@ -7,8 +7,11 @@ const router = Router();
 
 router.get('/', async (req, res) => {
   const { packetName, division, player1, player2 } = req.query;
-  const player1Buzzes = await getBuzzes(packetName, division, await getUserId(player1));
-  const player2Buzzes = await getBuzzes(packetName, division, await getUserId(player2));
+  const [userId1, userId2] = await Promise.all([getUserId(player1), getUserId(player2)]);
+  const [player1Buzzes, player2Buzzes] = await Promise.all([
+    getBuzzes(packetName, division, userId1),
+    getBuzzes(packetName, division, userId2)
+  ]);
   res.json({ player1Buzzes, player2Buzzes });
 });
 
