@@ -1,9 +1,5 @@
 async function sendBan (method, ip) {
-  const response = await fetch('/api/admin/ip-bans', {
-    method,
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ip })
-  });
+  const response = await fetch(`/api/admin/ip-bans/${encodeURIComponent(ip)}`, { method });
   if (!response.ok) { return window.alert(await response.text()); }
   await showBans();
 }
