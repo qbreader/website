@@ -51,6 +51,9 @@ export default class SoloTossupBonusClient extends SoloClientMixin(TossupBonusCl
         pointValue
       });
     }
+    if (!isSkip && (this.room.mode !== MODE_ENUM.LOCAL)) {
+      questionStats.recordSoloTossup({ _id: tossup._id, dead: this.room.isDeadTossup });
+    }
   }
 
   giveTossupAnswer ({ directive, directedPrompt, score, userId }) {
