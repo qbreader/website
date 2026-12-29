@@ -13,13 +13,13 @@ export default function createSortableTable ({ className, columns, headerRows = 
   const labels = Object.keys(columns);
   for (const index in labels) {
     const cell = document.createElement('th');
-    cell.textContent = `${labels[index]} `;
+    cell.textContent = labels[index];
     cell.scope = 'col';
     cell.className = 'clickable text-nowrap';
     cell.ariaSort = 'none';
     const indicator = document.createElement('span');
     indicator.className = 'sort-indicator';
-    cell.appendChild(indicator);
+    cell.append(' ', indicator);
     headRow.appendChild(cell);
   }
   attachTableEventListeners({ tableId: id, table, isNumericColumn: Object.values(columns), headers: headerRows, footers: 0 });
