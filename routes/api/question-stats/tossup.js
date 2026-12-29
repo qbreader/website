@@ -1,5 +1,5 @@
 import validate, { rules } from '../../validators/schema.js';
-import getSingleTossupStats from '../../../database/account-info/question-stats/get-single-tossup-stats.js';
+import { getSingleTossupStats } from '../../../database/account-info/question-stats/get-single-question-stats.js';
 
 import { Router } from 'express';
 const router = Router();
