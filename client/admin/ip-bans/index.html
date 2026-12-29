@@ -11,8 +11,9 @@
 
     <div class="container-sm mt-3 mb-5 pb-5">
         <h4>IP Bans</h4>
-        <form class="input-group mb-3" id="ban-form">
-            <input class="form-control" id="ip" type="text" placeholder="IP address" autocomplete="off" required>
+        <form class="mb-3" id="ban-form">
+            <input class="form-control mb-2" id="ip" type="text" placeholder="IP address" autocomplete="off" required>
+            <input class="form-control mb-2" id="reason" type="text" placeholder="Reason (optional)" maxlength="500" autocomplete="off">
             <button class="btn btn-danger" type="submit">Ban</button>
         </form>
         <ul class="list-group" id="ban-list"></ul>
