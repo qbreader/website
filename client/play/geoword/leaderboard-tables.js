@@ -1,5 +1,4 @@
 import createSortableTable from './create-sortable-table.js';
-import { resetSortIndicators } from '../../scripts/utilities/tables.js';
 import createTabs from '../../scripts/utilities/create-tabs.js';
 import { kebabCase } from '../../shared/string-utils.js';
 import formatCelerity from '../../scripts/utilities/format-celerity.js';
@@ -63,13 +62,6 @@ export default function showLeaderboard ({ categoryLeaderboards, leaderboard }) 
   for (const division of Object.keys(leaderboard)) {
     const kebabed = kebabCase(division);
     const columns = { '#': true, Username: false, Celerity: true, Correct: true, TUH: true, 'Conv %': true, Points: true, PPTU: true, PPG: true };
-    const table = createSortableTable({ className: 'table table-hover player-standings', columns, headerRows: 2, id: `${kebabed}-table` });
-    const averageRow = table.tHead.insertRow();
-    averageRow.className = 'table-active d-none';
-    const tbody = table.createTBody();
-    fillPlayerRows(tbody, leaderboard[division]);
-    divisionTables[division] = { averageRow, tbody };
-
     if (leaderboard[division].some(({ pointsPerGame }) => pointsPerGame !== null)) {
       const note = document.createElement('p');
       note.className = 'text-body-secondary small';
@@ -78,8 +70,13 @@ export default function showLeaderboard ({ categoryLeaderboards, leaderboard }) 
     }
     const wrapper = document.createElement('div');
     wrapper.className = 'table-responsive';
-    wrapper.appendChild(table);
     divs[division].appendChild(wrapper);
+    const table = createSortableTable({ className: 'table table-hover player-standings', columns, headerRows: 2, id: `${kebabed}-table`, parent: wrapper });
+    const averageRow = table.tHead.insertRow();
+    averageRow.className = 'table-active d-none';
+    const tbody = table.createTBody();
+    fillPlayerRows(tbody, leaderboard[division]);
+    divisionTables[division] = { averageRow, tbody };
   }
 
   const categorySelect = document.getElementById('category');
@@ -95,7 +92,11 @@ export default function showLeaderboard ({ categoryLeaderboards, leaderboard }) 
       const players = chosenCategory ? categoryStats?.players ?? [] : leaderboard[division];
       fillPlayerRows(tbody, players);
       fillAverageRow(averageRow, categoryStats);
-      resetSortIndicators(tbody.closest('table'));
+      // the new rows are in their original order, so clear the arrows
+      for (const th of tbody.closest('table').querySelectorAll('thead th')) {
+        th.ariaSort = 'none';
+        th.querySelector('.sort-indicator').className = 'sort-indicator';
+      }
     }
   });
 }

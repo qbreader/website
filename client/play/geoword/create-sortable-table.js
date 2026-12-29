@@ -1,11 +1,11 @@
 import { attachTableEventListeners } from '../../scripts/utilities/tables.js';
 
 /**
- * Creates a table whose column headers sort it when clicked.
+ * Adds a table to `parent` whose column headers sort it when clicked.
  * @param {Object<string, boolean>} options.columns - header label -> whether the column sorts as numbers
  * @param {number} [options.headerRows] - rows at the top that stay put when sorting
  */
-export default function createSortableTable ({ className, columns, headerRows = 1, id }) {
+export default function createSortableTable ({ className, columns, headerRows = 1, id, parent }) {
   const table = document.createElement('table');
   table.className = className;
   table.id = id;
@@ -22,6 +22,7 @@ export default function createSortableTable ({ className, columns, headerRows = 
     cell.append(' ', indicator);
     headRow.appendChild(cell);
   }
-  attachTableEventListeners({ tableId: id, table, isNumericColumn: Object.values(columns), headers: headerRows, footers: 0 });
+  parent.appendChild(table);
+  attachTableEventListeners({ tableId: id, isNumericColumn: Object.values(columns), headers: headerRows, footers: 0 });
   return table;
 }
