@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>QBReader - Admin - IP Bans</title>
+    <!--#include virtual="/ssi/head.html" -->
+</head>
+
+<body>
+    <!--#include virtual="/ssi/nav.html" -->
+
+    <div class="container-sm mt-3 mb-5 pb-5">
+        <h4>IP Bans</h4>
+        <form class="input-group mb-3" id="ban-form">
+            <input class="form-control" id="ip" type="text" placeholder="IP address" autocomplete="off" required>
+            <button class="btn btn-danger" type="submit">Ban</button>
+        </form>
+        <ul class="list-group" id="ban-list"></ul>
+    </div>
+
+    <script type="module" src="/admin/ip-bans/index.js"></script>
+</body>
+
+</html>
