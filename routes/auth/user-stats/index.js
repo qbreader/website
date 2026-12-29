@@ -3,6 +3,7 @@ import tossupRouter from './tossup/index.js';
 import wrappedRouter from './wrapped.js';
 import requireUser from '../../require-user.js';
 import requireVerifiedEmail from '../../require-verified-email.js';
+import validate, { rules } from '../../validators/schema.js';
 
 import { Router } from 'express';
 
@@ -12,22 +13,20 @@ router.use(requireUser);
 router.use(requireVerifiedEmail);
 
 router.use((req, res, next) => {
-  if (req.query.difficulties) {
-    req.query.difficulties = req.query.difficulties
-      .split(',')
-      .map((difficulty) => parseInt(difficulty));
-  }
+  const filters = validate(req.query, {
+    difficulties: rules.array.difficulties,
+    endDate: rules.string(),
+    includeMultiplayer: rules.boolean({ defaultValue: true }),
+    includeSingleplayer: rules.boolean({ defaultValue: true }),
+    setName: rules.string(),
+    startDate: rules.string()
+  });
+  filters.startDate = filters.startDate ? new Date(filters.startDate) : null;
+  filters.endDate = filters.endDate ? new Date(filters.endDate) : null;
+  // note that isNaN(null) === false
+  if (isNaN(filters.startDate) || isNaN(filters.endDate)) { return res.sendStatus(400); }
 
-  req.query.includeMultiplayer = !(req.query.includeMultiplayer === 'false');
-  req.query.includeSingleplayer = !(req.query.includeSingleplayer === 'false');
-  req.query.startDate = req.query.startDate ? new Date(req.query.startDate) : null;
-  req.query.endDate = req.query.endDate ? new Date(req.query.endDate) : null;
-  // note that isNaN(null) === true
-  if (isNaN(req.query.startDate) || isNaN(req.query.endDate)) {
-    res.sendStatus(400);
-    return;
-  }
-
+  res.locals.statsFilters = filters;
   next();
 });
 

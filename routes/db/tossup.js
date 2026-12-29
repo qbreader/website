@@ -1,5 +1,5 @@
+import validate, { rules } from '../validators/schema.js';
 import { replaceSSI } from '../ssi-middleware.js';
-import * as validateObjectId from '../validators/object-id.js';
 import { escapeHTML, removeParentheses } from '../../shared/string-utils.js';
 import getTossup from '../../database/qbreader/get-tossup.js';
 import queryRedirect from '../../server/query-redirect.js';
@@ -13,9 +13,9 @@ const file = replaceSSI(fs.readFileSync('./client/db/tossup/index.html', 'utf8')
 router.get('/', async (req, res) => {
   if (req.originalUrl.split('?')[0].at(-1) !== '/') { return queryRedirect('/db/tossup/')(req, res); }
 
-  req.query = validateObjectId._id(req.query);
-  if (!req.query._id) { return res.status(400).send('Invalid Tossup ID'); }
-  const tossup = await getTossup(req.query);
+  const { _id } = validate(req.query, { _id: rules.objectId._id });
+  if (!_id) { return res.status(400).send('Invalid Tossup ID'); }
+  const tossup = await getTossup({ _id });
   if (!tossup) { return res.sendStatus(404); }
 
   const description = `Tossup: ${escapeHTML(removeParentheses(tossup.answer_sanitized))} [${tossup.set.name}]`;

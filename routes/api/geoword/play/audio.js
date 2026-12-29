@@ -6,8 +6,8 @@ import { Router } from 'express';
 const router = Router();
 
 router.get('/', async (req, res) => {
-  const { packetName, questionNumber } = req.query;
-  const { division, userId } = res.locals;
+  const { packetName } = req.query;
+  const { division, questionNumber, userId } = res.locals;
   try {
     const audio = await getAudio({ packetName, division, questionNumber });
 
