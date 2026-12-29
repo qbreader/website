@@ -5,13 +5,13 @@ import getDivisions from '../get-divisions.js';
 async function getDivisionProtests ({ division, packetName }) {
   const [protests, packet] = await Promise.all([
     buzzes.find(
-    {
-      'packet.name': packetName,
-      division,
-      $or: [{ pendingProtest: { $exists: true } }, { override: { $exists: true } }]
-    },
-    { sort: { questionNumber: 1 } }
-  ).toArray(),
+      {
+        'packet.name': packetName,
+        division,
+        $or: [{ pendingProtest: { $exists: true } }, { override: { $exists: true } }]
+      },
+      { sort: { questionNumber: 1 } }
+    ).toArray(),
     tossups.find(
       { 'packet.name': packetName, division },
       { sort: { questionNumber: 1 } }
