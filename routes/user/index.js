@@ -1,5 +1,5 @@
-import getPageSecurely from './get-page-securely.js';
 import wrappedRouter from './wrapped.js';
+import redirectIfLoggedOut from '../redirect-if-logged-out.js';
 
 import { Router } from 'express';
 const router = Router();
@@ -12,15 +12,11 @@ router.get('/login', (req, res, next) => {
   next();
 });
 
-router.get('/', getPageSecurely);
-router.get('/edit-profile', getPageSecurely);
-router.get('/edit-password', getPageSecurely);
-router.get('/stars/bonuses', getPageSecurely);
-router.get('/stars/tossups', getPageSecurely);
-router.get('/stats/bonus/', getPageSecurely);
-router.get('/stats/bonus/graph', getPageSecurely);
-router.get('/stats/tossup/', getPageSecurely);
-router.get('/stats/tossup/graph', getPageSecurely);
+router.get([
+  '/', '/edit-password', '/edit-profile',
+  '/stars/bonuses', '/stars/tossups',
+  '/stats/bonus/', '/stats/bonus/graph', '/stats/tossup/', '/stats/tossup/graph'
+], redirectIfLoggedOut);
 router.use('/wrapped', wrappedRouter);
 
 export default router;
