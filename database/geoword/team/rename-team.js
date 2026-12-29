@@ -1,4 +1,4 @@
-import { teams } from '../collections.js';
+import { geoword } from '../../collections.js';
 
 /**
  * @param {Object} options
@@ -8,7 +8,7 @@ import { teams } from '../collections.js';
  * @returns {Promise<Boolean>}
  */
 async function renameTeam ({ setId, ownerId, teamName }) {
-  const { matchedCount } = await teams.updateOne({ 'set._id': setId, owner: ownerId }, { $set: { teamName } });
+  const { matchedCount } = await geoword.teams.updateOne({ 'set._id': setId, owner: ownerId }, { $set: { teamName } });
   return matchedCount > 0;
 }
 

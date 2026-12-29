@@ -1,4 +1,4 @@
-import { bonuses, tossups } from './collections.js';
+import { qbreader } from '../collections.js';
 import { escapeRegExp } from '../../shared/string-utils.js';
 
 /**
@@ -25,11 +25,11 @@ export default async function getPgLookup ({ word, limit = 50 }) {
   limit = Math.min(limit, 200);
 
   const [tossupResults, bonusResults] = await Promise.all([
-    tossups.find(
+    qbreader.tossups.find(
       { question_sanitized: { $regex: sanitizedRegex, $options: 'i' } },
       { sort: { 'set.name': -1, 'packet.number': 1, number: 1 }, limit }
     ).toArray(),
-    bonuses.find(
+    qbreader.bonuses.find(
       {
         $or: [
           { leadin_sanitized: { $regex: sanitizedRegex, $options: 'i' } },

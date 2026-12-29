@@ -1,4 +1,4 @@
-import { users } from './collections.js';
+import { accountInfo } from '../collections.js';
 
 /**
  * Creates a new user in the database.
@@ -8,7 +8,7 @@ import { users } from './collections.js';
  * @returns {Promise<Object>} The inserted user object.
  */
 async function createUser (username, password, email) {
-  return await users.insertOne({
+  return await accountInfo.users.insertOne({
     username,
     password,
     email,

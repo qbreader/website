@@ -1,5 +1,4 @@
-import { buzzes, packets, teams, tossups } from '../collections.js';
-import { users } from '../../account-info/collections.js';
+import { accountInfo, geoword } from '../../collections.js';
 
 /**
  * @param {ObjectId} setId
@@ -19,19 +18,19 @@ import { users } from '../../account-info/collections.js';
  * }>>} every buzz on the set's packets, ordered by packet, division, question number and then celerity
  */
 async function getSetBuzzes (setId) {
-  const packetList = await packets.find({ 'set._id': setId }, { projection: { _id: 0, name: 1 } }).toArray();
+  const packetList = await geoword.packets.find({ 'set._id': setId }, { projection: { _id: 0, name: 1 } }).toArray();
   const packetFilter = { 'packet.name': { $in: packetList.map(({ name }) => name) } };
 
   const [buzzList, tossupList, teamList] = await Promise.all([
-    buzzes.find(packetFilter, { sort: { 'packet.name': 1, division: 1, questionNumber: 1, celerity: -1 } }).toArray(),
-    tossups.find(packetFilter, { projection: { answer_sanitized: 1, duration: 1 } }).toArray(),
-    teams.find({ 'set._id': setId }, { projection: { _id: 0, teamName: 1, members: 1 } }).toArray()
+    geoword.buzzes.find(packetFilter, { sort: { 'packet.name': 1, division: 1, questionNumber: 1, celerity: -1 } }).toArray(),
+    geoword.tossups.find(packetFilter, { projection: { answer_sanitized: 1, duration: 1 } }).toArray(),
+    geoword.teams.find({ 'set._id': setId }, { projection: { _id: 0, teamName: 1, members: 1 } }).toArray()
   ]);
 
   const tossupsById = new Map(tossupList.map(tossup => [String(tossup._id), tossup]));
   const teamNames = new Map(teamList.flatMap(({ teamName, members }) => members.map(id => [String(id), teamName])));
 
-  const userList = await users.find({ _id: { $in: buzzList.map(buzz => buzz.user_id) } }, { projection: { username: 1 } }).toArray();
+  const userList = await accountInfo.users.find({ _id: { $in: buzzList.map(buzz => buzz.user_id) } }, { projection: { username: 1 } }).toArray();
   const usernames = new Map(userList.map(user => [String(user._id), user.username]));
 
   return buzzList

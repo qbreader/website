@@ -1,4 +1,4 @@
-import { teams } from '../collections.js';
+import { geoword } from '../../collections.js';
 
 /**
  * @param {Object} options
@@ -12,7 +12,7 @@ async function transferTeamOwnership ({ setId, ownerId, newOwnerId }) {
     return false;
   }
 
-  const { modifiedCount } = await teams.updateOne({ 'set._id': setId, owner: ownerId, members: newOwnerId }, { $set: { owner: newOwnerId } });
+  const { modifiedCount } = await geoword.teams.updateOne({ 'set._id': setId, owner: ownerId, members: newOwnerId }, { $set: { owner: newOwnerId } });
   return modifiedCount > 0;
 }
 

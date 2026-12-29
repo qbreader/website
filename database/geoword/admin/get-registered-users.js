@@ -1,5 +1,4 @@
-import { users } from '../../account-info/collections.js';
-import { divisionChoices, teams } from '../collections.js';
+import { accountInfo, geoword } from '../../collections.js';
 import getPacketSet from '../get-packet-set.js';
 
 import { ObjectId } from 'mongodb';
@@ -13,16 +12,16 @@ import { ObjectId } from 'mongodb';
  * It is null for team members who have not chosen a division.
  */
 export default async function getRegisteredUsers (packetName) {
-  const choices = await divisionChoices.find({ 'packet.name': packetName }).toArray();
+  const choices = await geoword.divisionChoices.find({ 'packet.name': packetName }).toArray();
   const registeredAt = new Map(choices.map(choice => [choice.user_id.toString(), choice._id.getTimestamp()]));
 
   const set = await getPacketSet(packetName);
-  const teamList = set ? await teams.find({ 'set._id': set._id }, { projection: { teamName: 1, members: 1 } }).toArray() : [];
+  const teamList = set ? await geoword.teams.find({ 'set._id': set._id }, { projection: { teamName: 1, members: 1 } }).toArray() : [];
   const userIdToTeamName = new Map(teamList.flatMap(({ teamName, members }) => members.map(member => [member.toString(), teamName])));
 
   const userIds = [...new Set([...registeredAt.keys(), ...userIdToTeamName.keys()])].map(id => new ObjectId(id));
 
-  const result = await users.find(
+  const result = await accountInfo.users.find(
     { _id: { $in: userIds } },
     { projection: { username: 1, email: 1 }, sort: { username: 1 }, collation: { locale: 'en' } }
   ).toArray();

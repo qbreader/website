@@ -1,4 +1,4 @@
-import { buzzes } from '../collections.js';
+import { geoword } from '../../collections.js';
 import getUsername from '../../account-info/get-username.js';
 import getDivisions from '../get-divisions.js';
 
@@ -40,7 +40,7 @@ async function getAdminStats ({ packetName }) {
   }
   const queries = divisions.map(division => {
     const aggregation = getAggregation({ division, packetName });
-    return buzzes.aggregate(aggregation).toArray();
+    return geoword.buzzes.aggregate(aggregation).toArray();
   });
 
   const results = await Promise.all(queries);

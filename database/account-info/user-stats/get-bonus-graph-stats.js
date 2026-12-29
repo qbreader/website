@@ -1,11 +1,11 @@
-import { perBonusData } from '../collections.js';
+import { accountInfo } from '../../collections.js';
 import generateMatchDocument from './generate-match-document.js';
 import { STATS_TIME_ZONE } from '../../../shared/stats-time.js';
 
 async function getBonusGraphStats (userId, query) {
   const matchDocument = await generateMatchDocument({ userId, ...query });
 
-  return await perBonusData.aggregate([
+  return await accountInfo.perBonusData.aggregate([
     { $match: matchDocument },
     { $unwind: '$data' },
     { $match: matchDocument },

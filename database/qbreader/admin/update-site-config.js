@@ -1,4 +1,4 @@
-import { siteConfig } from '../collections.js';
+import { qbreader } from '../../collections.js';
 
 /**
  * Creates or replaces the markdown of a site config document.
@@ -7,7 +7,7 @@ import { siteConfig } from '../collections.js';
  * @returns The result of the update operation.
  */
 export default async function updateSiteConfig (name, markdown) {
-  return await siteConfig.updateOne(
+  return await qbreader.siteConfig.updateOne(
     { name },
     { $set: { markdown } },
     { upsert: true }

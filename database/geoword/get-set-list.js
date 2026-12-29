@@ -1,10 +1,10 @@
-import { packets } from './collections.js';
+import { geoword } from '../collections.js';
 
 /**
  * @returns {Promise<Array<{ name: string }>>}
  */
 async function getSetList () {
-  return await packets.aggregate([
+  return await geoword.packets.aggregate([
     { $match: { test: { $ne: true }, set: { $exists: true } } },
     { $group: { _id: '$set._id', name: { $first: '$set.name' } } },
     { $lookup: { from: 'sets', localField: '_id', foreignField: '_id', as: 'set' } },

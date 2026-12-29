@@ -1,4 +1,4 @@
-import { packets, playLogs } from '../collections.js';
+import { geoword } from '../../collections.js';
 
 /**
  * @param {object} event
@@ -10,9 +10,9 @@ import { packets, playLogs } from '../collections.js';
  * @param {'accept' | 'prompt' | 'reject'} [event.directive]
  */
 export default async function logPlayEvent ({ type, packetName, questionNumber, userId, givenAnswer, directive }) {
-  const packet = await packets.findOne({ name: packetName }, { projection: { _id: 1 } });
+  const packet = await geoword.packets.findOne({ name: packetName }, { projection: { _id: 1 } });
 
-  return await playLogs.insertOne({
+  return await geoword.playLogs.insertOne({
     type,
     user_id: userId,
     packet: { _id: packet?._id },

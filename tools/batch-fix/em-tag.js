@@ -1,5 +1,5 @@
 import { closeConnection } from '../../database/databases.js';
-import { bonuses, tossups } from '../../database/qbreader/collections.js';
+import { qbreader } from '../../database/collections.js';
 
 import yargs from 'yargs/yargs';
 
@@ -13,26 +13,26 @@ import yargs from 'yargs/yargs';
 async function fixEmTag (performUpdates = false) {
   const findRegex = /<em>/g;
 
-  console.log('tossups with <em> found:', await tossups.countDocuments({ answer: findRegex }));
-  for (const tossup of await tossups.find({ answer: findRegex }).toArray()) {
+  console.log('tossups with <em> found:', await qbreader.tossups.countDocuments({ answer: findRegex }));
+  for (const tossup of await qbreader.tossups.find({ answer: findRegex }).toArray()) {
     const answer = tossup.answer.replace(/<em>/g, '<i>').replace(/<\/em>/g, '</i>');
     if (!performUpdates) {
       console.log(`${tossup._id}: ${tossup.answer}`);
       console.log(`                      ->: ${answer}`);
       break;
     }
-    await tossups.updateOne({ _id: tossup._id }, { $set: { answer } });
+    await qbreader.tossups.updateOne({ _id: tossup._id }, { $set: { answer } });
   }
 
-  console.log('bonuses with <em> found:', await bonuses.countDocuments({ answers: findRegex }));
-  for (const bonus of await bonuses.find({ answers: findRegex }).toArray()) {
+  console.log('bonuses with <em> found:', await qbreader.bonuses.countDocuments({ answers: findRegex }));
+  for (const bonus of await qbreader.bonuses.find({ answers: findRegex }).toArray()) {
     const answers = bonus.answers.map(answer => answer.replace(/<em>/g, '<i>').replace(/<\/em>/g, '</i>'));
     if (!performUpdates) {
       console.log(`${bonus._id}: ${bonus.answers}`);
       console.log(`                      ->: ${answers}`);
       break;
     }
-    await bonuses.updateOne({ _id: bonus._id }, { $set: { answers } });
+    await qbreader.bonuses.updateOne({ _id: bonus._id }, { $set: { answers } });
   }
 }
 

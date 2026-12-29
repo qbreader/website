@@ -1,4 +1,4 @@
-import { buzzes } from '../collections.js';
+import { geoword } from '../../collections.js';
 
 /**
  * Undoes an override, restoring the buzz's original verdict and points.
@@ -8,7 +8,7 @@ import { buzzes } from '../collections.js';
  * @returns {Promise<import('mongodb').UpdateResult>} `matchedCount` is 0 if the buzz doesn't exist or isn't overridden.
  */
 async function revertOverride ({ buzzId, packetName }) {
-  return await buzzes.updateOne(
+  return await geoword.buzzes.updateOne(
     { _id: buzzId, 'packet.name': packetName, override: { $exists: true } },
     [
       { $set: { isCorrect: '$override.original.isCorrect', points: '$override.original.points' } },

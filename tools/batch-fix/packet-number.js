@@ -1,13 +1,13 @@
 import { closeConnection } from '../../database/databases.js';
-import { packets } from '../../database/qbreader/collections.js';
+import { qbreader } from '../../database/collections.js';
 import setPacketNumber from '../set-packet-number.js';
 
 import yargs from 'yargs/yargs';
 
 export default async function fixPacketNumbers (setName) {
-  await packets.dropIndex('set.name_1_number_1');
+  await qbreader.packets.dropIndex('set.name_1_number_1');
 
-  const results = await packets.find({ 'set.name': setName }).toArray();
+  const results = await qbreader.packets.find({ 'set.name': setName }).toArray();
   for (const packet of results) {
     const packetNumber = parseInt(packet.name);
     if (isNaN(packetNumber)) {
@@ -18,7 +18,7 @@ export default async function fixPacketNumbers (setName) {
     console.log(`Updated packet ${packet._id} (${packet.name}) to number ${packetNumber}: ${tossupResult.modifiedCount} tossups and ${bonusResult.modifiedCount} bonuses.`);
   }
 
-  await packets.createIndex({ 'set.name': 1, number: 1 }, { unique: true });
+  await qbreader.packets.createIndex({ 'set.name': 1, number: 1 }, { unique: true });
 }
 
 const argv = yargs(process.argv.slice(2))

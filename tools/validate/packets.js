@@ -1,4 +1,4 @@
-import { bonuses, tossups } from '../../database/qbreader/collections.js';
+import { qbreader } from '../../database/collections.js';
 
 export default async function packetValidation () {
   let total = 0;
@@ -16,7 +16,7 @@ export default async function packetValidation () {
     }
   ];
 
-  for (const [collectionName, collection] of [['tossups', tossups], ['bonuses', bonuses]]) {
+  for (const [collectionName, collection] of [['tossups', qbreader.tossups], ['bonuses', qbreader.bonuses]]) {
     const results = await collection.aggregate(aggregation).toArray();
     total += results.length;
     const bulkOp = collection.initializeUnorderedBulkOp();

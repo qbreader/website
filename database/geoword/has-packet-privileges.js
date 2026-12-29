@@ -1,4 +1,4 @@
-import { packets } from './collections.js';
+import { geoword } from '../collections.js';
 import hasSetPrivileges from './has-set-privileges.js';
 import isAdminById from '../account-info/is-admin-by-id.js';
 
@@ -12,7 +12,7 @@ import isAdminById from '../account-info/is-admin-by-id.js';
  * @returns {Promise<Boolean>}
  */
 async function hasPacketPrivileges (packetName, userId) {
-  const packet = await packets.findOne({ name: packetName }, { projection: { set: 1 } });
+  const packet = await geoword.packets.findOne({ name: packetName }, { projection: { set: 1 } });
   if (!packet?.set) { return await isAdminById(userId); }
 
   return await hasSetPrivileges({ setId: packet.set._id, userId });

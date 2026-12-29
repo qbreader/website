@@ -1,5 +1,5 @@
 import { validateUsername } from '../../server/authentication.js';
-import { users, usernameToId, idToUsername } from './collections.js';
+import { accountInfo } from '../collections.js';
 import getUserId from './get-user-id.js';
 
 /**
@@ -9,7 +9,7 @@ import getUserId from './get-user-id.js';
  * @returns {Promise<boolean>}
  */
 async function updateUser (userId, values) {
-  const user = await users.findOne({ _id: userId });
+  const user = await accountInfo.users.findOne({ _id: userId });
 
   if (!user) {
     return false;
@@ -36,12 +36,12 @@ async function updateUser (userId, values) {
       return false;
     }
 
-    usernameToId.set(values.username, user._id);
-    idToUsername.set(String(user._id), values.username);
-    usernameToId.delete(oldUsername);
+    accountInfo.usernameToId.set(values.username, user._id);
+    accountInfo.idToUsername.set(String(user._id), values.username);
+    accountInfo.usernameToId.delete(oldUsername);
   }
 
-  await users.updateOne({ _id: userId }, { $set: user });
+  await accountInfo.users.updateOne({ _id: userId }, { $set: user });
   return true;
 }
 

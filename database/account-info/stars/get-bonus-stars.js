@@ -1,5 +1,5 @@
 import getBonusIds from './get-ids-bonus.js';
-import { bonuses } from '../../qbreader/collections.js';
+import { qbreader } from '../../collections.js';
 
 /**
  *
@@ -8,7 +8,7 @@ import { bonuses } from '../../qbreader/collections.js';
  */
 export default async function getBonusStars (userId) {
   const bonusIds = await getBonusIds(userId);
-  return await bonuses.find(
+  return await qbreader.bonuses.find(
     { _id: { $in: bonusIds } },
     { $addFields: { insertTime: { $toDate: '$_id' } } },
     { $sort: { insertTime: -1 } }

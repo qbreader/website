@@ -1,9 +1,9 @@
-import { buzzes, packets } from '../collections.js';
+import { geoword } from '../../collections.js';
 import areTeamsEnabled from '../team/are-teams-enabled.js';
 import getDivisionChoice from '../get-division-choice.js';
 
 async function getProgress (packetName, userId) {
-  const result = await buzzes.aggregate([
+  const result = await geoword.buzzes.aggregate([
     { $match: { 'packet.name': packetName, user_id: userId } },
     {
       $group: {
@@ -19,7 +19,7 @@ async function getProgress (packetName, userId) {
   result[0] = result[0] || {};
   const [division, packet, teamsEnabled] = await Promise.all([
     getDivisionChoice(packetName, userId),
-    packets.findOne({ name: packetName }, { projection: { scoring: 1 } }),
+    geoword.packets.findOne({ name: packetName }, { projection: { scoring: 1 } }),
     areTeamsEnabled({ packetName })
   ]);
   result[0].division = division;

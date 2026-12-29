@@ -1,4 +1,4 @@
-import { perBonusData } from '../collections.js';
+import { accountInfo } from '../../collections.js';
 
 /**
  * Get the stats for a single bonus.
@@ -6,7 +6,7 @@ import { perBonusData } from '../collections.js';
  * @returns {Promise<Document>} the bonus stats
  */
 async function getSingleBonusStats ({ _id }) {
-  const document = await perBonusData.findOne({ _id });
+  const document = await accountInfo.perBonusData.findOne({ _id });
   if (!document) { return null; }
   const data = document.data;
   // data should always be an array

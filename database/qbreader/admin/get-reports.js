@@ -1,4 +1,4 @@
-import { bonuses, tossups } from '../collections.js';
+import { qbreader } from '../../collections.js';
 // eslint-disable-next-line no-unused-vars
 import * as types from '../../../types.js';
 
@@ -9,8 +9,8 @@ import * as types from '../../../types.js';
  */
 async function getReports (reason) {
   const [tossupReports, bonusReports] = await Promise.all([
-    tossups.find({ 'reports.reason': reason }, { sort: { 'set.year': -1 } }).toArray(),
-    bonuses.find({ 'reports.reason': reason }, { sort: { 'set.year': -1 } }).toArray()
+    qbreader.tossups.find({ 'reports.reason': reason }, { sort: { 'set.year': -1 } }).toArray(),
+    qbreader.bonuses.find({ 'reports.reason': reason }, { sort: { 'set.year': -1 } }).toArray()
   ]);
   return { tossups: tossupReports, bonuses: bonusReports };
 }

@@ -1,16 +1,16 @@
-import { packets, sets } from './collections.js';
+import { geoword } from '../collections.js';
 
 /**
  * @param {String} packetName
  * @returns {Promise<{ set: { _id: ObjectId, name: string }, costInCents: number } | null>}
  */
 async function getSetPayment (packetName) {
-  const packet = await packets.findOne({ name: packetName }, { projection: { set: 1 } });
+  const packet = await geoword.packets.findOne({ name: packetName }, { projection: { set: 1 } });
   if (!packet) {
     return null;
   }
 
-  const set = await sets.findOne({ _id: packet.set._id }, { projection: { name: 1, payment: 1 } });
+  const set = await geoword.sets.findOne({ _id: packet.set._id }, { projection: { name: 1, payment: 1 } });
   if (!set?.payment?.perSet) {
     return null;
   }

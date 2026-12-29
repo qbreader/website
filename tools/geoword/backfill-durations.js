@@ -1,8 +1,8 @@
 // Sets `duration` on a Geoword packet's tossups from their stored audio, for packets uploaded before
 // upload-packet.js recorded it. The results page needs it to place buzzes on a tossup's audio.
 // Tossups that already have a duration are skipped unless --force is passed.
-import { audio, tossups } from '../../database/geoword/collections.js';
-import { geoword, mongoClient } from '../../database/databases.js';
+import { geoword } from '../../database/collections.js';
+import { geoword as geowordDb, mongoClient } from '../../database/databases.js';
 import getMp3Duration from './get-mp3-duration.js';
 
 import yargs from 'yargs/yargs';
@@ -39,9 +39,9 @@ This writes to whatever MONGODB_URI points at.`)
 
 const PACKET_NAME = argv.name;
 
-console.log(`Target database: "${geoword.databaseName}", packet "${PACKET_NAME}"`);
+console.log(`Target database: "${geowordDb.databaseName}", packet "${PACKET_NAME}"`);
 
-const packetTossups = await tossups.find(
+const packetTossups = await geoword.tossups.find(
   { 'packet.name': PACKET_NAME, ...(!argv.force && { duration: { $exists: false } }) },
   { projection: { audio_id: 1, division: 1, questionNumber: 1 }, sort: { division: 1, questionNumber: 1 } }
 ).toArray();
@@ -51,11 +51,11 @@ if (packetTossups.length === 0) {
 }
 
 for (const { _id, audio_id: audioId, division, questionNumber } of packetTossups) {
-  const audioFile = await audio.findOne({ _id: audioId });
+  const audioFile = await geoword.audio.findOne({ _id: audioId });
   const duration = getMp3Duration(audioFile.audio.buffer);
 
   if (!argv.dryRun) {
-    await tossups.updateOne({ _id }, { $set: { duration } });
+    await geoword.tossups.updateOne({ _id }, { $set: { duration } });
   }
   console.log(`${division} question ${questionNumber}: ${duration.toFixed(1)}s`);
 }

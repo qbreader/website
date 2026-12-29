@@ -1,5 +1,5 @@
 import { closeConnection } from '../../database/databases.js';
-import { bonuses, tossups } from '../../database/qbreader/collections.js';
+import { qbreader } from '../../database/collections.js';
 import { removeHTML, unformatString } from '../../shared/string-utils.js';
 
 import yargs from 'yargs/yargs';
@@ -16,29 +16,29 @@ import yargs from 'yargs/yargs';
 export default async function fixHTMLInSanitized ({ performUpdates }) {
   const findRegex = /<\/?([bui]|em)>/g;
 
-  console.log('errant tossups found:', await tossups.countDocuments({ answer_sanitized: findRegex }));
-  for (const tossup of await tossups.find({ answer_sanitized: findRegex }).toArray()) {
+  console.log('errant tossups found:', await qbreader.tossups.countDocuments({ answer_sanitized: findRegex }));
+  for (const tossup of await qbreader.tossups.find({ answer_sanitized: findRegex }).toArray()) {
     const answerSanitized = unformatString(removeHTML(tossup.answer));
     if (!performUpdates) {
       console.log(`${tossup._id}: ${tossup.answer_sanitized}`);
       console.log(`                      ->: ${answerSanitized}`);
       break;
     }
-    await tossups.updateOne(
+    await qbreader.tossups.updateOne(
       { _id: tossup._id },
       { $set: { answer_sanitized: answerSanitized } }
     );
   }
 
-  console.log('errant bonuses found:', await bonuses.countDocuments({ answers_sanitized: findRegex }));
-  for (const bonus of await bonuses.find({ answers_sanitized: findRegex }).toArray()) {
+  console.log('errant bonuses found:', await qbreader.bonuses.countDocuments({ answers_sanitized: findRegex }));
+  for (const bonus of await qbreader.bonuses.find({ answers_sanitized: findRegex }).toArray()) {
     const answersSanitized = bonus.answers.map(answer => unformatString(removeHTML(answer)));
     if (!performUpdates) {
       console.log(`${bonus._id}: ${bonus.answers_sanitized}`);
       console.log(`                      ->: ${answersSanitized}`);
       break;
     }
-    await bonuses.updateOne(
+    await qbreader.bonuses.updateOne(
       { _id: bonus._id },
       { $set: { answers_sanitized: answersSanitized } }
     );

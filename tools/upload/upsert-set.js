@@ -1,6 +1,6 @@
 import createSet from '../../database/qbreader/admin/create-set.js';
 import upsertPacket from '../../database/qbreader/admin/upsert-packet.js';
-import { sets } from '../../database/qbreader/collections.js';
+import { qbreader } from '../../database/collections.js';
 
 import * as fs from 'fs';
 
@@ -16,7 +16,7 @@ import * as fs from 'fs';
  * @returns {Promise<boolean>} whether the set existed before updating
  */
 export default async function upsertSet (setName, difficulty, { preserveCategory = false, standard = true, zeroIndexQuestions = false, folderPath = './' } = {}) {
-  let setAlreadyExists = await sets.countDocuments({ name: setName });
+  let setAlreadyExists = await qbreader.sets.countDocuments({ name: setName });
   setAlreadyExists = !!setAlreadyExists;
 
   if (!setAlreadyExists && (difficulty === undefined || difficulty === null || typeof difficulty !== 'number')) {

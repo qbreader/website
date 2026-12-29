@@ -1,4 +1,4 @@
-import { tossups } from '../collections.js';
+import { geoword } from '../../collections.js';
 
 /**
  * @param {String} packetName
@@ -7,7 +7,7 @@ import { tossups } from '../collections.js';
  * @returns {Promise<String>} the tossup's instructions, or an empty string if it has none
  */
 async function getInstructions (packetName, division, questionNumber) {
-  const result = await tossups.findOne({ 'packet.name': packetName, division, questionNumber }, { projection: { instructions: 1 } });
+  const result = await geoword.tossups.findOne({ 'packet.name': packetName, division, questionNumber }, { projection: { instructions: 1 } });
   return result?.instructions ?? '';
 }
 

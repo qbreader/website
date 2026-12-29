@@ -1,4 +1,4 @@
-import { packets } from './collections.js';
+import { geoword } from '../collections.js';
 
 /**
  *
@@ -6,7 +6,7 @@ import { packets } from './collections.js';
  * @returns null if the packet doesn't exist, true if it is accessible to the public, and false if only admins can see it
  */
 async function getPacketStatus (packetName) {
-  const packet = await packets.findOne({ name: packetName });
+  const packet = await geoword.packets.findOne({ name: packetName });
   if (!packet) {
     return null;
   }

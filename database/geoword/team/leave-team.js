@@ -1,4 +1,4 @@
-import { teams } from '../collections.js';
+import { geoword } from '../../collections.js';
 import getTeam from './get-team.js';
 
 /**
@@ -7,7 +7,7 @@ import getTeam from './get-team.js';
  * @returns {Promise<'left' | 'only-member' | 'owner' | 'not-a-member'>}
  */
 async function leaveTeam (setId, userId) {
-  const { modifiedCount } = await teams.updateOne(
+  const { modifiedCount } = await geoword.teams.updateOne(
     { 'set._id': setId, members: userId, owner: { $ne: userId }, 'members.1': { $exists: true } },
     { $pull: { members: userId } }
   );

@@ -1,4 +1,4 @@
-import { bonusStars } from '../collections.js';
+import { accountInfo } from '../../collections.js';
 
 /**
  * Get the ids of a user's starred bonuses.
@@ -12,6 +12,6 @@ export default async function getBonusIds (userId) {
     { $sort: { insertTime: -1 } }
   ];
 
-  const bonusIds = await bonusStars.aggregate(aggregation).toArray();
+  const bonusIds = await accountInfo.bonusStars.aggregate(aggregation).toArray();
   return bonusIds.map(bonus => bonus.bonus_id);
 }

@@ -1,7 +1,7 @@
-import { sets, tossups, bonuses } from '../collections.js';
+import { qbreader } from '../../collections.js';
 
 export default async function updateSetStandardness (setName, standard) {
-  const set = await sets.findOneAndUpdate(
+  const set = await qbreader.sets.findOneAndUpdate(
     { name: setName },
     { $set: { standard } }
   );
@@ -10,12 +10,12 @@ export default async function updateSetStandardness (setName, standard) {
 
   const _id = set._id;
 
-  await tossups.updateMany(
+  await qbreader.tossups.updateMany(
     { 'set._id': _id },
     { $set: { 'set.standard': standard, updatedAt: new Date() } }
   );
 
-  await bonuses.updateMany(
+  await qbreader.bonuses.updateMany(
     { 'set._id': _id },
     { $set: { 'set.standard': standard, updatedAt: new Date() } }
   );

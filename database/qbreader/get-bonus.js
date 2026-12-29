@@ -1,4 +1,4 @@
-import { bonuses } from './collections.js';
+import { qbreader } from '../collections.js';
 // eslint-disable-next-line no-unused-vars
 import * as types from '../../types.js';
 
@@ -10,7 +10,7 @@ import { ObjectId } from 'mongodb';
  * @returns {Promise<types.Bonus>}
  */
 async function getBonus ({ _id }) {
-  return await bonuses.findOne({ _id });
+  return await qbreader.bonuses.findOne({ _id });
 }
 
 export default getBonus;

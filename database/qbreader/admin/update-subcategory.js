@@ -1,5 +1,4 @@
-import { perBonusData, perTossupData } from '../../account-info/collections.js';
-import { tossups, bonuses } from '../collections.js';
+import { accountInfo, qbreader } from '../../collections.js';
 import { SUBCATEGORY_TO_CATEGORY } from '../../../shared/categories.js';
 
 /**
@@ -50,12 +49,12 @@ async function updateSubcategory (_id, type, subcategory, alternateSubcategory, 
 
   switch (type) {
     case 'tossup': {
-      perTossupData.updateOne({ _id }, dataUpdate);
-      return await tossups.updateOne({ _id }, questionUpdate);
+      accountInfo.perTossupData.updateOne({ _id }, dataUpdate);
+      return await qbreader.tossups.updateOne({ _id }, questionUpdate);
     }
     case 'bonus': {
-      perBonusData.updateMany({ _id }, dataUpdate);
-      return await bonuses.updateOne({ _id }, questionUpdate);
+      accountInfo.perBonusData.updateMany({ _id }, dataUpdate);
+      return await qbreader.bonuses.updateOne({ _id }, questionUpdate);
     }
   }
 }

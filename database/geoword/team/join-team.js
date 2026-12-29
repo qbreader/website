@@ -1,4 +1,4 @@
-import { teams } from '../collections.js';
+import { geoword } from '../../collections.js';
 import getTeamByName from './get-team-by-name.js';
 
 import { timingSafeEqual } from 'crypto';
@@ -34,7 +34,7 @@ async function joinTeam ({ setId, teamName, code, userId, maxSize }) {
     // checked in the update itself so concurrent joins can't push the team over the cap
     filter.$expr = { $lt: [{ $size: '$members' }, maxSize] };
   }
-  const joined = await teams.findOneAndUpdate(filter, { $addToSet: { members: userId } }, { returnDocument: 'after' });
+  const joined = await geoword.teams.findOneAndUpdate(filter, { $addToSet: { members: userId } }, { returnDocument: 'after' });
   return { team: joined, full: !joined };
 }
 

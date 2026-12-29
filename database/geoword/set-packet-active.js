@@ -1,4 +1,4 @@
-import { packets } from './collections.js';
+import { geoword } from '../collections.js';
 
 /**
  * Sets whether new buzzes on the packet count toward standings (see `recordBuzz`).
@@ -8,7 +8,7 @@ import { packets } from './collections.js';
  * @returns {Promise<Boolean>} whether the packet exists
  */
 async function setPacketActive (packetName, active) {
-  const { matchedCount } = await packets.updateOne({ name: packetName }, { $set: { active } });
+  const { matchedCount } = await geoword.packets.updateOne({ name: packetName }, { $set: { active } });
   return matchedCount > 0;
 }
 

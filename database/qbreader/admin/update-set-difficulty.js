@@ -1,5 +1,4 @@
-import { perBonusData, perTossupData } from '../../account-info/collections.js';
-import { sets, tossups, bonuses } from '../collections.js';
+import { accountInfo, qbreader } from '../../collections.js';
 
 /**
  * Updates the difficulty level for a set and all related documents.
@@ -13,7 +12,7 @@ import { sets, tossups, bonuses } from '../collections.js';
  * @returns {Promise<boolean>} Returns false if the set is not found, and true otherwise when all updates are successful.
 */
 export default async function updateSetDifficulty (setName, difficulty) {
-  const result = await sets.findOneAndUpdate(
+  const result = await qbreader.sets.findOneAndUpdate(
     { name: setName },
     { $set: { difficulty } }
   );
@@ -22,22 +21,22 @@ export default async function updateSetDifficulty (setName, difficulty) {
 
   const _id = result._id;
 
-  await perTossupData.updateMany(
+  await accountInfo.perTossupData.updateMany(
     { set_id: _id },
     { $set: { difficulty } }
   );
 
-  await perBonusData.updateMany(
+  await accountInfo.perBonusData.updateMany(
     { set_id: _id },
     { $set: { difficulty } }
   );
 
-  await tossups.updateMany(
+  await qbreader.tossups.updateMany(
     { 'set._id': _id },
     { $set: { difficulty, updatedAt: new Date() } }
   );
 
-  await bonuses.updateMany(
+  await qbreader.bonuses.updateMany(
     { 'set._id': _id },
     { $set: { difficulty, updatedAt: new Date() } }
   );

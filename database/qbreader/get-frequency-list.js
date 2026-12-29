@@ -1,4 +1,4 @@
-import { bonuses, tossups } from './collections.js';
+import { qbreader } from '../collections.js';
 import mergeTwoSortedArrays from '../../server/merge-two-sorted-arrays.js';
 
 /**
@@ -64,13 +64,13 @@ export default async function getFrequencyList ({ alternateSubcategory, category
 
   switch (questionType) {
     case 'tossup': {
-      const tossupList = await tossups.aggregate(tossupAggregation).toArray();
+      const tossupList = await qbreader.tossups.aggregate(tossupAggregation).toArray();
       tossupList.sort((a, b) => b.count - a.count);
       if (limit) { tossupList.length = Math.min(limit, tossupList.length); }
       return tossupList;
     }
     case 'bonus': {
-      const bonusList = await bonuses.aggregate(bonusAggregation).toArray();
+      const bonusList = await qbreader.bonuses.aggregate(bonusAggregation).toArray();
       bonusList.sort((a, b) => b.count - a.count);
       if (limit) { bonusList.length = Math.min(limit, bonusList.length); }
       return bonusList;
@@ -82,8 +82,8 @@ export default async function getFrequencyList ({ alternateSubcategory, category
   }
 
   const [tossupList, bonusList] = await Promise.all([
-    tossups.aggregate(tossupAggregation).toArray(),
-    bonuses.aggregate(bonusAggregation).toArray()
+    qbreader.tossups.aggregate(tossupAggregation).toArray(),
+    qbreader.bonuses.aggregate(bonusAggregation).toArray()
   ]);
 
   const frequencyList = mergeTwoSortedArrays(

@@ -1,4 +1,4 @@
-import { packets } from './collections.js';
+import { qbreader } from '../collections.js';
 
 export default async function getPacketMetadata (setId) {
   const aggregation = [
@@ -32,5 +32,5 @@ export default async function getPacketMetadata (setId) {
     { $sort: { packetNumber: 1 } }
   ];
 
-  return await packets.aggregate(aggregation).toArray();
+  return await qbreader.packets.aggregate(aggregation).toArray();
 }

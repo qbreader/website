@@ -1,4 +1,4 @@
-import { sets } from './collections.js';
+import { qbreader } from '../collections.js';
 
 // eslint-disable-next-line no-unused-vars
 import { ObjectId } from 'mongodb';
@@ -8,7 +8,7 @@ import { ObjectId } from 'mongodb';
  * @returns {Promise<ObjectId | null>}
  */
 async function getSetId (name) {
-  const set = await sets.findOne({ name });
+  const set = await qbreader.sets.findOne({ name });
   return set ? set._id : null;
 }
 

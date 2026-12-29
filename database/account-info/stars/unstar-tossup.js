@@ -1,4 +1,4 @@
-import { tossupStars } from '../collections.js';
+import { accountInfo } from '../../collections.js';
 
 /**
  *
@@ -7,7 +7,7 @@ import { tossupStars } from '../collections.js';
  * @returns {Promise<number>} - the number of tossup star documents deleted
  */
 async function unstarTossup (userId, tossupId) {
-  const { deletedCount } = await tossupStars.deleteMany({ user_id: userId, tossup_id: tossupId });
+  const { deletedCount } = await accountInfo.tossupStars.deleteMany({ user_id: userId, tossup_id: tossupId });
   return deletedCount;
 }
 

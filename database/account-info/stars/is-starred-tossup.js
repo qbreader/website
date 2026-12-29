@@ -1,7 +1,7 @@
-import { tossupStars } from '../collections.js';
+import { accountInfo } from '../../collections.js';
 
 async function isStarredTossup (userId, tossupId) {
-  const count = await tossupStars.countDocuments({ user_id: userId, tossup_id: tossupId });
+  const count = await accountInfo.tossupStars.countDocuments({ user_id: userId, tossup_id: tossupId });
   return count > 0;
 }
 

@@ -1,4 +1,4 @@
-import { buzzes } from '../collections.js';
+import { geoword } from '../../collections.js';
 import getTopPlayersWithUsernames from './get-top-players-with-usernames.js';
 import { playerStatsFields } from './player-stats-fields.js';
 import getSetTeamLeaderboard from './get-set-team-leaderboard.js';
@@ -19,7 +19,7 @@ export default async function getSetLeaderboard ({ limit = 100, packetNames, vie
   ];
 
   const [results, teamLeaderboard] = await Promise.all([
-    buzzes.aggregate(aggregation).toArray(),
+    geoword.buzzes.aggregate(aggregation).toArray(),
     getSetTeamLeaderboard({ packetNames })
   ]);
 

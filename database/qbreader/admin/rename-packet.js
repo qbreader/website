@@ -1,4 +1,4 @@
-import { bonuses, packets, tossups } from '../collections.js';
+import { qbreader } from '../../collections.js';
 
 /**
  * Renames a packet within a set and updates all associated tossups and bonuses with the new packet name.
@@ -9,19 +9,19 @@ import { bonuses, packets, tossups } from '../collections.js';
  * @returns {Promise<boolean>} Returns true if the packet was found and renamed, false otherwise.
  */
 export default async function renamePacket (setName, packetNumber, newPacketName) {
-  const packet = await packets.findOneAndUpdate(
+  const packet = await qbreader.packets.findOneAndUpdate(
     { 'set.name': setName, number: packetNumber },
     { $set: { name: newPacketName } }
   );
 
   if (!packet) { return false; }
 
-  await tossups.updateMany(
+  await qbreader.tossups.updateMany(
     { 'packet._id': packet._id },
     { $set: { 'packet.name': newPacketName, updatedAt: new Date() } }
   );
 
-  await bonuses.updateMany(
+  await qbreader.bonuses.updateMany(
     { 'packet._id': packet._id },
     { $set: { 'packet.name': newPacketName, updatedAt: new Date() } }
   );

@@ -1,4 +1,4 @@
-import { buzzes } from '../collections.js';
+import { geoword } from '../../collections.js';
 
 /**
  * Marks an incorrect buzz as protested. Buzzes that are correct, that have
@@ -11,7 +11,7 @@ import { buzzes } from '../collections.js';
  * @returns {Promise<import('mongodb').UpdateResult>} `matchedCount` is 0 if the buzz cannot be protested.
  */
 async function recordProtest ({ packetName, questionNumber, userId, justification }) {
-  return await buzzes.updateOne(
+  return await geoword.buzzes.updateOne(
     {
       'packet.name': packetName,
       questionNumber,

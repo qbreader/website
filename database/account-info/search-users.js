@@ -1,5 +1,5 @@
 import { escapeRegExp } from '../../shared/string-utils.js';
-import { users } from './collections.js';
+import { accountInfo } from '../collections.js';
 
 /**
  * Search users by username or email, ignoring case and returning at most 10 results.
@@ -10,7 +10,7 @@ import { users } from './collections.js';
  */
 async function searchUsers ({ query, regex }) {
   const pattern = { $regex: regex ? query : escapeRegExp(query), $options: 'i' };
-  return await users.aggregate([
+  return await accountInfo.users.aggregate([
     { $match: { $or: [{ username: pattern }, { email: pattern }] } },
     { $sort: { username: 1 } },
     { $limit: 10 },

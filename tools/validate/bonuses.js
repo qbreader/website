@@ -1,4 +1,4 @@
-import { bonuses } from '../../database/qbreader/collections.js';
+import { qbreader } from '../../database/collections.js';
 
 /**
  * Validates that the `parts`, `answers`, and `answers_sanitized` fields have the same number of parts.
@@ -17,7 +17,7 @@ export default async function bonusesValidation () {
     { $match: { valid: false } },
     { $sort: { 'set.name': 1, answers_length: 1 } }
   ];
-  for (const bonus of await bonuses.aggregate(aggregation1).toArray()) {
+  for (const bonus of await qbreader.bonuses.aggregate(aggregation1).toArray()) {
     total++;
     console.log(`Bonus ${bonus._id} (${bonus.set.name}) has ${bonus.parts_length} parts and ${bonus.answers_length} answers`);
   }
@@ -33,7 +33,7 @@ export default async function bonusesValidation () {
     { $match: { valid: false } },
     { $sort: { 'set.name': 1, answers_length: 1 } }
   ];
-  for (const bonus of await bonuses.aggregate(aggregation2).toArray()) {
+  for (const bonus of await qbreader.bonuses.aggregate(aggregation2).toArray()) {
     total++;
     console.log(`Bonus ${bonus._id} has ${bonus.answers_sanitized_length} sanitized answers and ${bonus.answers_length} answers`);
   }

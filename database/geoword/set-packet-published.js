@@ -1,4 +1,4 @@
-import { packets } from './collections.js';
+import { geoword } from '../collections.js';
 
 /**
  * @param {String} packetName
@@ -6,7 +6,7 @@ import { packets } from './collections.js';
  * @returns {Promise<Boolean>} whether the packet exists
  */
 async function setPacketPublished (packetName, published) {
-  const { matchedCount } = await packets.updateOne({ name: packetName }, { $set: { test: !published } });
+  const { matchedCount } = await geoword.packets.updateOne({ name: packetName }, { $set: { test: !published } });
   return matchedCount > 0;
 }
 

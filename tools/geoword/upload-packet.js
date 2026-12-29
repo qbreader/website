@@ -6,9 +6,8 @@
 //              kept), hides the packet until published, and refuses to replace a packet anyone has used.
 // --upsert:    in either mode, updates an existing packet's tossups in place instead, which is safe
 //              even after people have played it. Creates the packet if it doesn't exist yet.
-import { audio, buzzes, divisionChoices, packets, payments, sampleAudio, sets, teams, tossups } from '../../database/geoword/collections.js';
-import { users } from '../../database/account-info/collections.js';
-import { geoword, mongoClient } from '../../database/databases.js';
+import { accountInfo, geoword } from '../../database/collections.js';
+import { geoword as geowordDb, mongoClient } from '../../database/databases.js';
 import { saltAndHashPassword } from '../../server/authentication.js';
 import getRandomName from '../../shared/get-random-name.js';
 import { SCORING_SCHEMES } from '../../shared/geoword-scoring.js';
@@ -221,9 +220,9 @@ async function findAudioFiles (folderPath) {
  */
 async function whyNotReplaceable (packetName) {
   const counts = {
-    buzzes: await buzzes.countDocuments({ 'packet.name': packetName }),
-    payments: await payments.countDocuments({ 'packet.name': packetName }),
-    'division choices': await divisionChoices.countDocuments({ 'packet.name': packetName })
+    buzzes: await geoword.buzzes.countDocuments({ 'packet.name': packetName }),
+    payments: await geoword.payments.countDocuments({ 'packet.name': packetName }),
+    'division choices': await geoword.divisionChoices.countDocuments({ 'packet.name': packetName })
   };
   const used = Object.entries(counts).filter(([, count]) => count > 0);
   return used.length === 0 ? null : used.map(([label, count]) => `${count} ${label}`).join(', ');
@@ -239,7 +238,7 @@ async function upsertUsers (accounts) {
   const userIds = {};
 
   for (const { username, password } of accounts) {
-    await users.updateOne(
+    await accountInfo.users.updateOne(
       { username },
       {
         $set: { password: await saltAndHashPassword(password), verifiedEmail: true },
@@ -247,7 +246,7 @@ async function upsertUsers (accounts) {
       },
       { upsert: true }
     );
-    const user = await users.findOne({ username }, { projection: { _id: 1 } });
+    const user = await accountInfo.users.findOne({ username }, { projection: { _id: 1 } });
     userIds[username] = user._id;
   }
 
@@ -268,10 +267,10 @@ async function insertTossup (packetId, { questionNumber, filename }, entry) {
   }
 
   const duration = getMp3Duration(buffer);
-  const { insertedId: audioId } = await audio.insertOne({ audio: buffer });
+  const { insertedId: audioId } = await geoword.audio.insertOne({ audio: buffer });
   const { clipBoundaries } = entry;
 
-  await tossups.insertOne({
+  await geoword.tossups.insertOne({
     packet: { _id: packetId, name: PACKET_NAME },
     set: SET,
     division: argv.division,
@@ -300,7 +299,7 @@ async function upsertTossups (packetId, files, answersByNumber) {
   for (const file of files) {
     const { questionNumber } = file;
     const entry = answersByNumber[questionNumber];
-    const tossup = await tossups.findOne({ 'packet.name': PACKET_NAME, division: argv.division, questionNumber });
+    const tossup = await geoword.tossups.findOne({ 'packet.name': PACKET_NAME, division: argv.division, questionNumber });
 
     if (!tossup) {
       await insertTossup(packetId, file, entry);
@@ -323,14 +322,14 @@ async function upsertTossups (packetId, files, answersByNumber) {
       continue;
     }
 
-    await tossups.updateOne({ _id: tossup._id }, {
+    await geoword.tossups.updateOne({ _id: tossup._id }, {
       ...(Object.keys($set).length > 0 && { $set }),
       ...(Object.keys($unset).length > 0 && { $unset })
     });
     console.log(`question ${questionNumber}: updated ${changed.join(', ')}`);
   }
 
-  const strays = await tossups.find(
+  const strays = await geoword.tossups.find(
     { 'packet.name': PACKET_NAME, division: argv.division, questionNumber: { $nin: files.map(file => file.questionNumber) } },
     { projection: { questionNumber: 1 } }
   ).toArray();
@@ -339,11 +338,11 @@ async function upsertTossups (packetId, files, answersByNumber) {
   }
 }
 
-console.log(`Mode: ${argv.mode}. Target database: "${geoword.databaseName}", packet "${PACKET_NAME}"`);
+console.log(`Mode: ${argv.mode}. Target database: "${geowordDb.databaseName}", packet "${PACKET_NAME}"`);
 
 const hidden = argv.hidden ?? PROD;
 
-const existing = await packets.findOne({ name: PACKET_NAME });
+const existing = await geoword.packets.findOne({ name: PACKET_NAME });
 
 const folderPath = argv.folderPath;
 
@@ -356,9 +355,9 @@ if (argv.sampleOnly) {
   if (!sampleFilename) {
     throw new Error(`No ${SAMPLE_FILENAME} in ${folderPath}.`);
   }
-  const { insertedId: sampleAudioId } = await sampleAudio.insertOne({ audio: await readFile(path.join(folderPath, sampleFilename)) });
-  await packets.updateOne({ _id: existing._id }, { $set: { sample_audio_id: sampleAudioId } });
-  await sampleAudio.deleteOne({ _id: existing.sample_audio_id });
+  const { insertedId: sampleAudioId } = await geoword.sampleAudio.insertOne({ audio: await readFile(path.join(folderPath, sampleFilename)) });
+  await geoword.packets.updateOne({ _id: existing._id }, { $set: { sample_audio_id: sampleAudioId } });
+  await geoword.sampleAudio.deleteOne({ _id: existing.sample_audio_id });
   console.log(`Replaced the sample clip of "${PACKET_NAME}".`);
   await mongoClient.close();
   process.exit(0);
@@ -391,7 +390,7 @@ async function getOrCreateSet (setName) {
   const teamsEnabled = argv.teams ?? (PROD ? undefined : true);
   const update = { $setOnInsert: { name: setName }, $set: { 'teams.enabled': teamsEnabled, order: argv.order } };
   // ignoreUndefined leaves omitted settings as they are, instead of setting them to null.
-  const set = await sets.findOneAndUpdate({ name: setName }, update, { upsert: true, returnDocument: 'after', ignoreUndefined: true });
+  const set = await geoword.sets.findOneAndUpdate({ name: setName }, update, { upsert: true, returnDocument: 'after', ignoreUndefined: true });
   return { _id: set._id, name: set.name };
 }
 
@@ -458,14 +457,14 @@ if (existing) {
     }
   }
 
-  const oldTossups = await tossups.find({ 'packet.name': PACKET_NAME }, { projection: { audio_id: 1 } }).toArray();
-  await audio.deleteMany({ _id: { $in: oldTossups.map(tossup => tossup.audio_id) } });
-  await sampleAudio.deleteOne({ _id: existing.sample_audio_id });
-  await tossups.deleteMany({ 'packet.name': PACKET_NAME });
-  await packets.deleteOne({ name: PACKET_NAME });
+  const oldTossups = await geoword.tossups.find({ 'packet.name': PACKET_NAME }, { projection: { audio_id: 1 } }).toArray();
+  await geoword.audio.deleteMany({ _id: { $in: oldTossups.map(tossup => tossup.audio_id) } });
+  await geoword.sampleAudio.deleteOne({ _id: existing.sample_audio_id });
+  await geoword.tossups.deleteMany({ 'packet.name': PACKET_NAME });
+  await geoword.packets.deleteOne({ name: PACKET_NAME });
 }
 
-const { insertedId: sampleAudioId } = await sampleAudio.insertOne({ audio: await readFile(samplePath) });
+const { insertedId: sampleAudioId } = await geoword.sampleAudio.insertOne({ audio: await readFile(samplePath) });
 
 // Create the accounts before the packet, whose set lists the special user by id.
 const adminPassword = PROD ? generatePassphrase() : 'password';
@@ -478,9 +477,9 @@ const userIds = await upsertUsers(accounts);
 // A cost of 0 makes checkPayment pass without touching the Stripe path.
 // `test: false` keeps the packet visible, so non-admin players can reach it and their
 // buzzes count toward standings. `test: true` hides it from the public list instead.
-await sets.updateOne({ _id: SET._id }, { $addToSet: { specialUsers: userIds[ADMIN_USERNAME] } });
+await geoword.sets.updateOne({ _id: SET._id }, { $addToSet: { specialUsers: userIds[ADMIN_USERNAME] } });
 
-const { insertedId: packetId } = await packets.insertOne({
+const { insertedId: packetId } = await geoword.packets.insertOne({
   name: PACKET_NAME,
   set: SET,
   costInCents,
@@ -506,12 +505,12 @@ if (PROD) {
 } else {
   const teamNames = [...new Set(TEST_USERS.map(user => user.team))];
 
-  await teams.deleteMany({ 'set._id': SET._id, teamName: { $in: teamNames } });
+  await geoword.teams.deleteMany({ 'set._id': SET._id, teamName: { $in: teamNames } });
 
   for (const teamName of teamNames) {
     const members = TEST_USERS.filter(user => user.team === teamName).map(user => userIds[user.username]);
     // `members` is an array, so a team can be any size.
-    await teams.insertOne({ set: SET, teamName, members });
+    await geoword.teams.insertOne({ set: SET, teamName, members });
     console.log(`team "${teamName}": ${members.length} member(s)`);
   }
 

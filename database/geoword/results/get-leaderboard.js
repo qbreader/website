@@ -1,4 +1,4 @@
-import { buzzes } from '../collections.js';
+import { geoword } from '../../collections.js';
 import getDivisions from '../get-divisions.js';
 import getTopPlayersWithUsernames from './get-top-players-with-usernames.js';
 import { playerStatsFields } from './player-stats-fields.js';
@@ -14,7 +14,7 @@ export default async function getLeaderboard ({ includeInactive = false, limit =
       { $match: { division, 'packet.name': packetName, ...(!includeInactive && { active: true }) } },
       { $group: { _id: '$user_id', ...playerStatsFields } }
     ];
-    return buzzes.aggregate(aggregation).toArray();
+    return geoword.buzzes.aggregate(aggregation).toArray();
   });
 
   const [results, teamLeaderboard] = await Promise.all([

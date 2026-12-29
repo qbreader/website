@@ -1,4 +1,4 @@
-import { bonuses, tossups } from '../collections.js';
+import { qbreader } from '../../collections.js';
 
 /**
  * Deletes the reports from a single tossup or bonus.
@@ -9,12 +9,12 @@ import { bonuses, tossups } from '../collections.js';
 export default async function clearReports (_id, type) {
   switch (type) {
     case 'tossup':
-      return await tossups.updateOne(
+      return await qbreader.tossups.updateOne(
         { _id },
         { $unset: { reports: 1 } }
       );
     case 'bonus':
-      return await bonuses.updateOne(
+      return await qbreader.bonuses.updateOne(
         { _id },
         { $unset: { reports: 1 } }
       );

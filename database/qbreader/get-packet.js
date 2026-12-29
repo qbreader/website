@@ -1,4 +1,4 @@
-import { bonuses, packets, tossups } from './collections.js';
+import { qbreader } from '../collections.js';
 // eslint-disable-next-line no-unused-vars
 import * as types from '../../types.js';
 
@@ -55,22 +55,22 @@ async function getPacket ({ _id, setName, packetNumber, questionTypes = ['tossup
   }
 
   const packet = _id
-    ? await packets.findOne({ _id })
-    : await packets.findOne({ 'set.name': setName, number: packetNumber });
+    ? await qbreader.packets.findOne({ _id })
+    : await qbreader.packets.findOne({ 'set.name': setName, number: packetNumber });
 
   if (!packet) {
     return { tossups: [], bonuses: [] };
   }
 
   const tossupResult = questionTypes.includes('tossups')
-    ? tossups.find({ 'packet._id': packet._id }, {
+    ? qbreader.tossups.find({ 'packet._id': packet._id }, {
       sort: { number: 1 },
       project: { reports: 0 }
     }).toArray()
     : null;
 
   const bonusResult = questionTypes.includes('bonuses')
-    ? bonuses.find({ 'packet._id': packet._id }, {
+    ? qbreader.bonuses.find({ 'packet._id': packet._id }, {
       sort: { number: 1 },
       project: { reports: 0 }
     }).toArray()

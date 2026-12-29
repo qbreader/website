@@ -1,4 +1,4 @@
-import { geoword, mongoClient } from '../../database/databases.js';
+import { geoword as geowordDb, mongoClient } from '../../database/databases.js';
 import setTeamsEnabled from '../../database/geoword/admin/set-teams-enabled.js';
 
 import yargs from 'yargs/yargs';
@@ -28,7 +28,7 @@ This writes to whatever MONGODB_URI points at.`)
   .alias('help', 'h')
   .argv;
 
-console.log(`Target database: "${geoword.databaseName}"`);
+console.log(`Target database: "${geowordDb.databaseName}"`);
 
 const found = await setTeamsEnabled(argv.set, argv.enabled);
 if (!found) {

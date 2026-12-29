@@ -1,4 +1,4 @@
-import { bonuses } from './collections.js';
+import { qbreader } from '../collections.js';
 import { CATEGORIES, SUBCATEGORIES } from '../../shared/categories.js';
 import { DIFFICULTIES, DEFAULT_MIN_YEAR, DEFAULT_MAX_YEAR } from '../../shared/constants.js';
 // eslint-disable-next-line no-unused-vars
@@ -61,7 +61,7 @@ async function getRandomBonuses ({
     aggregation[0].$match['set.standard'] = true;
   }
 
-  return await bonuses.aggregate(aggregation).toArray();
+  return await qbreader.bonuses.aggregate(aggregation).toArray();
 }
 
 export default getRandomBonuses;

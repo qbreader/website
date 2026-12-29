@@ -4,8 +4,8 @@
 // --force deletes buzzes and division choices anyway (test data, mostly), but payments are never
 // deleted: a paid packet has to be dealt with by hand.
 // The special user (e.g. soundtracks-admin-prod) is left alone; it may be shared across packets.
-import { audio, buzzes, divisionChoices, packets, payments, sampleAudio, tossups } from '../../database/geoword/collections.js';
-import { geoword, mongoClient } from '../../database/databases.js';
+import { geoword } from '../../database/collections.js';
+import { geoword as geowordDb, mongoClient } from '../../database/databases.js';
 
 import yargs from 'yargs/yargs';
 import { hideBin } from 'yargs/helpers';
@@ -44,28 +44,28 @@ This writes to whatever MONGODB_URI points at.`)
 const PACKET_NAME = argv.name;
 const filter = { 'packet.name': PACKET_NAME };
 
-console.log(`Target database: "${geoword.databaseName}", packet "${PACKET_NAME}"`);
+console.log(`Target database: "${geowordDb.databaseName}", packet "${PACKET_NAME}"`);
 
-const packet = await packets.findOne({ name: PACKET_NAME });
+const packet = await geoword.packets.findOne({ name: PACKET_NAME });
 if (!packet) {
   throw new Error(`Packet "${PACKET_NAME}" does not exist.`);
 }
 
-const paymentCount = await payments.countDocuments(filter);
+const paymentCount = await geoword.payments.countDocuments(filter);
 if (paymentCount > 0) {
   throw new Error(`Refusing to delete "${PACKET_NAME}": it has ${paymentCount} payments, which this script never deletes.`);
 }
 
 const playerData = {
-  buzzes: await buzzes.countDocuments(filter),
-  'division choices': await divisionChoices.countDocuments(filter)
+  buzzes: await geoword.buzzes.countDocuments(filter),
+  'division choices': await geoword.divisionChoices.countDocuments(filter)
 };
 const used = Object.entries(playerData).filter(([, count]) => count > 0).map(([label, count]) => `${count} ${label}`);
 if (used.length > 0 && !argv.force) {
   throw new Error(`Refusing to delete "${PACKET_NAME}": it has ${used.join(', ')}. Pass --force to delete those too.`);
 }
 
-const packetTossups = await tossups.find(filter, { projection: { audio_id: 1 } }).toArray();
+const packetTossups = await geoword.tossups.find(filter, { projection: { audio_id: 1 } }).toArray();
 
 console.log(`Will delete ${packetTossups.length} tossups (and their audio), the sample clip${used.length > 0 ? `, ${used.join(', ')}` : ''}, and the packet.`);
 
@@ -75,14 +75,14 @@ if (argv.dryRun) {
   process.exit(0);
 }
 
-await audio.deleteMany({ _id: { $in: packetTossups.map(tossup => tossup.audio_id) } });
-await sampleAudio.deleteOne({ _id: packet.sample_audio_id });
-await tossups.deleteMany(filter);
+await geoword.audio.deleteMany({ _id: { $in: packetTossups.map(tossup => tossup.audio_id) } });
+await geoword.sampleAudio.deleteOne({ _id: packet.sample_audio_id });
+await geoword.tossups.deleteMany(filter);
 if (argv.force) {
-  await buzzes.deleteMany(filter);
-  await divisionChoices.deleteMany(filter);
+  await geoword.buzzes.deleteMany(filter);
+  await geoword.divisionChoices.deleteMany(filter);
 }
-await packets.deleteOne({ _id: packet._id });
+await geoword.packets.deleteOne({ _id: packet._id });
 
 console.log(`Deleted "${PACKET_NAME}".`);
 

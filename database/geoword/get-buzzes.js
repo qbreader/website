@@ -1,4 +1,4 @@
-import { buzzes } from './collections.js';
+import { geoword } from '../collections.js';
 
 /**
  *
@@ -26,7 +26,7 @@ async function getBuzzes (packetName, division, userId, protests = false) {
     projection.protestJustification = 1;
   }
 
-  return await buzzes.aggregate([
+  return await geoword.buzzes.aggregate([
     { $match: { 'packet.name': packetName, division, user_id: userId } },
     { $sort: { questionNumber: 1 } },
     {

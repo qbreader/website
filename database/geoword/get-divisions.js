@@ -1,4 +1,4 @@
-import { packets } from './collections.js';
+import { geoword } from '../collections.js';
 
 /**
  *
@@ -6,7 +6,7 @@ import { packets } from './collections.js';
  * @returns {Promise<Array<String>>} divisions
  */
 async function getDivisions (packetName) {
-  const packet = await packets.findOne({ name: packetName });
+  const packet = await geoword.packets.findOne({ name: packetName });
   return packet?.divisions;
 }
 

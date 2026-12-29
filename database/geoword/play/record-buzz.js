@@ -1,4 +1,4 @@
-import { buzzes, packets, tossups } from '../collections.js';
+import { geoword } from '../../collections.js';
 import scoreBuzz from '../../../shared/geoword-scoring.js';
 import hasPacketPrivileges from '../has-packet-privileges.js';
 
@@ -16,8 +16,8 @@ import hasPacketPrivileges from '../has-packet-privileges.js';
 async function recordBuzz ({ celerity, division, givenAnswer, isCorrect, packetName, prompts, questionNumber, userId }) {
   const [privileged, packet, tossup] = await Promise.all([
     hasPacketPrivileges(packetName, userId),
-    packets.findOne({ name: packetName }),
-    tossups.findOne({ 'packet.name': packetName, division, questionNumber })
+    geoword.packets.findOne({ name: packetName }),
+    geoword.tossups.findOne({ 'packet.name': packetName, division, questionNumber })
   ]);
 
   if (!packet || !tossup) { return null; }
@@ -43,7 +43,7 @@ async function recordBuzz ({ celerity, division, givenAnswer, isCorrect, packetN
     insertDocument.prompts = prompts;
   }
 
-  return await buzzes.insertOne(insertDocument);
+  return await geoword.buzzes.insertOne(insertDocument);
 }
 
 export default recordBuzz;

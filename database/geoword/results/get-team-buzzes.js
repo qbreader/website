@@ -1,4 +1,4 @@
-import { buzzes } from '../collections.js';
+import { geoword } from '../../collections.js';
 
 /**
  * @param {Object} options
@@ -9,7 +9,7 @@ import { buzzes } from '../collections.js';
  * @returns {Promise<Array<{ questionNumber: number, answer: string, buzzes: Array<{ questionNumber: number, user_id: ObjectId, givenAnswer: string, points: number, celerity: number }> }>>}
  */
 async function getTeamBuzzes ({ packetName, division, team, includeInactive = false }) {
-  return await buzzes.aggregate([
+  return await geoword.buzzes.aggregate([
     {
       $match: {
         'packet.name': packetName,

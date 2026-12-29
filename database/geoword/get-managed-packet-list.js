@@ -1,8 +1,8 @@
-import { packets } from './collections.js';
+import { geoword } from '../collections.js';
 import getManagedSetList from './get-managed-set-list.js';
 
 async function getManagedPacketList (userId) {
-  return await packets.aggregate([
+  return await geoword.packets.aggregate([
     { $match: { 'set.name': { $in: await getManagedSetList(userId) } } },
     { $lookup: { from: 'sets', localField: 'set._id', foreignField: '_id', as: 'setInfo' } },
     { $sort: { 'setInfo.order': 1, name: 1 } },

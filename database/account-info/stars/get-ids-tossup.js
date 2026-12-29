@@ -1,4 +1,4 @@
-import { tossupStars } from '../collections.js';
+import { accountInfo } from '../../collections.js';
 
 /**
  * Get the ids of a user's starred tossups.
@@ -12,6 +12,6 @@ export default async function getTossupIds (userId) {
     { $sort: { insertTime: -1 } }
   ];
 
-  const tossupIds = await tossupStars.aggregate(aggregation).toArray();
+  const tossupIds = await accountInfo.tossupStars.aggregate(aggregation).toArray();
   return tossupIds.map(tossup => tossup.tossup_id);
 }

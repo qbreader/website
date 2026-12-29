@@ -1,4 +1,4 @@
-import { bonuses, tossups } from '../../database/qbreader/collections.js';
+import { qbreader } from '../../database/collections.js';
 
 const CATEGORY_TO_ALTERNATE_SUBCATEGORY = {
   Literature: [
@@ -46,7 +46,7 @@ const SUBSUBCATEGORY_LIST = Object.values(SUBCATEGORY_TO_SUBSUBCATEGORY).flat();
 export default async function alternateSubcategoryValidation () {
   let total = 0;
 
-  for (const [collectionName, collection] of [['Tossup', tossups], ['Bonus', bonuses]]) {
+  for (const [collectionName, collection] of [['Tossup', qbreader.tossups], ['Bonus', qbreader.bonuses]]) {
     for (const q of await collection.find({ category: { $in: Object.keys(CATEGORY_TO_ALTERNATE_SUBCATEGORY) }, alternate_subcategory: null }).toArray()) {
       console.log(`${collectionName} ${q._id} has ${q.category} category and no alternate subcategory.`);
       total++;

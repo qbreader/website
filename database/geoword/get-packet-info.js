@@ -1,4 +1,4 @@
-import { packets, sets } from './collections.js';
+import { geoword } from '../collections.js';
 import getQuestionCount from './get-question-count.js';
 import { DEFAULT_SCORING_SCHEME } from '../../shared/geoword-scoring.js';
 
@@ -16,12 +16,12 @@ import { DEFAULT_SCORING_SCHEME } from '../../shared/geoword-scoring.js';
  * } | null>} null if the packet doesn't exist
  */
 async function getPacketInfo (packetName) {
-  const packet = await packets.findOne({ name: packetName });
+  const packet = await geoword.packets.findOne({ name: packetName });
   if (!packet) { return null; }
 
   const [questionCount, set] = await Promise.all([
     getQuestionCount(packetName),
-    sets.findOne({ _id: packet.set._id }, { projection: { name: 1, teams: 1 } })
+    geoword.sets.findOne({ _id: packet.set._id }, { projection: { name: 1, teams: 1 } })
   ]);
 
   return {

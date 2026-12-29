@@ -1,20 +1,20 @@
 import { closeConnection } from '../database/databases.js';
-import { bonuses, packets, tossups } from '../database/qbreader/collections.js';
+import { qbreader } from '../database/collections.js';
 
 import yargs from 'yargs/yargs';
 
 export default async function setPacketNumber (packetId, packetNumber) {
-  const packet = await packets.findOneAndUpdate(
+  const packet = await qbreader.packets.findOneAndUpdate(
     { _id: packetId },
     { $set: { number: packetNumber } }
   );
 
-  const tossupResult = await tossups.updateMany(
+  const tossupResult = await qbreader.tossups.updateMany(
     { 'packet._id': packet._id },
     { $set: { 'packet.name': packet.name, 'packet.number': packetNumber } }
   );
 
-  const bonusResult = await bonuses.updateMany(
+  const bonusResult = await qbreader.bonuses.updateMany(
     { 'packet._id': packet._id },
     { $set: { 'packet.name': packet.name, 'packet.number': packetNumber } }
   );

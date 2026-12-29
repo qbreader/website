@@ -1,4 +1,4 @@
-import { buzzes, packets, teams } from '../collections.js';
+import { geoword } from '../../collections.js';
 import getQuestionCount from '../get-question-count.js';
 import getBuzzesOfFinishedMembers from '../../../server/geoword/get-buzzes-of-finished-members.js';
 import { getPointsPerGame, getWinPercentage, playRoundRobin } from '../../../server/geoword/play-round-robin.js';
@@ -32,13 +32,13 @@ function groupBuzzesByUser (buzzList) {
  * @returns {Promise<Object<string, Object[]>>} division name -> standings, best first
  */
 export default async function getTeamLeaderboard ({ packetName, viewerId, includeInactive = false }) {
-  const packet = await packets.findOne({ name: packetName });
+  const packet = await geoword.packets.findOne({ name: packetName });
   const divisions = packet?.divisions;
   if (!divisions || divisions.length === 0) {
     return {};
   }
 
-  const teamList = await teams.find({ 'set._id': packet.set._id }).toArray();
+  const teamList = await geoword.teams.find({ 'set._id': packet.set._id }).toArray();
   const members = teamList.flatMap(team => team.members);
 
   const standings = await Promise.all(divisions.map(async division => {
@@ -46,7 +46,7 @@ export default async function getTeamLeaderboard ({ packetName, viewerId, includ
 
     // One query per division rather than one per team
     const [buzzList, questionCount] = await Promise.all([
-      buzzes.find({
+      geoword.buzzes.find({
         'packet.name': packetName,
         division,
         user_id: { $in: members },

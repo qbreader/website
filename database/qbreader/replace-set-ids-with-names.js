@@ -1,4 +1,4 @@
-import { sets } from './collections.js';
+import { qbreader } from '../collections.js';
 
 /**
  * Replaces the `_id` of each set stat with the name of that set.
@@ -7,7 +7,7 @@ import { sets } from './collections.js';
  */
 export default async function replaceSetIdsWithNames (setStats) {
   const setIds = setStats.map(stat => stat._id);
-  const namedSets = await sets.find({ _id: { $in: setIds } }, { projection: { name: 1 } }).toArray();
+  const namedSets = await qbreader.sets.find({ _id: { $in: setIds } }, { projection: { name: 1 } }).toArray();
   const namesById = new Map(namedSets.map(set => [String(set._id), set.name]));
 
   return setStats.map(stat => ({ ...stat, _id: namesById.get(String(stat._id)) || null }));

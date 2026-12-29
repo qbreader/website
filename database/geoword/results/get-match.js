@@ -1,4 +1,4 @@
-import { buzzes } from '../collections.js';
+import { geoword } from '../../collections.js';
 import getUsername from '../../account-info/get-username.js';
 import getQuestionCount from '../get-question-count.js';
 import getPacket from './get-packet.js';
@@ -85,7 +85,7 @@ function getTeamPlayerStats ({ team, side, teamBuzzes, questionResults, username
  */
 async function getMatch ({ packetName, division, includeInactive = false, teams }) {
   const [divisionBuzzes, questionCount, tossups] = await Promise.all([
-    buzzes.find({
+    geoword.buzzes.find({
       'packet.name': packetName,
       division,
       user_id: { $in: teams.flatMap(team => team.members) },

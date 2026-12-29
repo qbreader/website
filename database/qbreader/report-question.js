@@ -1,4 +1,4 @@
-import { bonuses, tossups } from './collections.js';
+import { qbreader } from '../collections.js';
 
 /**
  * Report question with given id to the database.
@@ -9,12 +9,12 @@ import { bonuses, tossups } from './collections.js';
  * @returns {Promise<boolean>} true if successful, false otherwise.
  */
 async function reportQuestion (_id, reason, description, verbose = false) {
-  await tossups.updateOne(
+  await qbreader.tossups.updateOne(
     { _id },
     { $push: { reports: { reason, description } } }
   );
 
-  await bonuses.updateOne(
+  await qbreader.bonuses.updateOne(
     { _id },
     { $push: { reports: { reason, description } } }
   );

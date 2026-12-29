@@ -1,7 +1,7 @@
-import { perTossupData } from '../collections.js';
+import { accountInfo } from '../../collections.js';
 
 export default async function getAllTossupStats (userId) {
-  const stats = await perTossupData.aggregate([
+  const stats = await accountInfo.perTossupData.aggregate([
     { $match: { 'data.user_id': userId } },
     { $unwind: '$data' },
     { $match: { 'data.user_id': userId } },

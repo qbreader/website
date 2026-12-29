@@ -1,4 +1,4 @@
-import { tossups } from './collections.js';
+import { qbreader } from '../collections.js';
 // eslint-disable-next-line no-unused-vars
 import * as types from '../../types.js';
 
@@ -10,7 +10,7 @@ import { ObjectId } from 'mongodb';
  * @returns {Promise<types.Tossup>}
  */
 async function getTossup ({ _id }) {
-  return await tossups.findOne({ _id });
+  return await qbreader.tossups.findOne({ _id });
 }
 
 export default getTossup;

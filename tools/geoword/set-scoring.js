@@ -2,7 +2,7 @@
 //
 // Buzzes store their points, so this recomputes every existing buzz's points under the
 // new scheme.
-import { geoword, mongoClient } from '../../database/databases.js';
+import { geoword as geowordDb, mongoClient } from '../../database/databases.js';
 import setPacketScoring from '../../database/geoword/admin/set-packet-scoring.js';
 import { SCORING_SCHEMES } from '../../shared/geoword-scoring.js';
 
@@ -32,7 +32,7 @@ This writes to whatever MONGODB_URI points at.`)
   .alias('help', 'h')
   .argv;
 
-console.log(`Target database: "${geoword.databaseName}", packet "${argv.name}"`);
+console.log(`Target database: "${geowordDb.databaseName}", packet "${argv.name}"`);
 
 const result = await setPacketScoring({ packetName: argv.name, scoring: argv.scoring });
 if (!result) {

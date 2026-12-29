@@ -1,8 +1,8 @@
-import { buzzes } from './collections.js';
+import { geoword } from '../collections.js';
 import getUsername from '../account-info/get-username.js';
 
 async function getPlayerList (packetName, division) {
-  const result = await buzzes.aggregate([
+  const result = await geoword.buzzes.aggregate([
     { $match: { 'packet.name': packetName, division } },
     { $group: { _id: '$user_id' } }
   ]).toArray();

@@ -1,4 +1,4 @@
-import { tossups } from '../collections.js';
+import { geoword } from '../../collections.js';
 
 /**
  *
@@ -7,7 +7,7 @@ import { tossups } from '../collections.js';
  * @returns
  */
 async function getAnswer (packetName, division, questionNumber) {
-  const result = await tossups.findOne({ 'packet.name': packetName, division, questionNumber });
+  const result = await geoword.tossups.findOne({ 'packet.name': packetName, division, questionNumber });
 
   if (!result) {
     return '';

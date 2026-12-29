@@ -1,4 +1,4 @@
-import { teams } from '../collections.js';
+import { geoword } from '../../collections.js';
 
 /**
  * @param {Object} options
@@ -12,7 +12,7 @@ async function removeTeamMember ({ setId, ownerId, memberId }) {
     return false;
   }
 
-  const { modifiedCount } = await teams.updateOne({ 'set._id': setId, owner: ownerId, members: memberId }, { $pull: { members: memberId } });
+  const { modifiedCount } = await geoword.teams.updateOne({ 'set._id': setId, owner: ownerId, members: memberId }, { $pull: { members: memberId } });
   return modifiedCount > 0;
 }
 

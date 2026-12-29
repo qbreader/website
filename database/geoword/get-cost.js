@@ -1,4 +1,4 @@
-import { packets, sets } from './collections.js';
+import { geoword } from '../collections.js';
 
 /**
  * @param {{ costInCents?: number } | null} packet
@@ -18,9 +18,9 @@ function getPacketCost (packet, set) {
  * @returns {Integer} the cost to play the packet, in cents (USD)
  */
 async function getCost (packetName) {
-  const packet = await packets.findOne({ name: packetName });
+  const packet = await geoword.packets.findOne({ name: packetName });
   const set = packet?.costInCents
-    ? await sets.findOne({ _id: packet.set._id }, { projection: { payment: 1 } })
+    ? await geoword.sets.findOne({ _id: packet.set._id }, { projection: { payment: 1 } })
     : null;
   return getPacketCost(packet, set);
 }

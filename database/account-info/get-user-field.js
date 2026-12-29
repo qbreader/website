@@ -1,4 +1,4 @@
-import { users } from './collections.js';
+import { accountInfo } from '../collections.js';
 
 /**
  *
@@ -7,7 +7,7 @@ import { users } from './collections.js';
  * @returns {Promise<any | null>}
  */
 async function getUserField (userId, field) {
-  const user = await users.findOne({ _id: userId });
+  const user = await accountInfo.users.findOne({ _id: userId });
   return user ? user[field] : null;
 }
 

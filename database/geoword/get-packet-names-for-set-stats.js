@@ -1,4 +1,4 @@
-import { packets } from './collections.js';
+import { geoword } from '../collections.js';
 
 /**
  * @param {ObjectId} setId
@@ -6,7 +6,7 @@ import { packets } from './collections.js';
  * Test packets and packets with `excludeFromSetStats` are left out.
  */
 async function getPacketNamesForSetStats (setId) {
-  const packetList = await packets.find(
+  const packetList = await geoword.packets.find(
     { 'set._id': setId, test: { $ne: true }, excludeFromSetStats: { $ne: true } },
     { sort: { order: 1 }, projection: { name: 1, _id: 0 } }
   ).toArray();

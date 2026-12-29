@@ -1,4 +1,4 @@
-import { buzzes, packets } from '../collections.js';
+import { geoword } from '../../collections.js';
 import scoreBuzz from '../../../shared/geoword-scoring.js';
 
 /**
@@ -15,14 +15,14 @@ import scoreBuzz from '../../../shared/geoword-scoring.js';
  * @returns {Promise<import('mongodb').UpdateResult | null>} `null` if the buzz doesn't exist; `matchedCount` is 0 if the buzz already has this verdict.
  */
 async function overrideBuzz ({ buzzId, packetName, isCorrect, reason, adminId }) {
-  const buzz = await buzzes.findOne({ _id: buzzId, 'packet.name': packetName });
+  const buzz = await geoword.buzzes.findOne({ _id: buzzId, 'packet.name': packetName });
   if (!buzz) { return null; }
 
-  const packet = await packets.findOne({ _id: buzz.packet._id });
+  const packet = await geoword.packets.findOne({ _id: buzz.packet._id });
   const points = scoreBuzz(packet.scoring, { celerity: buzz.celerity, isCorrect });
 
   // $literal so that a reason beginning with "$" isn't read as a field path
-  return await buzzes.updateOne(
+  return await geoword.buzzes.updateOne(
     { _id: buzzId, isCorrect: { $ne: isCorrect } },
     [{
       $set: {

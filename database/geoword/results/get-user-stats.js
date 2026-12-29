@@ -1,4 +1,4 @@
-import { buzzes } from '../collections.js';
+import { geoword } from '../../collections.js';
 import getDivisionChoice from '../get-division-choice.js';
 import getBuzzes from '../get-buzzes.js';
 import { getRankAssumingCorrect } from '../../../shared/geoword-rank.js';
@@ -12,7 +12,7 @@ async function getUserStats (packetName, userId) {
   const division = await getDivisionChoice(packetName, userId);
   const buzzArray = await getBuzzes(packetName, division, userId, true);
 
-  const questionStats = await buzzes.aggregate([
+  const questionStats = await geoword.buzzes.aggregate([
     { $match: { 'packet.name': packetName, division, active: true } },
     { $addFields: { isCorrect: { $gt: ['$points', 0] } } },
     { $addFields: { correctCelerity: { $cond: ['$isCorrect', '$celerity', undefined] } } },
@@ -28,7 +28,7 @@ async function getUserStats (packetName, userId) {
     }
   ]).toArray();
 
-  const divisionBuzzes = await buzzes.find(
+  const divisionBuzzes = await geoword.buzzes.find(
     { 'packet.name': packetName, division, active: true },
     { projection: { _id: 0, questionNumber: 1, celerity: 1, points: 1 } }
   ).toArray();

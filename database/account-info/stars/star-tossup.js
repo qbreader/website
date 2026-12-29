@@ -1,4 +1,4 @@
-import { tossupStars } from '../collections.js';
+import { accountInfo } from '../../collections.js';
 
 /**
  *
@@ -8,7 +8,7 @@ import { tossupStars } from '../collections.js';
  */
 async function starTossup (userId, tossupId) {
   // get whether a document was inserted
-  const result = await tossupStars.updateOne(
+  const result = await accountInfo.tossupStars.updateOne(
     { user_id: userId, tossup_id: tossupId },
     { $set: { user_id: userId, tossup_id: tossupId } },
     { upsert: true }

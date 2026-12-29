@@ -1,4 +1,4 @@
-import { teams } from '../collections.js';
+import { geoword } from '../../collections.js';
 import generateTeamCode from './generate-team-code.js';
 
 const MAX_CODE_GENERATION_ATTEMPTS = 5;
@@ -14,7 +14,7 @@ async function createTeam ({ set, teamName, userId }) {
   for (let attempt = 1; ; attempt++) {
     const team = { set: { _id: set._id, name: set.name }, teamName, code: generateTeamCode(), owner: userId, members: [userId] };
     try {
-      const { insertedId } = await teams.insertOne(team);
+      const { insertedId } = await geoword.teams.insertOne(team);
       return { _id: insertedId, ...team };
     } catch (error) {
       if (error.code !== 11000 || !error.keyPattern?.code || attempt === MAX_CODE_GENERATION_ATTEMPTS) { throw error; }

@@ -1,5 +1,4 @@
-import { perBonusData, perTossupData } from '../../account-info/collections.js';
-import { bonuses, tossups, packets, sets } from '../collections.js';
+import { accountInfo, qbreader } from '../../collections.js';
 import { unformatString } from '../../../shared/string-utils.js';
 
 import { ObjectId } from 'mongodb';
@@ -18,21 +17,21 @@ import { ObjectId } from 'mongodb';
  * @returns {Promise<{ bonusesNotInUpload: number, packetAlreadyExists: boolean, tossupsNotInUpload: number }>} the number of existing questions that the upload did not overwrite, and whether the packet existed before
  */
 export default async function upsertPacket ({ data, packetName, packetNumber, preserveCategory = false, setName, shiftPacketNumbers = false, zeroIndexQuestions = false }) {
-  const tossupBulk = tossups.initializeUnorderedBulkOp();
-  const bonusBulk = bonuses.initializeUnorderedBulkOp();
-  const perTossupDataBulk = perTossupData.initializeUnorderedBulkOp();
-  const perBonusDataBulk = perBonusData.initializeUnorderedBulkOp();
+  const tossupBulk = qbreader.tossups.initializeUnorderedBulkOp();
+  const bonusBulk = qbreader.bonuses.initializeUnorderedBulkOp();
+  const perTossupDataBulk = accountInfo.perTossupData.initializeUnorderedBulkOp();
+  const perBonusDataBulk = accountInfo.perBonusData.initializeUnorderedBulkOp();
 
   let packetAlreadyExists = false;
 
-  const set = await sets.findOne({ name: setName });
-  const packet = await packets.findOne({ 'set._id': set._id, number: packetNumber });
+  const set = await qbreader.sets.findOne({ name: setName });
+  const packet = await qbreader.packets.findOne({ 'set._id': set._id, number: packetNumber });
 
   if (shiftPacketNumbers) {
-    await packets.dropIndex('set.name_1_number_1');
-    await tossups.updateMany({ 'set._id': set._id, 'packet.number': { $gte: packetNumber } }, { $inc: { 'packet.number': 1 } });
-    await bonuses.updateMany({ 'set._id': set._id, 'packet.number': { $gte: packetNumber } }, { $inc: { 'packet.number': 1 } });
-    await packets.updateMany({ 'set._id': set._id, number: { $gte: packetNumber } }, { $inc: { number: 1 } });
+    await qbreader.packets.dropIndex('set.name_1_number_1');
+    await qbreader.tossups.updateMany({ 'set._id': set._id, 'packet.number': { $gte: packetNumber } }, { $inc: { 'packet.number': 1 } });
+    await qbreader.bonuses.updateMany({ 'set._id': set._id, 'packet.number': { $gte: packetNumber } }, { $inc: { 'packet.number': 1 } });
+    await qbreader.packets.updateMany({ 'set._id': set._id, number: { $gte: packetNumber } }, { $inc: { number: 1 } });
   } else if (packet) {
     packetAlreadyExists = true;
   }
@@ -40,14 +39,14 @@ export default async function upsertPacket ({ data, packetName, packetNumber, pr
   const packetId = packetAlreadyExists ? packet._id : new ObjectId();
 
   if (packetAlreadyExists) {
-    await packets.updateOne({ _id: packetId }, { $set: { name: packetName } });
-    await tossups.updateMany({ 'packet._id': packetId }, { $set: { 'packet.name': packetName } });
-    await bonuses.updateMany({ 'packet._id': packetId }, { $set: { 'packet.name': packetName } });
+    await qbreader.packets.updateOne({ _id: packetId }, { $set: { name: packetName } });
+    await qbreader.tossups.updateMany({ 'packet._id': packetId }, { $set: { 'packet.name': packetName } });
+    await qbreader.bonuses.updateMany({ 'packet._id': packetId }, { $set: { 'packet.name': packetName } });
   } else {
-    await packets.insertOne({ _id: packetId, name: packetName, number: packetNumber, set: { _id: set._id, name: setName } });
+    await qbreader.packets.insertOne({ _id: packetId, name: packetName, number: packetNumber, set: { _id: set._id, name: setName } });
   }
 
-  const tossupCount = await tossups.countDocuments({ 'packet._id': packetId });
+  const tossupCount = await qbreader.tossups.countDocuments({ 'packet._id': packetId });
 
   for (const [index, tossup] of data.tossups.entries()) {
     const number = zeroIndexQuestions ? index : index + 1;
@@ -96,8 +95,8 @@ export default async function upsertPacket ({ data, packetName, packetNumber, pr
           statsUpdateDoc.$unset = { alternate_subcategory: tossup.alternate_subcategory };
         }
       }
-      const { _id } = await tossups.findOneAndUpdate({ 'packet._id': packetId, number }, updateDoc);
-      await perTossupData.updateOne({ _id }, statsUpdateDoc);
+      const { _id } = await qbreader.tossups.findOneAndUpdate({ 'packet._id': packetId, number }, updateDoc);
+      await accountInfo.perTossupData.updateOne({ _id }, statsUpdateDoc);
     } else {
       const tossupId = new ObjectId();
       tossupBulk.insert({
@@ -129,7 +128,7 @@ export default async function upsertPacket ({ data, packetName, packetNumber, pr
     }
   }
 
-  const bonusCount = await bonuses.countDocuments({ 'packet._id': packetId });
+  const bonusCount = await qbreader.bonuses.countDocuments({ 'packet._id': packetId });
 
   for (const [index, bonus] of data.bonuses.entries()) {
     const number = zeroIndexQuestions ? index : index + 1;
@@ -196,8 +195,8 @@ export default async function upsertPacket ({ data, packetName, packetNumber, pr
           statsUpdateDoc.$unset = { alternate_subcategory: bonus.alternate_subcategory };
         }
       }
-      const { _id } = await bonuses.findOneAndUpdate({ 'packet._id': packetId, number }, updateDoc);
-      await perBonusData.updateOne({ _id }, statsUpdateDoc);
+      const { _id } = await qbreader.bonuses.findOneAndUpdate({ 'packet._id': packetId, number }, updateDoc);
+      await accountInfo.perBonusData.updateOne({ _id }, statsUpdateDoc);
     } else {
       const bonusId = new ObjectId();
       bonusBulk.insert({
@@ -246,7 +245,7 @@ export default async function upsertPacket ({ data, packetName, packetNumber, pr
   }
 
   if (shiftPacketNumbers) {
-    await packets.createIndex({ 'set.name': 1, number: 1 }, { unique: true });
+    await qbreader.packets.createIndex({ 'set.name': 1, number: 1 }, { unique: true });
   }
 
   return {

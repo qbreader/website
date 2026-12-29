@@ -1,4 +1,4 @@
-import { perTossupData, perBonusData } from './collections.js';
+import { accountInfo } from '../collections.js';
 import mergeTwoSortedArrays from '../../server/merge-two-sorted-arrays.js';
 
 const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
@@ -80,11 +80,11 @@ async function helper (type = 'tossup') {
 
   switch (type) {
     case 'tossup': {
-      const results = await perTossupData.aggregate(aggregation).toArray();
+      const results = await accountInfo.perTossupData.aggregate(aggregation).toArray();
       return results.map((result) => ({ ...result, tossupCount: result.total, bonusCount: 0 })).sort(byUsername);
     }
     case 'bonus': {
-      const results = await perBonusData.aggregate(aggregation).toArray();
+      const results = await accountInfo.perBonusData.aggregate(aggregation).toArray();
       return results.map((result) => ({ ...result, tossupCount: 0, bonusCount: result.total })).sort(byUsername);
     }
   }

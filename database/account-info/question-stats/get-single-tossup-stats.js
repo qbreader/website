@@ -1,4 +1,4 @@
-import { perTossupData } from '../collections.js';
+import { accountInfo } from '../../collections.js';
 
 /**
  * Get the stats for a single tossup.
@@ -6,7 +6,7 @@ import { perTossupData } from '../collections.js';
  * @returns {Promise<Document>} the tossup stats
  */
 async function getSingleTossupStats ({ _id }) {
-  const document = await perTossupData.findOne({ _id });
+  const document = await accountInfo.perTossupData.findOne({ _id });
   if (!document) { return null; }
   const data = document.data;
   // data should always be an array

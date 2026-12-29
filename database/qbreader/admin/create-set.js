@@ -1,4 +1,4 @@
-import { sets } from '../collections.js';
+import { qbreader } from '../../collections.js';
 import parseSetYear from '../../../shared/parse-set-year.js';
 
 /**
@@ -8,5 +8,5 @@ import parseSetYear from '../../../shared/parse-set-year.js';
  * @param {boolean} params.standard
  */
 export default async function createSet ({ difficulty, setName, standard }) {
-  await sets.insertOne({ name: setName, year: parseSetYear(setName), difficulty, standard });
+  await qbreader.sets.insertOne({ name: setName, year: parseSetYear(setName), difficulty, standard });
 }

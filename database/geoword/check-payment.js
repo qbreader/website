@@ -1,4 +1,4 @@
-import { packets, payments } from './collections.js';
+import { geoword } from '../collections.js';
 import getSetPayment from './get-set-payment.js';
 import hasPacketPrivileges from './has-packet-privileges.js';
 
@@ -8,7 +8,7 @@ import hasPacketPrivileges from './has-packet-privileges.js';
  * @returns {Promise<Boolean>} true if the user has paid for the packet, if the packet is free, or if the user has privileges on the packet (an admin or special user).
  */
 async function checkPayment (packetName, userId) {
-  const packet = await packets.findOne({ name: packetName });
+  const packet = await geoword.packets.findOne({ name: packetName });
 
   if (!packet) {
     return false;
@@ -22,10 +22,10 @@ async function checkPayment (packetName, userId) {
 
   const setPayment = await getSetPayment(packetName);
   if (setPayment) {
-    return !!await payments.findOne({ 'set._id': setPayment.set._id, user_id: userId, packet: { $exists: false } });
+    return !!await geoword.payments.findOne({ 'set._id': setPayment.set._id, user_id: userId, packet: { $exists: false } });
   }
 
-  const result = await payments.findOne({ 'packet.name': packetName, user_id: userId });
+  const result = await geoword.payments.findOne({ 'packet.name': packetName, user_id: userId });
   return !!result;
 }
 

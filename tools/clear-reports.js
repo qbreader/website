@@ -1,22 +1,22 @@
 import { closeConnection } from '../database/databases.js';
-import { bonuses, tossups } from '../database/qbreader/collections.js';
+import { qbreader } from '../database/collections.js';
 
 import yargs from 'yargs/yargs';
 
 export default async function clearReports (performUpdates = false) {
   if (performUpdates) {
-    console.log(await tossups.updateMany(
+    console.log(await qbreader.tossups.updateMany(
       { reports: { $exists: true } },
       { $unset: { reports: '' } }
     ));
 
-    console.log(await bonuses.updateMany(
+    console.log(await qbreader.bonuses.updateMany(
       { reports: { $exists: true } },
       { $unset: { reports: '' } }
     ));
   } else {
-    const tossupCount = await tossups.countDocuments({ reports: { $exists: true } });
-    const bonusCount = await bonuses.countDocuments({ reports: { $exists: true } });
+    const tossupCount = await qbreader.tossups.countDocuments({ reports: { $exists: true } });
+    const bonusCount = await qbreader.bonuses.countDocuments({ reports: { $exists: true } });
     console.log(`[DRY RUN]: Would clear reports from ${tossupCount} tossups and ${bonusCount} bonuses`);
   }
 }

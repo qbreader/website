@@ -1,4 +1,4 @@
-import { teams } from '../collections.js';
+import { geoword } from '../../collections.js';
 
 /**
  * @param {ObjectId} setId
@@ -6,7 +6,7 @@ import { teams } from '../collections.js';
  * @returns {Promise<Object | null>}
  */
 async function getTeam (setId, userId) {
-  return await teams.findOne({ 'set._id': setId, members: userId });
+  return await geoword.teams.findOne({ 'set._id': setId, members: userId });
 }
 
 export default getTeam;

@@ -1,4 +1,4 @@
-import { buzzes } from '../collections.js';
+import { geoword } from '../../collections.js';
 import overrideBuzz from './override-buzz.js';
 
 /**
@@ -12,7 +12,7 @@ import overrideBuzz from './override-buzz.js';
  * @returns {Promise<import('mongodb').UpdateResult | null>} `null` if the buzz doesn't exist or has no pending protest.
  */
 async function resolveProtest ({ buzzId, packetName, decision, reason, adminId }) {
-  const buzz = await buzzes.findOne({ _id: buzzId, 'packet.name': packetName, pendingProtest: true });
+  const buzz = await geoword.buzzes.findOne({ _id: buzzId, 'packet.name': packetName, pendingProtest: true });
   if (!buzz) { return null; }
 
   if (decision === 'accept') {
@@ -20,7 +20,7 @@ async function resolveProtest ({ buzzId, packetName, decision, reason, adminId }
     await overrideBuzz({ buzzId, packetName, isCorrect: true, reason, adminId });
   }
 
-  return await buzzes.updateOne(
+  return await geoword.buzzes.updateOne(
     { _id: buzzId },
     { $set: { pendingProtest: false, decision, reason } }
   );

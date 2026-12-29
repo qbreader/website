@@ -1,7 +1,7 @@
-import { perBonusData } from '../collections.js';
+import { accountInfo } from '../../collections.js';
 
 export default async function getAllBonusStats (userId) {
-  const stats = await perBonusData.aggregate([
+  const stats = await accountInfo.perBonusData.aggregate([
     { $match: { 'data.user_id': userId } },
     { $unwind: '$data' },
     { $match: { 'data.user_id': userId } },

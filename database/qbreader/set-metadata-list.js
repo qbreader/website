@@ -1,4 +1,4 @@
-import { sets } from './collections.js';
+import { qbreader } from '../collections.js';
 
 /**
  * Retrieves metadata for quiz bowl sets with optional question counts.
@@ -42,7 +42,7 @@ export default async function getSetMetadata ({ limit, includeCounts } = {}) {
     aggregation.push({ $limit: limit });
   }
 
-  return await sets.aggregate(aggregation).toArray();
+  return await qbreader.sets.aggregate(aggregation).toArray();
 }
 
 function updateAggregation (aggregation, field) {

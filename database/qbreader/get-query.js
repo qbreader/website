@@ -1,4 +1,4 @@
-import { bonuses, tossups } from './collections.js';
+import { qbreader } from '../collections.js';
 import { OKCYAN, ENDC, OKGREEN } from '../../server/bcolors.js';
 import { escapeRegExp, unformatString } from '../../shared/string-utils.js';
 import { DEFAULT_QUERY_RETURN_LENGTH, MAX_QUERY_RETURN_LENGTH } from '../../shared/constants.js';
@@ -188,8 +188,8 @@ async function getTossupQuery (options) {
 
   try {
     const [questionArray, count] = await Promise.all([
-      tossups.aggregate(aggregation, { maxTimeMS: QUERY_TIMEOUT_MS }).skip((tossupPagination - 1) * maxReturnLength).limit(maxReturnLength).toArray(),
-      tossups.countDocuments(query, { maxTimeMS: QUERY_TIMEOUT_MS })
+      qbreader.tossups.aggregate(aggregation, { maxTimeMS: QUERY_TIMEOUT_MS }).skip((tossupPagination - 1) * maxReturnLength).limit(maxReturnLength).toArray(),
+      qbreader.tossups.countDocuments(query, { maxTimeMS: QUERY_TIMEOUT_MS })
     ]);
     return { count, questionArray };
   } catch (error) {
@@ -234,8 +234,8 @@ async function getBonusQuery (options) {
 
   try {
     const [questionArray, count] = await Promise.all([
-      bonuses.aggregate(aggregation, { maxTimeMS: QUERY_TIMEOUT_MS }).skip((bonusPagination - 1) * maxReturnLength).limit(maxReturnLength).toArray(),
-      bonuses.countDocuments(query, { maxTimeMS: QUERY_TIMEOUT_MS })
+      qbreader.bonuses.aggregate(aggregation, { maxTimeMS: QUERY_TIMEOUT_MS }).skip((bonusPagination - 1) * maxReturnLength).limit(maxReturnLength).toArray(),
+      qbreader.bonuses.countDocuments(query, { maxTimeMS: QUERY_TIMEOUT_MS })
     ]);
     return { count, questionArray };
   } catch (error) {

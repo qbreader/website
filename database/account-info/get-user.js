@@ -1,4 +1,4 @@
-import { users } from './collections.js';
+import { accountInfo } from '../collections.js';
 
 /**
  * Get the user with the given username.
@@ -6,7 +6,7 @@ import { users } from './collections.js';
  * @param {Boolean} [showPassword=false] Whether to show the password field.
  */
 async function getUser (username, showPassword = false) {
-  return await users.findOne(
+  return await accountInfo.users.findOne(
     { username },
     { projection: { password: showPassword ? 1 : 0 } }
   );

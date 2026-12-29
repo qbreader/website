@@ -65,6 +65,7 @@ routes/                Express routers; folder structure mirrors URL structure
 
 database/              All MongoDB access, one function per file
   databases.js         MongoClient connection (top-level await on import)
+  collections.js       Every collection, namespaced by database
   qbreader/            Question data (three databases: qbreader,
   account-info/         account-info, geoword — each folder has a
   geoword/              collections.js exporting its collections)
@@ -142,7 +143,7 @@ Runtime testing (running the server, loading pages, driving a browser) is option
 - **Routes**: validate every argument the route reads (not just the most relevant one, e.g. `packetName` as well as the value being set) with one `validate(req.query, { ... })` call using `rules` from `routes/validators/schema.js`, e.g. `rules.int({ defaultValue, lowerBound, upperBound })`, `rules.boolean()` or `rules.enum.questionType`. It returns a new object and leaves `req.query` alone. Don't call the per-field validators (`validateInt`, …) directly or hand-parse a query param, and add a separate parameter instead of overloading a value (`allTime=true`, not `year=all`). Validators coerce, clamp, and default rather than reject where sensible. Return proper status codes: 400 for invalid input, 404 for not found, JSON bodies for data.
 - **Middleware**: give middleware its own `router.use(requireUser);` line ahead of the handlers, rather than passing it as an extra argument (`router.use(requireUser, handler)` or `router.post('/', requireUser, handler)`).
 - **Responses**: `return` whenever you send a response in Express code (`return res.sendStatus(404);`, `return res.json(data);`), so that nothing runs after the response is sent and a later `res.send` cannot throw "headers already sent".
-- **Database**: one exported function per file; always JSDoc the parameters and return type (an exception to the Comments rule below); get collections from the folder's `collections.js`.
+- **Database**: one exported function per file; always JSDoc the parameters and return type (an exception to the Comments rule below); get collections from `database/collections.js`, as `accountInfo.users`, `geoword.tossups` or `qbreader.tossups`.
 
 ### Readability
 

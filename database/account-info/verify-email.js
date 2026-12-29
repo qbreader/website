@@ -1,4 +1,4 @@
-import { users } from './collections.js';
+import { accountInfo } from '../collections.js';
 
 /**
  *
@@ -7,7 +7,7 @@ import { users } from './collections.js';
  * @returns {Promise<Result>}
  */
 async function verifyEmail (userId, email) {
-  return await users.updateOne(
+  return await accountInfo.users.updateOne(
     { _id: userId, email },
     { $set: { verifiedEmail: true } }
   );

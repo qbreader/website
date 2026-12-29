@@ -1,4 +1,4 @@
-import { perBonusData } from '../collections.js';
+import { accountInfo } from '../../collections.js';
 import generateMatchDocument from './generate-match-document.js';
 
 /**
@@ -15,7 +15,7 @@ import generateMatchDocument from './generate-match-document.js';
  */
 export default async function getSummaryBonusStats (userId, groupByField, query) {
   const matchDocument = await generateMatchDocument({ userId, ...query });
-  return await perBonusData.aggregate([
+  return await accountInfo.perBonusData.aggregate([
     { $match: matchDocument },
     { $match: { [groupByField]: { $exists: true } } },
     { $unwind: '$data' },

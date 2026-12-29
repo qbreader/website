@@ -1,4 +1,4 @@
-import { sets, tossups, bonuses, packets } from '../collections.js';
+import { qbreader } from '../../collections.js';
 
 /**
  * Renames a quizbowl set.
@@ -12,9 +12,9 @@ export default async function renameSet (oldName, newName) {
   const year = parseInt(newName.slice(0, 4));
   if (isNaN(year)) { return false; }
 
-  if (await sets.findOne({ name: newName })) { return false; }
+  if (await qbreader.sets.findOne({ name: newName })) { return false; }
 
-  const set = await sets.findOneAndUpdate(
+  const set = await qbreader.sets.findOneAndUpdate(
     { name: oldName },
     { $set: { name: newName, year } }
   );
@@ -22,15 +22,15 @@ export default async function renameSet (oldName, newName) {
   if (!set) { return false; }
 
   await Promise.all([
-    tossups.updateMany(
+    qbreader.tossups.updateMany(
       { 'set._id': set._id },
       { $set: { 'set.name': newName, 'set.year': year, updatedAt: new Date() } }
     ),
-    bonuses.updateMany(
+    qbreader.bonuses.updateMany(
       { 'set._id': set._id },
       { $set: { 'set.name': newName, 'set.year': year, updatedAt: new Date() } }
     ),
-    packets.updateMany(
+    qbreader.packets.updateMany(
       { 'set._id': set._id },
       { $set: { 'set.name': newName } }
     )]);
