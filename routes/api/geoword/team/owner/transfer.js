@@ -1,5 +1,5 @@
 import getUserId from '../../../../../database/account-info/get-user-id.js';
-import transferTeamOwnership from '../../../../../database/geoword/transfer-team-ownership.js';
+import transferTeamOwnership from '../../../../../database/geoword/team/transfer-team-ownership.js';
 import validate, { rules } from '../../../../validators/schema.js';
 
 import { Router } from 'express';

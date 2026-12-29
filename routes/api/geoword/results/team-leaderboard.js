@@ -1,4 +1,4 @@
-import getTeamLeaderboard from '../../../../database/geoword/paid/results/get-team-leaderboard.js';
+import getTeamLeaderboard from '../../../../database/geoword/results/get-team-leaderboard.js';
 
 import { Router } from 'express';
 

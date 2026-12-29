@@ -1,4 +1,4 @@
-import getTeam from '../../../../database/geoword/get-team.js';
+import getTeam from '../../../../database/geoword/team/get-team.js';
 import formatTeam from './format-team.js';
 
 import { Router } from 'express';
