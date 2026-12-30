@@ -9,11 +9,9 @@ import { packets } from './collections.js';
 export default async function getPacketList (setName) {
   if (!setName) { return []; }
 
-  const aggregation = [
+  return await packets.aggregate([
     { $match: { 'set.name': setName } },
     { $sort: { number: 1 } },
     { $project: { _id: 0, name: 1, number: 1 } }
-  ];
-
-  return await packets.aggregate(aggregation).toArray();
+  ]).toArray();
 }
