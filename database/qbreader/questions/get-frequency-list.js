@@ -1,5 +1,5 @@
-import { bonuses, tossups } from './collections.js';
-import mergeTwoSortedArrays from '../../server/merge-two-sorted-arrays.js';
+import { bonuses, tossups } from '../collections.js';
+import mergeTwoSortedArrays from '../../../server/merge-two-sorted-arrays.js';
 
 /**
  * Get a frequency list of answers for a given category/subcategory/alternateSubcategory, and difficulty.

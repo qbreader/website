@@ -1,4 +1,4 @@
-import updateUser from '../../database/account-info/update-user.js';
+import updateUser from '../../database/account-info/users/update-user.js';
 import validate, { rules } from '../validators/schema.js';
 import requireUser from '../require-user.js';
 

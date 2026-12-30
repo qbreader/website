@@ -1,6 +1,6 @@
 import validate, { rules } from '../validators/schema.js';
 import validateCategoryBundle from '../validators/category-bundle.js';
-import getRandomTossups from '../../database/qbreader/get-random-tossups.js';
+import getRandomTossups from '../../database/qbreader/questions/get-random-tossups.js';
 
 import { Router } from 'express';
 const router = Router();

@@ -1,4 +1,4 @@
-import getUserId from '../../../../../database/account-info/get-user-id.js';
+import getUserId from '../../../../../database/account-info/users/get-user-id.js';
 import transferTeamOwnership from '../../../../../database/geoword/team/transfer-team-ownership.js';
 import validate, { rules } from '../../../../validators/schema.js';
 

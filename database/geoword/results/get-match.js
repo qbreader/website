@@ -1,5 +1,5 @@
 import { buzzes } from '../collections.js';
-import getUsername from '../../account-info/get-username.js';
+import getUsername from '../../account-info/users/get-username.js';
 import getQuestionCount from '../get-question-count.js';
 import getPacket from './get-packet.js';
 import getBuzzesOfFinishedMembers from '../../../server/geoword/get-buzzes-of-finished-members.js';

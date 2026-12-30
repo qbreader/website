@@ -1,7 +1,7 @@
 import validate, { rules } from '../validators/schema.js';
 import { replaceSSI } from '../ssi-middleware.js';
 import { escapeHTML, removeParentheses } from '../../shared/string-utils.js';
-import getBonus from '../../database/qbreader/get-bonus.js';
+import getBonus from '../../database/qbreader/questions/get-bonus.js';
 import queryRedirect from '../../server/query-redirect.js';
 
 import { Router } from 'express';

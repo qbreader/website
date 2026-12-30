@@ -1,4 +1,4 @@
-import { idToUsername, users } from './collections.js';
+import { idToUsername, users } from '../collections.js';
 
 /**
  *

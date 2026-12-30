@@ -1,4 +1,4 @@
-import { sets } from './collections.js';
+import { sets } from '../collections.js';
 
 /**
  * @returns {Promise<string[]>} an array of all the set names.

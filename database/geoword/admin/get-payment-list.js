@@ -1,5 +1,5 @@
 import { payments } from '../collections.js';
-import getUsername from '../../account-info/get-username.js';
+import getUsername from '../../account-info/users/get-username.js';
 import getSetPayment from '../get-set-payment.js';
 
 export default async function getPaymentList ({ packetName }) {

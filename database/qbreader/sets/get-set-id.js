@@ -1,4 +1,4 @@
-import { sets } from './collections.js';
+import { sets } from '../collections.js';
 
 // eslint-disable-next-line no-unused-vars
 import { ObjectId } from 'mongodb';

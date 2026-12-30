@@ -1,4 +1,4 @@
-import { sets } from './collections.js';
+import { sets } from '../collections.js';
 
 /**
  * Retrieves metadata for quiz bowl sets with optional question counts.

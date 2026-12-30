@@ -1,6 +1,6 @@
-import { bonuses, packets, tossups } from './collections.js';
+import { bonuses, packets, tossups } from '../collections.js';
 // eslint-disable-next-line no-unused-vars
-import * as types from '../../types.js';
+import * as types from '../../../types.js';
 
 /**
  * Modaqifies a tossup without modifying the original tossup.

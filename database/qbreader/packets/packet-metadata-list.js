@@ -1,4 +1,4 @@
-import { packets } from './collections.js';
+import { packets } from '../collections.js';
 
 export default async function getPacketMetadata (setId) {
   const aggregation = [

@@ -1,5 +1,5 @@
 import validate, { rules } from '../validators/schema.js';
-import getFrequencyList from '../../database/qbreader/get-frequency-list.js';
+import getFrequencyList from '../../database/qbreader/questions/get-frequency-list.js';
 
 import { Router } from 'express';
 const router = Router();

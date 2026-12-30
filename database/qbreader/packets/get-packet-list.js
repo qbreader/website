@@ -1,4 +1,4 @@
-import { packets } from './collections.js';
+import { packets } from '../collections.js';
 
 /**
  * Retrieves the list of packets for a given set name, sorted by packet number.

@@ -1,4 +1,4 @@
-import { bonuses, tossups } from './collections.js';
+import { bonuses, tossups } from '../collections.js';
 
 /**
  * Report question with given id to the database.

@@ -1,4 +1,4 @@
-import { users } from './collections.js';
+import { users } from '../collections.js';
 
 /**
  * Get the user with the given username.

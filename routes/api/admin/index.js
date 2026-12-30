@@ -8,7 +8,7 @@ import questionManagementRouter from './question-management/index.js';
 import siteConfigRouter from './site-config.js';
 import updateSubcategoryRouter from './update-subcategory.js';
 import userManagementRouter from './user-management/index.js';
-import isAdminById from '../../../database/account-info/is-admin-by-id.js';
+import isAdminById from '../../../database/account-info/users/is-admin-by-id.js';
 import requireUser from '../../require-user.js';
 
 import { Router } from 'express';

@@ -1,7 +1,7 @@
 import validate, { rules } from '../validators/schema.js';
 import validateCategoryBundle from '../validators/category-bundle.js';
 import { MAX_QUERY_RETURN_LENGTH, MAX_YEAR, MIN_YEAR } from '../../shared/constants.js';
-import getQuery from '../../database/qbreader/get-query.js';
+import getQuery from '../../database/qbreader/questions/get-query.js';
 
 import { Router } from 'express';
 const router = Router();

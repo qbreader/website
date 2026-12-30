@@ -63,7 +63,7 @@ routes/                Express routers; folder structure mirrors URL structure
   validators/          Query-param validation helpers (int, enum, string, …)
   ssi-middleware.js    Injects ssi/ fragments into served HTML
 
-database/              All MongoDB access, one function per file
+database/              All MongoDB access, one function per file, grouped by what it works on
   databases.js         MongoClient connection (top-level await on import)
   qbreader/            Question data (three databases: qbreader,
   account-info/         account-info, geoword — each folder has a

@@ -1,6 +1,6 @@
-import { tossups } from './collections.js';
+import { tossups } from '../collections.js';
 // eslint-disable-next-line no-unused-vars
-import * as types from '../../types.js';
+import * as types from '../../../types.js';
 
 // eslint-disable-next-line no-unused-vars
 import { ObjectId } from 'mongodb';

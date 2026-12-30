@@ -1,6 +1,6 @@
 import validate, { rules } from '../validators/schema.js';
-import getPacketList from '../../database/qbreader/get-packet-list.js';
-import getPacketMetadata from '../../database/qbreader/packet-metadata-list.js';
+import getPacketList from '../../database/qbreader/packets/get-packet-list.js';
+import getPacketMetadata from '../../database/qbreader/packets/packet-metadata-list.js';
 
 import { Router } from 'express';
 

@@ -1,4 +1,4 @@
-import getUsername from '../../account-info/get-username.js';
+import getUsername from '../../account-info/users/get-username.js';
 import getQuestionCount from '../get-question-count.js';
 import getTeamBuzzes from './get-team-buzzes.js';
 import hasFinished from '../../../server/geoword/has-finished.js';
