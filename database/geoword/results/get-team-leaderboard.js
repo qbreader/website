@@ -1,5 +1,5 @@
 import { buzzes, packets, teams } from '../collections.js';
-import getQuestionCount from '../get-question-count.js';
+import getQuestionCount from '../packets/get-question-count.js';
 import getBuzzesOfFinishedMembers from '../../../server/geoword/get-buzzes-of-finished-members.js';
 import { getPointsPerGame, getWinPercentage, playRoundRobin } from '../../../server/geoword/play-round-robin.js';
 import { compareStandings, scoreTeam } from '../../../server/geoword/team-standings.js';

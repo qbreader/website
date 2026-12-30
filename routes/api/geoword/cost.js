@@ -1,5 +1,5 @@
-import getCost from '../../../database/geoword/get-cost.js';
-import isManualPaymentOnly from '../../../database/geoword/is-manual-payment-only.js';
+import getCost from '../../../database/geoword/payments/get-cost.js';
+import isManualPaymentOnly from '../../../database/geoword/payments/is-manual-payment-only.js';
 import validate, { rules } from '../../validators/schema.js';
 
 import { Router } from 'express';

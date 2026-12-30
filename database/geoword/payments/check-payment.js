@@ -1,6 +1,6 @@
-import { packets, payments } from './collections.js';
+import { packets, payments } from '../collections.js';
 import getSetPayment from './get-set-payment.js';
-import hasPacketPrivileges from './has-packet-privileges.js';
+import hasPacketPrivileges from '../privileges/has-packet-privileges.js';
 
 /**
  * @param {String} packetName

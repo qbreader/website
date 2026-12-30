@@ -1,5 +1,5 @@
-import { sets } from './collections.js';
-import isAdminById from '../account-info/users/is-admin-by-id.js';
+import { sets } from '../collections.js';
+import isAdminById from '../../account-info/users/is-admin-by-id.js';
 
 /**
  * @param {ObjectId} userId

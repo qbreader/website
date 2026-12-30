@@ -1,4 +1,4 @@
-import getDivisions from '../../../../database/geoword/get-divisions.js';
+import getDivisions from '../../../../database/geoword/packets/get-divisions.js';
 import getPacket from '../../../../database/geoword/results/get-packet.js';
 
 import { Router } from 'express';

@@ -1,4 +1,4 @@
-import { buzzes } from './collections.js';
+import { buzzes } from '../collections.js';
 
 /**
  *

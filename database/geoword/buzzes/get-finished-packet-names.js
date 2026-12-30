@@ -1,5 +1,5 @@
-import { buzzes } from './collections.js';
-import getQuestionCount from './get-question-count.js';
+import { buzzes } from '../collections.js';
+import getQuestionCount from '../packets/get-question-count.js';
 
 /**
  * @param {ObjectId} userId

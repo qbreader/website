@@ -1,5 +1,5 @@
-import getCost from '../get-cost.js';
-import getSet from '../get-set.js';
+import getCost from '../payments/get-cost.js';
+import getSet from '../sets/get-set.js';
 
 /**
  * @param {object} payment

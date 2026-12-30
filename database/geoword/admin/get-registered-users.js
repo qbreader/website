@@ -1,6 +1,6 @@
 import { users } from '../../account-info/collections.js';
 import { divisionChoices, teams } from '../collections.js';
-import getPacketSet from '../get-packet-set.js';
+import getPacketSet from '../packets/get-packet-set.js';
 
 import { ObjectId } from 'mongodb';
 

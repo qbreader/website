@@ -1,5 +1,5 @@
-import hasAnyPacketPrivileges from '../../../database/geoword/has-any-packet-privileges.js';
-import hasPacketPrivileges from '../../../database/geoword/has-packet-privileges.js';
+import hasAnyPacketPrivileges from '../../../database/geoword/privileges/has-any-packet-privileges.js';
+import hasPacketPrivileges from '../../../database/geoword/privileges/has-packet-privileges.js';
 import redirectIfLoggedOut from '../../redirect-if-logged-out.js';
 
 import { Router } from 'express';

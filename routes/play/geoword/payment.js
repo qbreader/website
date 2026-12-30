@@ -1,4 +1,4 @@
-import checkPayment from '../../../database/geoword/check-payment.js';
+import checkPayment from '../../../database/geoword/payments/check-payment.js';
 
 import { Router } from 'express';
 

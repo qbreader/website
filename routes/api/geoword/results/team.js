@@ -1,7 +1,7 @@
-import getBuzzCount from '../../../../database/geoword/get-buzz-count.js';
-import getDivisionChoice from '../../../../database/geoword/get-division-choice.js';
-import getPacketSet from '../../../../database/geoword/get-packet-set.js';
-import getQuestionCount from '../../../../database/geoword/get-question-count.js';
+import getBuzzCount from '../../../../database/geoword/buzzes/get-buzz-count.js';
+import getDivisionChoice from '../../../../database/geoword/play/get-division-choice.js';
+import getPacketSet from '../../../../database/geoword/packets/get-packet-set.js';
+import getQuestionCount from '../../../../database/geoword/packets/get-question-count.js';
 import getTeam from '../../../../database/geoword/team/get-team.js';
 import getTeamView from '../../../../database/geoword/results/get-team-view.js';
 

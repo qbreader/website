@@ -1,4 +1,4 @@
-import getManagedPacketList from '../../../../database/geoword/get-managed-packet-list.js';
+import getManagedPacketList from '../../../../database/geoword/packets/get-managed-packet-list.js';
 
 import { Router } from 'express';
 

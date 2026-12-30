@@ -1,5 +1,5 @@
-import getDivisions from '../../../../database/geoword/get-divisions.js';
-import getPacketSet from '../../../../database/geoword/get-packet-set.js';
+import getDivisions from '../../../../database/geoword/packets/get-divisions.js';
+import getPacketSet from '../../../../database/geoword/packets/get-packet-set.js';
 import getTeamByName from '../../../../database/geoword/team/get-team-by-name.js';
 import getTeamView from '../../../../database/geoword/results/get-team-view.js';
 import validate, { rules } from '../../../validators/schema.js';

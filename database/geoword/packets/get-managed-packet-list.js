@@ -1,5 +1,5 @@
-import { packets } from './collections.js';
-import getManagedSetList from './get-managed-set-list.js';
+import { packets } from '../collections.js';
+import getManagedSetList from '../sets/get-managed-set-list.js';
 
 async function getManagedPacketList (userId) {
   return await packets.aggregate([

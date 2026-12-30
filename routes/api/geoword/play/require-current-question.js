@@ -1,5 +1,5 @@
 import validate, { rules } from '../../../validators/schema.js';
-import getBuzzCount from '../../../../database/geoword/get-buzz-count.js';
+import getBuzzCount from '../../../../database/geoword/buzzes/get-buzz-count.js';
 
 export default async function requireCurrentQuestion (req, res, next) {
   const { packetName, questionNumber } = validate(req.query, { packetName: rules.string(), questionNumber: rules.int.questionNumber });

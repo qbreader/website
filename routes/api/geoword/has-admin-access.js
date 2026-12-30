@@ -1,4 +1,4 @@
-import hasAnyPacketPrivileges from '../../../database/geoword/has-any-packet-privileges.js';
+import hasAnyPacketPrivileges from '../../../database/geoword/privileges/has-any-packet-privileges.js';
 
 import { Router } from 'express';
 

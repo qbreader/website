@@ -1,4 +1,4 @@
-import getDivisions from '../../../database/geoword/get-divisions.js';
+import getDivisions from '../../../database/geoword/packets/get-divisions.js';
 import validate, { rules } from '../../validators/schema.js';
 
 import { Router } from 'express';

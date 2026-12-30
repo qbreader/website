@@ -1,4 +1,4 @@
-import getDivisionChoice from '../../../../database/geoword/get-division-choice.js';
+import getDivisionChoice from '../../../../database/geoword/play/get-division-choice.js';
 
 export default async function useDivisionChoice (req, res, next) {
   const division = await getDivisionChoice(req.query.packetName, res.locals.userId);

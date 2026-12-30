@@ -1,4 +1,4 @@
-import setPacketPublished from '../../../../database/geoword/set-packet-published.js';
+import setPacketPublished from '../../../../database/geoword/packets/set-packet-published.js';
 import validate, { rules } from '../../../validators/schema.js';
 
 import { Router } from 'express';

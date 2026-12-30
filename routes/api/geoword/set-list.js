@@ -1,4 +1,4 @@
-import getSetList from '../../../database/geoword/get-set-list.js';
+import getSetList from '../../../database/geoword/sets/get-set-list.js';
 
 import { Router } from 'express';
 

@@ -1,4 +1,4 @@
-import recordPayment from '../../database/geoword/record-payment.js';
+import recordPayment from '../../database/geoword/payments/record-payment.js';
 
 import { Router } from 'express';
 import { ObjectId } from 'mongodb';

@@ -1,5 +1,5 @@
 import getUsername from '../../account-info/users/get-username.js';
-import getQuestionCount from '../get-question-count.js';
+import getQuestionCount from '../packets/get-question-count.js';
 import getTeamBuzzes from './get-team-buzzes.js';
 import hasFinished from '../../../server/geoword/has-finished.js';
 import mergeBuzzes from '../../../server/geoword/merge-buzzes.js';

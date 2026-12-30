@@ -1,4 +1,4 @@
-import { packets, sets } from './collections.js';
+import { packets, sets } from '../collections.js';
 
 /**
  * @param {String} packetName
