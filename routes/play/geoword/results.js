@@ -1,7 +1,6 @@
 import paidMiddleware from './paid-middleware.js';
 import hasPacketPrivileges from '../../../database/geoword/privileges/has-packet-privileges.js';
-import getBuzzCount from '../../../database/geoword/buzzes/get-buzz-count.js';
-import getQuestionCount from '../../../database/geoword/packets/get-question-count.js';
+import hasFinishedPacket from '../../../database/geoword/buzzes/has-finished-packet.js';
 
 import { Router } from 'express';
 const router = Router();
@@ -13,13 +12,12 @@ router.use(/^\/[^.]*$/, async (req, res, next) => {
   const { packetName } = req.query;
   const { userId } = res.locals;
 
-  const [privileged, buzzCount, questionCount] = await Promise.all([
+  const [privileged, finished] = await Promise.all([
     hasPacketPrivileges(packetName, userId),
-    getBuzzCount(packetName, userId),
-    getQuestionCount(packetName)
+    hasFinishedPacket({ packetName, userId })
   ]);
 
-  if (!privileged && buzzCount < questionCount) {
+  if (!privileged && !finished) {
     return res.status(403).send('You must finish the game before viewing results.');
   }
 
