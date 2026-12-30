@@ -163,7 +163,8 @@ export const TossupRoomMixin = (QuestionRoomClass) => class extends QuestionRoom
         this.startServerTimer(
           ANSWER_TIME_LIMIT * 10,
           (time) => this.emitMessage({ type: CLIENT_MESSAGE_TYPE.TIMER_UPDATE, timeRemaining: time }),
-          () => this.giveTossupAnswer({ userId, username }, { givenAnswer: this.liveAnswer })
+          // an answer left as it was prefilled counts as no answer, or it would be prompted forever
+          () => this.giveTossupAnswer({ userId, username }, { givenAnswer: this.liveAnswer === givenAnswer ? '' : this.liveAnswer })
         );
     }
 

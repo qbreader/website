@@ -311,7 +311,7 @@ const MultiplayerClientMixin = (ClientClass) => class extends ClientClass {
     } else if (directive === 'prompt') {
       this.logEventConditionally(username, 'was prompted');
     }
-    super.giveBonusAnswer({ currentPartNumber, directive, directedPrompt, userId });
+    super.giveBonusAnswer({ currentPartNumber, directive, directedPrompt, givenAnswer, userId });
   }
 
   async giveTossupAnswer ({ player, tuhByUserId, tossup, perQuestionCelerity, directive, directedPrompt, givenAnswer, score, userId, username }) {

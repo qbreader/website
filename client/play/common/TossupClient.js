@@ -47,8 +47,8 @@ export const TossupClientMixin = (ClientClass) => class extends ClientClass {
     addTossupGameCard({ previousBuzz, starred, tossup });
   }
 
-  giveTossupAnswer ({ directive, directedPrompt, score, userId }) {
-    super.giveAnswer({ directive, directedPrompt, score, userId });
+  giveTossupAnswer ({ directive, directedPrompt, givenAnswer, score, userId }) {
+    super.giveAnswer({ directive, directedPrompt, givenAnswer, score, userId });
 
     if (directive !== 'prompt') {
       document.getElementById('next').disabled = false;
