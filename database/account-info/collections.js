@@ -7,5 +7,7 @@ export const perTossupData = accountInfo.collection('per-tossup-data');
 export const tossupStars = accountInfo.collection('tossup-stars');
 export const users = accountInfo.collection('users');
 
+export const starCollections = { bonus: bonusStars, tossup: tossupStars };
+
 export const usernameToId = new Map();
 export const idToUsername = new Map();
