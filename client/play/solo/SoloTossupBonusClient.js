@@ -1,6 +1,7 @@
 import { MODE_ENUM } from '../../../shared/constants.js';
 import { BONUS_ROOM_MESSAGE_TYPE } from '../../../shared/protocol/bonus-room.js';
 import formatCelerity from '../../scripts/utilities/format-celerity.js';
+import formatDeadTossups from '../../scripts/utilities/format-dead-tossups.js';
 import questionStats from '../../scripts/auth/question-stats.js';
 import TossupBonusClient from '../common/TossupBonusClient.js';
 import SoloClientMixin from './SoloClientMixin.js';
@@ -50,6 +51,9 @@ export default class SoloTossupBonusClient extends SoloClientMixin(TossupBonusCl
         pointValue
       });
     }
+    if (!isSkip && (this.room.mode !== MODE_ENUM.LOCAL)) {
+      questionStats.recordSoloTossup({ _id: tossup._id, dead: this.room.isDeadTossup });
+    }
   }
 
   giveTossupAnswer ({ directive, directedPrompt, score, userId }) {
@@ -81,6 +85,7 @@ export default class SoloTossupBonusClient extends SoloClientMixin(TossupBonusCl
     document.getElementById('buzz').textContent = 'Buzz';
     document.getElementById('next').disabled = false;
     document.getElementById('next').textContent = 'Next';
+    this.updateStatDisplay();
 
     // there is nothing to overrule if the player never buzzed on this tossup
     const previous = this.room.previousTossup;
@@ -126,7 +131,7 @@ export default class SoloTossupBonusClient extends SoloClientMixin(TossupBonusCl
     const averageCelerity = formatCelerity(celerity.correct.average);
     const plural = (tuh === 1) ? '' : 's';
     const statPrefix = superpowers > 0 ? `${superpowers}/${powers}/${tens}/${negs}` : `${powers}/${tens}/${negs}`;
-    document.getElementById('statline').textContent = `${statPrefix} with ${tuh} tossup${plural} seen (${points} pts, celerity: ${averageCelerity})`;
+    document.getElementById('statline').textContent = `${statPrefix} with ${tuh} tossup${plural} seen (${points} pts, celerity: ${averageCelerity}) · ${formatDeadTossups(this.room.deadTossupStats)}`;
 
     const stats = this.room.teams[player.teamId].bonusStats;
     const numBonuses = stats[0] + stats[10] + stats[20] + stats[30];
@@ -136,7 +141,7 @@ export default class SoloTossupBonusClient extends SoloClientMixin(TossupBonusCl
     document.getElementById('bonus-statline').textContent = `${ppb} PPB with ${numBonuses} bonus${includePlural} seen (${stats[30]}/${stats[20]}/${stats[10]}/${stats[0]}, ${bonusPoints} pts)`;
 
     // disable clear stats button if no stats
-    document.getElementById('clear-stats').disabled = (tuh === 0 && numBonuses === 0);
+    document.getElementById('clear-stats').disabled = (tuh === 0 && numBonuses === 0 && this.room.deadTossupStats.total === 0);
   }
 
   resetAnswerInput () {

@@ -10,10 +10,17 @@ function showTossupGraphStats ({ cumulative = false, difficulties = '', filterLo
     })
     .then(response => response.json())
     .then(data => {
-      let { stats } = data;
+      let { soloStats, stats } = data;
+      // before filtering, so that a day kept for one mode also counts the other
+      const deadByDay = getDeadByDay({ filterLowData, soloStats, stats });
       if (filterLowData) {
+        soloStats = soloStats.filter(stat => stat.count >= 5);
         stats = stats.filter(stat => stat.count >= 5);
       }
+
+      // dead tossups can fall on days without other data, so their points carry their own dates
+      const deadCounts = deadByDay.map(day => day.dead);
+      const deadPoints = (cumulative ? accumulate(deadCounts) : deadCounts).map((y, i) => ({ x: deadByDay[i]._id, y }));
 
       if (cumulative) {
         questionCountChart.data = {
@@ -23,7 +30,7 @@ function showTossupGraphStats ({ cumulative = false, difficulties = '', filterLo
             { data: accumulate(stats.map(stat => stat.superpowers)), label: 'Superpowers', borderColor: '#ff9f40', fill: false },
             { data: accumulate(stats.map(stat => stat.powers)), label: 'Powers', borderColor: '#8e5ea2', fill: false },
             { data: accumulate(stats.map(stat => stat.tens)), label: 'Tens', borderColor: '#3cba9f', fill: false },
-            { data: accumulate(stats.map(stat => stat.deads)), label: 'Dead', borderColor: '#e8c3b9', fill: false },
+            { data: deadPoints, label: 'Dead', borderColor: '#e8c3b9', fill: false },
             { data: accumulate(stats.map(stat => stat.negs)), label: 'Negs', borderColor: '#c45850', fill: false }
           ]
         };
@@ -35,7 +42,7 @@ function showTossupGraphStats ({ cumulative = false, difficulties = '', filterLo
             { data: stats.map(stat => stat.superpowers), label: 'Superpowers', borderColor: '#ff9f40', fill: false },
             { data: stats.map(stat => stat.powers), label: 'Powers', borderColor: '#8e5ea2', fill: false },
             { data: stats.map(stat => stat.tens), label: 'Tens', borderColor: '#3cba9f', fill: false },
-            { data: stats.map(stat => stat.deads), label: 'Dead', borderColor: '#e8c3b9', fill: false },
+            { data: deadPoints, label: 'Dead', borderColor: '#e8c3b9', fill: false },
             { data: stats.map(stat => stat.negs), label: 'Negs', borderColor: '#c45850', fill: false }
           ]
         };
@@ -52,7 +59,8 @@ function showTossupGraphStats ({ cumulative = false, difficulties = '', filterLo
         labels: stats.map(stat => stat._id),
         datasets: [
           { data: stats.map(stat => 100 * (stat.superpowers + stat.powers) / stat.count), label: 'Power Percentage', borderColor: '#3e95cd', fill: false },
-          { data: stats.map(stat => 100 * (stat.deads + stat.negs) / stat.count), label: 'Neg or Dead Percentage', borderColor: '#8e5ea2', fill: false }
+          { data: stats.map(stat => 100 * (stat.deads + stat.negs) / stat.count), label: 'Neg or Dead Percentage', borderColor: '#8e5ea2', fill: false },
+          { data: soloStats.map(stat => ({ x: stat._id, y: 100 * stat.dead / stat.count })), label: 'Singleplayer Dead Percentage', borderColor: '#e8c3b9', fill: false }
         ]
       };
 
@@ -69,6 +77,21 @@ function showTossupGraphStats ({ cumulative = false, difficulties = '', filterLo
       resultPerTossup.update();
       celerity.update();
     });
+}
+
+/**
+ * Adds multiplayer dead answers to singleplayer dead tossups, day by day.
+ * @returns {{ _id: string, dead: number }[]} sorted by day
+ */
+function getDeadByDay ({ filterLowData, soloStats, stats }) {
+  const days = new Map(stats.map(({ _id, count, multiplayerDeads }) => [_id, { _id, count, dead: multiplayerDeads }]));
+  for (const { _id, count, dead } of soloStats) {
+    const day = days.get(_id) ?? { _id, count: 0, dead: 0 };
+    days.set(_id, { _id, count: Math.max(day.count, count), dead: day.dead + dead });
+  }
+  return [...days.values()]
+    .filter(day => !filterLowData || day.count >= 5)
+    .sort((a, b) => a._id.localeCompare(b._id));
 }
 
 function accumulate (array) {

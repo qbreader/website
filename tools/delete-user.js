@@ -1,4 +1,4 @@
-import { perBonusData, perTossupData, bonusStars, tossupStars, users } from '../database/account-info/collections.js';
+import { perBonusData, perTossupData, soloTossupData, bonusStars, tossupStars, users } from '../database/account-info/collections.js';
 
 import yargs from 'yargs/yargs';
 
@@ -18,6 +18,7 @@ async function deleteUser (_id) {
     { 'data.user_id': _id },
     { $pull: { data: { user_id: _id } } }
   ));
+  console.log(await soloTossupData.deleteMany({ user_id: _id }));
   console.log(await tossupStars.deleteMany({ user_id: _id }));
   console.log(await bonusStars.deleteMany({ user_id: _id }));
 }
