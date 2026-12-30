@@ -1,5 +1,5 @@
-import getPacketSet from '../get-packet-set.js';
-import getSet from '../get-set.js';
+import getPacketSet from '../packets/get-packet-set.js';
+import getSet from '../sets/get-set.js';
 
 /**
  * @param {Object} options give one of `packetName` or `setName`

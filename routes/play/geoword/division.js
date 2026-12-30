@@ -1,5 +1,5 @@
 import paidMiddleware from './paid-middleware.js';
-import getDivisionChoice from '../../../database/geoword/get-division-choice.js';
+import getDivisionChoice from '../../../database/geoword/play/get-division-choice.js';
 
 import { Router } from 'express';
 const router = Router();

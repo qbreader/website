@@ -1,4 +1,4 @@
-import { packets, tossups } from './collections.js';
+import { packets, tossups } from '../collections.js';
 
 async function getQuestionCount (packetName, division) {
   if (division === undefined) {

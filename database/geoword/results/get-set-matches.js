@@ -1,4 +1,4 @@
-import getDivisionChoice from '../get-division-choice.js';
+import getDivisionChoice from '../play/get-division-choice.js';
 import getMatch from './get-match.js';
 
 /**

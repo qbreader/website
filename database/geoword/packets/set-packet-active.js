@@ -1,4 +1,4 @@
-import { packets } from './collections.js';
+import { packets } from '../collections.js';
 
 /**
  * Sets whether new buzzes on the packet count toward standings (see `recordBuzz`).

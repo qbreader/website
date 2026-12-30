@@ -1,6 +1,6 @@
-import hasPacketPrivileges from '../../../database/geoword/has-packet-privileges.js';
-import checkPayment from '../../../database/geoword/check-payment.js';
-import getPacketStatus from '../../../database/geoword/get-packet-status.js';
+import hasPacketPrivileges from '../../../database/geoword/privileges/has-packet-privileges.js';
+import checkPayment from '../../../database/geoword/payments/check-payment.js';
+import getPacketStatus from '../../../database/geoword/packets/get-packet-status.js';
 
 export default async function paidMiddleware (req, res, next) {
   const { userId } = res.locals;

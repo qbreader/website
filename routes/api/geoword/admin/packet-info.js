@@ -1,4 +1,4 @@
-import getPacketInfo from '../../../../database/geoword/get-packet-info.js';
+import getPacketInfo from '../../../../database/geoword/packets/get-packet-info.js';
 import validate, { rules } from '../../../validators/schema.js';
 
 import { Router } from 'express';

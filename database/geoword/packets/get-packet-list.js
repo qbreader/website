@@ -1,4 +1,4 @@
-import { packets } from './collections.js';
+import { packets } from '../collections.js';
 
 /**
  * Packets are ordered by their set's `order`, then by name (numbers compared numerically, so "Packet 2" precedes "Packet 10").

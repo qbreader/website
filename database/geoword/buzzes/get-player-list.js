@@ -1,5 +1,5 @@
-import { buzzes } from './collections.js';
-import getUsername from '../account-info/users/get-username.js';
+import { buzzes } from '../collections.js';
+import getUsername from '../../account-info/users/get-username.js';
 
 async function getPlayerList (packetName, division) {
   const result = await buzzes.aggregate([

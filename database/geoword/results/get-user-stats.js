@@ -1,6 +1,6 @@
 import { buzzes } from '../collections.js';
-import getDivisionChoice from '../get-division-choice.js';
-import getBuzzes from '../get-buzzes.js';
+import getDivisionChoice from '../play/get-division-choice.js';
+import getBuzzes from '../buzzes/get-buzzes.js';
 import { getRankAssumingCorrect } from '../../../shared/geoword-rank.js';
 import getUsername from '../../account-info/users/get-username.js';
 

@@ -1,4 +1,4 @@
-import setPacketActive from '../../../../database/geoword/set-packet-active.js';
+import setPacketActive from '../../../../database/geoword/packets/set-packet-active.js';
 import validate, { rules } from '../../../validators/schema.js';
 
 import { Router } from 'express';

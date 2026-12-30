@@ -1,6 +1,6 @@
 import { buzzes } from '../collections.js';
 import getUsername from '../../account-info/users/get-username.js';
-import getDivisions from '../get-divisions.js';
+import getDivisions from '../packets/get-divisions.js';
 
 function getAggregation ({ division, includeInactive, packetNames }) {
   return [

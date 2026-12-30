@@ -1,4 +1,4 @@
-import { packets } from './collections.js';
+import { packets } from '../collections.js';
 
 /**
  * @returns {Promise<Array<{ name: string }>>}

@@ -1,4 +1,4 @@
-import getBuzzes from '../../../../database/geoword/get-buzzes.js';
+import getBuzzes from '../../../../database/geoword/buzzes/get-buzzes.js';
 import getUserId from '../../../../database/account-info/users/get-user-id.js';
 
 import { Router } from 'express';

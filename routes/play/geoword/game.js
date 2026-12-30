@@ -1,7 +1,7 @@
 import paidMiddleware from './paid-middleware.js';
-import getBuzzCount from '../../../database/geoword/get-buzz-count.js';
-import getDivisionChoice from '../../../database/geoword/get-division-choice.js';
-import getQuestionCount from '../../../database/geoword/get-question-count.js';
+import getBuzzCount from '../../../database/geoword/buzzes/get-buzz-count.js';
+import getDivisionChoice from '../../../database/geoword/play/get-division-choice.js';
+import getQuestionCount from '../../../database/geoword/packets/get-question-count.js';
 
 import { Router } from 'express';
 const router = Router();

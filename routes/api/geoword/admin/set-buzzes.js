@@ -1,6 +1,6 @@
 import getSetBuzzes from '../../../../database/geoword/admin/get-set-buzzes.js';
-import getSet from '../../../../database/geoword/get-set.js';
-import hasSetPrivileges from '../../../../database/geoword/has-set-privileges.js';
+import getSet from '../../../../database/geoword/sets/get-set.js';
+import hasSetPrivileges from '../../../../database/geoword/privileges/has-set-privileges.js';
 import validate, { rules } from '../../../validators/schema.js';
 
 import { Router } from 'express';

@@ -1,6 +1,6 @@
 import { payments } from '../collections.js';
 import getUsername from '../../account-info/users/get-username.js';
-import getSetPayment from '../get-set-payment.js';
+import getSetPayment from '../payments/get-set-payment.js';
 
 export default async function getPaymentList ({ packetName }) {
   const setPayment = await getSetPayment(packetName);

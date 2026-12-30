@@ -1,6 +1,6 @@
 import { buzzes, packets } from '../collections.js';
 import areTeamsEnabled from '../team/are-teams-enabled.js';
-import getDivisionChoice from '../get-division-choice.js';
+import getDivisionChoice from './get-division-choice.js';
 
 async function getProgress (packetName, userId) {
   const result = await buzzes.aggregate([

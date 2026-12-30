@@ -1,8 +1,8 @@
-import getCost from '../../../../database/geoword/get-cost.js';
-import getSetPayment from '../../../../database/geoword/get-set-payment.js';
-import recordPayment from '../../../../database/geoword/record-payment.js';
+import getCost from '../../../../database/geoword/payments/get-cost.js';
+import getSetPayment from '../../../../database/geoword/payments/get-set-payment.js';
+import recordPayment from '../../../../database/geoword/payments/record-payment.js';
 import getUserId from '../../../../database/account-info/users/get-user-id.js';
-import getPacketStatus from '../../../../database/geoword/get-packet-status.js';
+import getPacketStatus from '../../../../database/geoword/packets/get-packet-status.js';
 
 import { Router } from 'express';
 

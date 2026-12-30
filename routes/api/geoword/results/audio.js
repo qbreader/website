@@ -1,5 +1,5 @@
 import validate, { rules } from '../../../validators/schema.js';
-import getAudio from '../../../../database/geoword/get-audio.js';
+import getAudio from '../../../../database/geoword/play/get-audio.js';
 
 import { Router } from 'express';
 

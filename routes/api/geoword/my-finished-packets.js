@@ -1,4 +1,4 @@
-import getFinishedPacketNames from '../../../database/geoword/get-finished-packet-names.js';
+import getFinishedPacketNames from '../../../database/geoword/buzzes/get-finished-packet-names.js';
 
 import { Router } from 'express';
 

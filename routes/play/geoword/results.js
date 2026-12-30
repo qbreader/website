@@ -1,7 +1,7 @@
 import paidMiddleware from './paid-middleware.js';
-import hasPacketPrivileges from '../../../database/geoword/has-packet-privileges.js';
-import getBuzzCount from '../../../database/geoword/get-buzz-count.js';
-import getQuestionCount from '../../../database/geoword/get-question-count.js';
+import hasPacketPrivileges from '../../../database/geoword/privileges/has-packet-privileges.js';
+import getBuzzCount from '../../../database/geoword/buzzes/get-buzz-count.js';
+import getQuestionCount from '../../../database/geoword/packets/get-question-count.js';
 
 import { Router } from 'express';
 const router = Router();

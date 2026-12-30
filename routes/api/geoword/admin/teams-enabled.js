@@ -1,4 +1,4 @@
-import getPacketSet from '../../../../database/geoword/get-packet-set.js';
+import getPacketSet from '../../../../database/geoword/packets/get-packet-set.js';
 import setTeamsEnabled from '../../../../database/geoword/admin/set-teams-enabled.js';
 import validate, { rules } from '../../../validators/schema.js';
 

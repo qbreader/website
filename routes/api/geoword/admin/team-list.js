@@ -1,6 +1,6 @@
-import getDivisions from '../../../../database/geoword/get-divisions.js';
-import getPacketSet from '../../../../database/geoword/get-packet-set.js';
-import getSet from '../../../../database/geoword/get-set.js';
+import getDivisions from '../../../../database/geoword/packets/get-divisions.js';
+import getPacketSet from '../../../../database/geoword/packets/get-packet-set.js';
+import getSet from '../../../../database/geoword/sets/get-set.js';
 import getTeamList from '../../../../database/geoword/team/get-team-list.js';
 
 import { Router } from 'express';
