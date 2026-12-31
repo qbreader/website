@@ -44,7 +44,10 @@ form.addEventListener('submit', (event) => {
     } else {
       document.getElementById('submission').textContent = 'Login';
       document.getElementById('password').value = '';
-      window.alert('Invalid username or password.');
+      const message = response.status === 429
+        ? 'Too many failed logins. Please try again in 15 minutes.'
+        : 'Invalid username or password.';
+      window.alert(message);
     }
   });
 }, false);

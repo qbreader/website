@@ -5,8 +5,16 @@ import { checkPassword, generateToken } from '../../server/authentication.js';
 import validate, { rules } from '../validators/schema.js';
 
 import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
 
 const router = Router();
+router.use(rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 10, // Limit each IP to 10 failed logins per window
+  skipSuccessfulRequests: true,
+  standardHeaders: true,
+  legacyHeaders: false
+}));
 
 router.post('/', async (req, res) => {
   const { password, username } = validate(req.body, {
