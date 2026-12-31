@@ -12,7 +12,6 @@ import { MULTIPLAYER_CLIENT_MESSAGE_TYPE } from '../../shared/protocol/multiplay
 // below is used for type annotation
 // eslint-disable-next-line no-unused-vars
 import http from 'http';
-import url from 'url';
 import * as uuid from 'uuid';
 
 export const tossupBonusRooms = new Map();
@@ -76,12 +75,12 @@ export default function handleWssConnection (ws, req) {
   }, WEBSOCKET_PING_INTERVAL_MS);
   ws.on('close', () => clearInterval(pingIntervalId));
 
-  const parsedUrl = new url.URL(req.url, process.env.BASE_URL ?? 'http://localhost');
-  const isPrivate = parsedUrl.searchParams.get('private') === 'true';
-  const isControlled = parsedUrl.searchParams.get('controlled') === 'true';
-  const roomName = parsedUrl.searchParams.get('roomName');
+  const searchParams = new URLSearchParams(req.url.split('?')[1]);
+  const isPrivate = searchParams.get('private') === 'true';
+  const isControlled = searchParams.get('controlled') === 'true';
+  const roomName = searchParams.get('roomName');
   const userSecret = getCookie(req, 'userSecret');
-  let username = parsedUrl.searchParams.get('username') ?? getRandomName();
+  let username = searchParams.get('username') ?? getRandomName();
 
   // other players see userId, so it is derived from a secret that only this player's browser has
   const userId = uuid.validate(userSecret) ? uuid.v5(userSecret, uuid.v5.URL) : uuid.v4();
