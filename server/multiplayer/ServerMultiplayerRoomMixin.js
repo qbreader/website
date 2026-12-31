@@ -1,7 +1,7 @@
 import ServerPlayer from './ServerPlayer.js';
 import { HEADER, ENDC, OKCYAN, OKBLUE } from '../bcolors.js';
 import isAppropriateString from '../moderation/is-appropriate-string.js';
-import { BONUS_PROGRESS_ENUM, CHAT_MAX_LENGTH, MODE_ENUM, QUESTION_TYPE_ENUM, TOSSUP_PROGRESS_ENUM } from '../../shared/constants.js';
+import { ANSWER_MAX_LENGTH, BONUS_PROGRESS_ENUM, CHAT_MAX_LENGTH, MODE_ENUM, QUESTION_TYPE_ENUM, TOSSUP_PROGRESS_ENUM } from '../../shared/constants.js';
 import insertTokensIntoHTML from '../../shared/insert-tokens-into-html.js';
 import RateLimit from '../RateLimit.js';
 import { BAN_DURATION } from './constants.js';
@@ -301,8 +301,13 @@ const ServerMultiplayerRoomMixin = (RoomClass) => class extends RoomClass {
     }
   }
 
+  giveAnswer ({ userId, username }, { givenAnswer }) {
+    if (givenAnswer?.length > ANSWER_MAX_LENGTH) { return false; }
+    return super.giveAnswer({ userId, username }, { givenAnswer });
+  }
+
   giveAnswerLiveUpdate ({ userId, username }, { givenAnswer }) {
-    if (typeof givenAnswer !== 'string') { return false; }
+    if (typeof givenAnswer !== 'string' || givenAnswer.length > ANSWER_MAX_LENGTH) { return false; }
     this.liveAnswer = givenAnswer;
     this.emitMessage({ type: MULTIPLAYER_ROOM_MESSAGE_TYPE.GIVE_ANSWER_LIVE_UPDATE, givenAnswer, username, userId });
   }
