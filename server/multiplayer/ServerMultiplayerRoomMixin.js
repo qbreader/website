@@ -1,7 +1,7 @@
 import ServerPlayer from './ServerPlayer.js';
 import { HEADER, ENDC, OKCYAN, OKBLUE } from '../bcolors.js';
 import isAppropriateString from '../moderation/is-appropriate-string.js';
-import { BONUS_PROGRESS_ENUM, MODE_ENUM, QUESTION_TYPE_ENUM, TOSSUP_PROGRESS_ENUM } from '../../shared/constants.js';
+import { BONUS_PROGRESS_ENUM, CHAT_MAX_LENGTH, MODE_ENUM, QUESTION_TYPE_ENUM, TOSSUP_PROGRESS_ENUM } from '../../shared/constants.js';
 import insertTokensIntoHTML from '../../shared/insert-tokens-into-html.js';
 import RateLimit from '../RateLimit.js';
 import { BAN_DURATION } from './constants.js';
@@ -236,14 +236,14 @@ const ServerMultiplayerRoomMixin = (RoomClass) => class extends RoomClass {
   chat ({ userId, username }, { message }) {
     // prevent chat messages if room is public, since they can still be sent with API
     if (this.settings.public && !this.settings.loginRequired) { return false; }
-    if (typeof message !== 'string') { return false; }
+    if (typeof message !== 'string' || message.length > CHAT_MAX_LENGTH) { return false; }
     if (!isAppropriateString(message)) { return this.showChatWarning(userId); }
     this.emitMessage({ type: MULTIPLAYER_ROOM_MESSAGE_TYPE.CHAT, message, username, userId });
   }
 
   chatLiveUpdate ({ userId, username }, { message }) {
     if (this.settings.public && !this.settings.loginRequired) { return false; }
-    if (typeof message !== 'string') { return false; }
+    if (typeof message !== 'string' || message.length > CHAT_MAX_LENGTH) { return false; }
     if (!isAppropriateString(message)) { return false; }
     this.emitMessage({ type: MULTIPLAYER_ROOM_MESSAGE_TYPE.CHAT_LIVE_UPDATE, message, username, userId });
   }

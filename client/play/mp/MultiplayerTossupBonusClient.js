@@ -1,4 +1,4 @@
-import { MODE_ENUM, QUESTION_TYPE_ENUM, TOSSUP_PROGRESS_ENUM } from '../../../shared/constants.js';
+import { CHAT_MAX_LENGTH, MODE_ENUM, QUESTION_TYPE_ENUM, TOSSUP_PROGRESS_ENUM } from '../../../shared/constants.js';
 import questionStats from '../../scripts/auth/question-stats.js';
 import TossupBonusClient from '../common/TossupBonusClient.js';
 import { arrayToRange } from '../common/ranges.js';
@@ -818,6 +818,7 @@ function attachEventListeners (room, socket, client) {
     socket.sendToServer({ type: MULTIPLAYER_ROOM_MESSAGE_TYPE.CHAT, message });
   });
 
+  document.getElementById('chat-input').maxLength = CHAT_MAX_LENGTH;
   document.getElementById('chat-input').addEventListener('input', function () {
     socket.sendToServer({ type: MULTIPLAYER_ROOM_MESSAGE_TYPE.CHAT_LIVE_UPDATE, message: this.value });
   });
