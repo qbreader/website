@@ -1,11 +1,16 @@
+import validate, { rules } from '../validators/schema.js';
+
 import { Router } from 'express';
 import checkAnswer from 'qb-answer-checker';
 
 const router = Router();
 
 router.get('/', (req, res) => {
-  const { answerline, givenAnswer, strictness } = req.query;
-  const { directive, directedPrompt } = checkAnswer(answerline, givenAnswer, strictness);
+  const { answerline, givenAnswer } = validate(req.query, {
+    answerline: rules.string({ maxLength: 2500 }),
+    givenAnswer: rules.string({ maxLength: 200 })
+  });
+  const { directive, directedPrompt } = checkAnswer(answerline, givenAnswer);
   res.json({ directive, directedPrompt });
 });
 
