@@ -7,6 +7,7 @@ export const DEFAULT_QUERY_RETURN_LENGTH = 25;
 export const MAX_QUERY_RETURN_LENGTH = 10000;
 
 export const USERNAME_MAX_LENGTH = 32;
+export const CHAT_MAX_LENGTH = 256;
 
 export const DIFFICULTIES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
