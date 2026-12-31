@@ -1,5 +1,5 @@
 import { buzzes } from '../collections.js';
-import getQuestionCount from '../packets/get-question-count.js';
+import hasFinishedPacket from './has-finished-packet.js';
 
 /**
  * @param {ObjectId} userId
@@ -8,13 +8,13 @@ import getQuestionCount from '../packets/get-question-count.js';
 async function getFinishedPacketNames (userId) {
   const startedPackets = await buzzes.aggregate([
     { $match: { user_id: userId } },
-    { $group: { _id: '$packet.name', buzzCount: { $sum: 1 } } }
+    { $group: { _id: '$packet.name' } }
   ]).toArray();
 
-  const questionCounts = await Promise.all(startedPackets.map(packet => getQuestionCount(packet._id)));
-  const finishedPackets = startedPackets.filter((packet, index) => packet.buzzCount >= questionCounts[index]);
+  const packetNames = startedPackets.map(packet => packet._id);
+  const finished = await Promise.all(packetNames.map(packetName => hasFinishedPacket({ packetName, userId })));
 
-  return finishedPackets.map(packet => packet._id);
+  return packetNames.filter((packetName, index) => finished[index]);
 }
 
 export default getFinishedPacketNames;

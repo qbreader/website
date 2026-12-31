@@ -1,6 +1,5 @@
 import hasPacketPrivileges from '../../../../database/geoword/privileges/has-packet-privileges.js';
-import getBuzzCount from '../../../../database/geoword/buzzes/get-buzz-count.js';
-import getQuestionCount from '../../../../database/geoword/packets/get-question-count.js';
+import hasFinishedPacket from '../../../../database/geoword/buzzes/has-finished-packet.js';
 import audioRouter from './audio.js';
 import buzzpointsRouter from './buzzpoints.js';
 import headToHeadRouter from './head-to-head/index.js';
@@ -23,13 +22,12 @@ router.use(async (req, res, next) => {
   const { packetName } = req.query;
   const { userId } = res.locals;
 
-  const [privileged, buzzCount, questionCount] = await Promise.all([
+  const [privileged, finished] = await Promise.all([
     hasPacketPrivileges(packetName, userId),
-    getBuzzCount(packetName, userId),
-    getQuestionCount(packetName)
+    hasFinishedPacket({ packetName, userId })
   ]);
 
-  if (!privileged && buzzCount < questionCount) {
+  if (!privileged && !finished) {
     res.status(403).send('You must finish the game before viewing results.');
     return;
   }

@@ -1,7 +1,6 @@
 import paidMiddleware from './paid-middleware.js';
-import getBuzzCount from '../../../database/geoword/buzzes/get-buzz-count.js';
 import getDivisionChoice from '../../../database/geoword/play/get-division-choice.js';
-import getQuestionCount from '../../../database/geoword/packets/get-question-count.js';
+import hasFinishedPacket from '../../../database/geoword/buzzes/has-finished-packet.js';
 
 import { Router } from 'express';
 const router = Router();
@@ -17,12 +16,7 @@ router.get('/', async (req, res, next) => {
     return res.redirect(`/play/geoword/division/?packetName=${packetName}`);
   }
 
-  const [buzzCount, questionCount] = await Promise.all([
-    getBuzzCount(packetName, userId),
-    getQuestionCount(packetName, divisionChoice)
-  ]);
-
-  if (buzzCount >= questionCount) {
+  if (await hasFinishedPacket({ packetName, userId })) {
     return res.redirect(`/play/geoword/results/?packetName=${packetName}`);
   }
 
