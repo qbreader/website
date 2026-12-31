@@ -15,6 +15,11 @@ form.addEventListener('submit', async (event) => {
   document.getElementById('submission').textContent = 'Submitting...';
 
   const username = document.getElementById('username').value;
-  await fetch('/auth/send-password-reset-email?' + new URLSearchParams({ username }));
+  const response = await fetch('/auth/send-password-reset-email?' + new URLSearchParams({ username }));
+  if (response.status === 429) {
+    document.getElementById('submission').textContent = 'Submit';
+    window.alert('Too many password reset requests. Please try again in an hour.');
+    return;
+  }
   window.location.href = '/';
 }, false);
