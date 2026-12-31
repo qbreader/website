@@ -8,7 +8,7 @@ const router = Router();
 router.get('/', (req, res) => {
   const { answerline, givenAnswer } = validate(req.query, {
     answerline: rules.string({ maxLength: 2500 }),
-    givenAnswer: rules.string({ maxLength: 100 })
+    givenAnswer: rules.string({ maxLength: 200 })
   });
   const { directive, directedPrompt } = checkAnswer(answerline, givenAnswer);
   res.json({ directive, directedPrompt });
