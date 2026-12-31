@@ -66,6 +66,16 @@ function getCookie (req, name) {
  * @param {http.IncomingMessage} req
  */
 export default function handleWssConnection (ws, req) {
+  const ip = clientIp(req);
+  ws.on('error', (err) => {
+    if (err instanceof RangeError) {
+      console.log(`[WEBSOCKET] WARNING: Max payload exceeded from ip ${ip}`);
+      ws.close();
+    } else {
+      console.log(err);
+    }
+  });
+
   let isAlive = true;
   ws.on('pong', () => { isAlive = true; });
   const pingIntervalId = setInterval(() => {
@@ -149,7 +159,6 @@ export default function handleWssConnection (ws, req) {
     return false;
   }
 
-  const ip = clientIp(req);
   if (isBannedIp(ip)) { return false; }
 
   const ipConnections = connectionsByIp.get(ip) ?? 0;
@@ -175,13 +184,4 @@ export default function handleWssConnection (ws, req) {
   });
 
   room.connection(ws, userId, username, ip, userAgent);
-
-  ws.on('error', (err) => {
-    if (err instanceof RangeError) {
-      console.log(`[WEBSOCKET] WARNING: Max payload exceeded from ip ${ip}`);
-      ws.close();
-    } else {
-      console.log(err);
-    }
-  });
 }
