@@ -90,6 +90,7 @@ export const BonusRoomMixin = (QuestionRoomClass) => class extends QuestionRoomC
 
   giveBonusAnswer ({ userId, username }, { givenAnswer }) {
     if (typeof givenAnswer !== 'string') { return false; }
+    if (!this.bonus) { return false; }
     if (this.bonusProgress !== BONUS_PROGRESS_ENUM.READING || this.currentPartNumber < 0) { return false; }
 
     this.liveAnswer = '';
