@@ -1,5 +1,5 @@
 import { CATEGORIES, SUBCATEGORIES, ALTERNATE_SUBCATEGORIES, SUBCATEGORY_TO_CATEGORY, ALTERNATE_SUBCATEGORY_TO_CATEGORY } from '../categories.js';
-import { DEFAULT_MIN_YEAR, DEFAULT_MAX_YEAR, MODE_ENUM } from '../constants.js';
+import { DEFAULT_MIN_YEAR, DEFAULT_MAX_YEAR, MAX_YEAR, MIN_YEAR, MODE_ENUM } from '../constants.js';
 import CategoryManager from '../category-manager.js'; // eslint-disable-line no-unused-vars
 import Room from './Room.js';
 import { QUESTION_CLIENT_MESSAGE_TYPE, QUESTION_ROOM_MESSAGE_TYPE } from '../protocol/question-room.js';
@@ -282,7 +282,7 @@ export default class QuestionRoom extends Room {
   setMaxYear ({ username }, { maxYear, doNotFetch = false }) {
     maxYear = parseInt(maxYear);
     if (isNaN(maxYear)) { maxYear = DEFAULT_MAX_YEAR; }
-    maxYear = Math.max(maxYear, this.query.minYear);
+    maxYear = Math.min(Math.max(maxYear, this.query.minYear, MIN_YEAR), MAX_YEAR);
     this.adjustQuery(['maxYear'], [maxYear], doNotFetch);
     this.emitMessage({ type: QUESTION_ROOM_MESSAGE_TYPE.SET_MAX_YEAR, maxYear, username });
   }
@@ -290,7 +290,7 @@ export default class QuestionRoom extends Room {
   setMinYear ({ username }, { minYear, doNotFetch = false }) {
     minYear = parseInt(minYear);
     if (isNaN(minYear)) { minYear = DEFAULT_MIN_YEAR; }
-    minYear = Math.min(minYear, this.query.maxYear);
+    minYear = Math.max(Math.min(minYear, this.query.maxYear, MAX_YEAR), MIN_YEAR);
     this.adjustQuery(['minYear'], [minYear], doNotFetch);
     this.emitMessage({ type: QUESTION_ROOM_MESSAGE_TYPE.SET_MIN_YEAR, minYear, username });
   }
