@@ -1,4 +1,4 @@
-import getAnswer from '../../../../database/geoword/play/get-answer.js';
+import getTossup from '../../../../database/geoword/play/get-tossup.js';
 import logPlayEvent from '../../../../database/geoword/play/log-play-event.js';
 import recordBuzz from '../../../../database/geoword/play/record-buzz.js';
 
@@ -10,7 +10,8 @@ const router = Router();
 router.get('/', async (req, res) => {
   const { givenAnswer, packetName } = req.query;
   const { division, questionNumber, userId } = res.locals;
-  const answer = await getAnswer(packetName, division, questionNumber);
+  const tossup = await getTossup({ division, packetName, questionNumber });
+  const answer = tossup?.answer ?? '';
   const { directive, directedPrompt } = checkAnswer(answer, givenAnswer);
 
   logPlayEvent({ type: 'check-answer', packetName, questionNumber, userId, givenAnswer, directive }).catch(console.error);
